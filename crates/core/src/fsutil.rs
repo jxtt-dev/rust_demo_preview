@@ -1,0 +1,201 @@
+//! Filesystem helpers: the input/output guard and atomic file writes.
+
+use std::ffi::OsStr;
+use std::io::Write as _;
+use std::path::{Component, Path, PathBuf};
+
+/// Write bytes atomically through a sibling temporary file.
+///
+/// Creates the parent directory when missing, writes and syncs the temporary
+/// file, then renames it over `path`, so a reader never sees a partial file.
+/// On Unix the parent directory is synced after the rename, so a crash after
+/// the rename keeps the new bytes. On Windows the guarantee depends on the
+/// filesystem metadata journal.
+pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .map_or_else(|| Path::new(".").to_path_buf(), Path::to_path_buf);
+    std::fs::create_dir_all(&parent)
+        .map_err(|source| named_error(&parent, "create directory", &source))?;
+    let mut temporary = tempfile::NamedTempFile::new_in(&parent)
+        .map_err(|source| named_error(&parent, "create temporary file in", &source))?;
+    temporary
+        .write_all(data)
+        .map_err(|source| named_error(path, "write", &source))?;
+    temporary
+        .as_file()
+        .sync_all()
+        .map_err(|source| named_error(path, "sync", &source))?;
+    temporary
+        .persist(path)
+        .map_err(|error| named_error(path, "persist", &error.error))?;
+    #[cfg(unix)]
+    sync_directory(&parent)?;
+    Ok(())
+}
+
+/// Add the failing path to an I/O error.
+fn named_error(path: &Path, action: &str, source: &std::io::Error) -> std::io::Error {
+    std::io::Error::new(
+        source.kind(),
+        format!("{action} {}: {source}", path.display()),
+    )
+}
+
+/// Sync the directory entry after a rename, so the new name survives a crash.
+#[cfg(unix)]
+fn sync_directory(dir: &Path) -> std::io::Result<()> {
+    std::fs::File::open(dir)
+        .and_then(|dir| dir.sync_all())
+        .map_err(|source| named_error(dir, "sync directory", &source))
+}
+
+/// True when `a` and `b` name the same file.
+///
+/// Existing paths compare by file identity, so hard links, 8.3 short names, and
+/// Windows case differences count as the same file. When a path does not exist
+/// yet, the canonical nearest existing parent directory and the file name are
+/// compared, and on Windows the names compare without case.
+#[must_use]
+pub fn same_file(a: &Path, b: &Path) -> bool {
+    if let Ok(same) = same_file::is_same_file(a, b) {
+        return same;
+    }
+    let (Some((a_dir, a_name)), Some((b_dir, b_name))) = (resolved(a), resolved(b)) else {
+        return false;
+    };
+    a_dir == b_dir && names_equal(a_name, b_name)
+}
+
+/// Canonical parent directory plus file name, or `None` without both.
+fn resolved(path: &Path) -> Option<(PathBuf, &OsStr)> {
+    let name = path.file_name()?;
+    let parent = match path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent,
+        _ => Path::new("."),
+    };
+    Some((canonical(parent)?, name))
+}
+
+/// Canonical form of an existing directory, or of its nearest existing ancestor
+/// with the missing tail re-appended. The tail keeps its text, so only the
+/// existing part is case-resolved.
+fn canonical(dir: &Path) -> Option<PathBuf> {
+    let mut missing: Vec<&OsStr> = Vec::new();
+    let mut current = dir;
+    loop {
+        if let Ok(canonical) = current.canonicalize() {
+            let mut out = canonical;
+            for part in missing.iter().rev() {
+                out.push(part);
+            }
+            return Some(lexical(&out));
+        }
+        missing.push(current.file_name()?);
+        current = current.parent().filter(|p| !p.as_os_str().is_empty())?;
+    }
+}
+
+/// Drop `.` and resolve `..` in a path that already has canonical parts.
+fn lexical(path: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                out.pop();
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
+}
+
+/// File-name equality: case-insensitive on Windows, byte equality elsewhere.
+fn names_equal(a: &OsStr, b: &OsStr) -> bool {
+    if cfg!(windows) {
+        a.to_string_lossy()
+            .eq_ignore_ascii_case(&b.to_string_lossy())
+    } else {
+        a == b
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn dir() -> tempfile::TempDir {
+        tempfile::TempDir::new().expect("temp dir")
+    }
+
+    #[test]
+    fn identical_and_distinct_paths() {
+        let d = dir();
+        let file = d.path().join("clip.dem");
+        fs::write(&file, b"x").expect("write");
+        assert!(same_file(&file, &file));
+        fs::create_dir(d.path().join("sub")).expect("sub directory");
+        assert!(same_file(
+            &file,
+            &d.path().join("sub").join("..").join("clip.dem")
+        ));
+        let other = d.path().join("other.dem");
+        fs::write(&other, b"x").expect("write");
+        assert!(!same_file(&file, &other));
+    }
+
+    #[test]
+    fn hard_link_is_the_same_file() {
+        let d = dir();
+        let file = d.path().join("clip.dem");
+        fs::write(&file, b"x").expect("write");
+        let link = d.path().join("link.dem");
+        fs::hard_link(&file, &link).expect("hard link");
+        assert!(same_file(&file, &link));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_case_and_missing_output_are_the_same_file() {
+        let d = dir();
+        let file = d.path().join("clip.dem");
+        fs::write(&file, b"x").expect("write");
+        let upper = d.path().join("CLIP.dem");
+        assert!(same_file(&file, &upper), "existing path, other case");
+        // Remove the file so the output does not exist and identity cannot help.
+        fs::remove_file(&file).expect("remove");
+        assert!(same_file(&file, &upper), "missing output, other case");
+    }
+
+    #[test]
+    fn write_atomic_creates_parents_and_replaces() {
+        let d = dir();
+        let path = d.path().join("nested").join("out.json");
+        write_atomic(&path, b"first").expect("create");
+        assert_eq!(fs::read(&path).expect("read"), b"first");
+        write_atomic(&path, b"second").expect("replace");
+        assert_eq!(fs::read(&path).expect("read"), b"second");
+        let leftovers: Vec<_> = fs::read_dir(path.parent().expect("parent"))
+            .expect("list")
+            .flatten()
+            .filter(|entry| entry.file_name() != "out.json")
+            .collect();
+        assert!(leftovers.is_empty(), "{leftovers:?}");
+    }
+
+    #[test]
+    fn missing_output_in_a_missing_directory_is_not_the_same_file() {
+        let d = dir();
+        let file = d.path().join("clip.dem");
+        fs::write(&file, b"x").expect("write");
+        let missing = d.path().join("new").join("clip.dem");
+        assert!(!same_file(&file, &missing));
+        assert!(!same_file(
+            &missing,
+            &d.path().join("new").join("other.dem")
+        ));
+    }
+}

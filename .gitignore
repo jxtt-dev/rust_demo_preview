@@ -1,0 +1,14 @@
+/target/
+/demo_viewer/node_modules/
+/demo_viewer/dist/
+/demo_viewer/public/assets/
+/demos/
+/output/
+/maps/
+*.dem
+*.rustreplay
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

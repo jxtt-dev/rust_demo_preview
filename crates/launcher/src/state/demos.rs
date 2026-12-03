@@ -1,0 +1,101 @@
+//! Demo folder scan for the launcher tables.
+
+use std::path::Path;
+use std::time::UNIX_EPOCH;
+
+use serde_json::{Value, json};
+
+/// One demo file row.
+struct DemoEntry {
+    name: String,
+    /// Lowercase name used for the case-insensitive sort.
+    sort_key: String,
+    /// Seconds since the Unix epoch, or `None` when the time is unreadable.
+    mtime: Option<f64>,
+    size_bytes: u64,
+}
+
+impl DemoEntry {
+    /// Frontend row shape.
+    fn json(&self) -> Value {
+        json!({
+            "name": self.name,
+            "mtime": self.mtime,
+            "size_bytes": self.size_bytes,
+        })
+    }
+}
+
+/// List `.dem` files in `folder`, sorted by lowercased name.
+pub(crate) fn scan_demos(folder: &Path) -> Result<Vec<Value>, String> {
+    let read_error =
+        |error: std::io::Error| format!("Cannot read demos in {}: {error}.", folder.display());
+    let entries = std::fs::read_dir(folder).map_err(read_error)?;
+    let mut demos = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(read_error)?;
+        if let Some(demo) = demo_entry(&entry.path()) {
+            demos.push(demo);
+        }
+    }
+    demos.sort_by(|left, right| {
+        left.sort_key
+            .cmp(&right.sort_key)
+            .then_with(|| left.name.cmp(&right.name))
+    });
+    Ok(demos.iter().map(DemoEntry::json).collect())
+}
+
+/// Build one row when `path` is a demo file with readable metadata.
+///
+/// A name that is not UTF-8 cannot cross the RPC as a demo name, and the CLI
+/// rejects it, so the table leaves such a file out.
+fn demo_entry(path: &Path) -> Option<DemoEntry> {
+    let extension = path.extension()?;
+    if !extension.eq_ignore_ascii_case("dem") {
+        return None;
+    }
+    let metadata = std::fs::metadata(path).ok()?;
+    if !metadata.is_file() {
+        return None;
+    }
+    let name = path.file_name()?.to_str()?.to_owned();
+    Some(DemoEntry {
+        sort_key: name.to_lowercase(),
+        name,
+        mtime: metadata
+            .modified()
+            .ok()
+            .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+            .map(|duration| duration.as_secs_f64()),
+        size_bytes: metadata.len(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::scan_demos;
+
+    fn names(dir: &Path) -> Vec<String> {
+        scan_demos(dir)
+            .expect("scan")
+            .iter()
+            .map(|row| row["name"].as_str().expect("name").to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn scans_only_demo_files_in_case_insensitive_name_order() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        std::fs::write(dir.path().join("b.dem"), b"x").expect("b.dem");
+        std::fs::write(dir.path().join("A.DEM"), b"x").expect("A.DEM");
+        std::fs::write(dir.path().join("notes.txt"), b"x").expect("notes.txt");
+        std::fs::create_dir(dir.path().join("folder.dem")).expect("folder.dem");
+        assert_eq!(
+            names(dir.path()),
+            vec!["A.DEM".to_owned(), "b.dem".to_owned()]
+        );
+    }
+}

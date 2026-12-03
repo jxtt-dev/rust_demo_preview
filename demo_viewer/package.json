@@ -1,0 +1,45 @@
+{
+  "name": "rust-demo-preview-viewer",
+  "version": "0.1.0",
+  "description": "Rust Demo Preview 3D replay viewer",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jxtt-dev/rust_demo_preview.git",
+    "directory": "demo_viewer"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/unit/*.test.ts",
+    "lint": "eslint . --max-warnings 0",
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit -p tsconfig.tests.json",
+    "build": "node node_modules/@typescript/native/bin/tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "verify": "npm test && npm run typecheck && npm run lint && npm run build"
+  },
+  "dependencies": {
+    "@zip.js/zip.js": "2.24.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.x",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@types/three": "0.186.0",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "8.73.0",
+    "vite": "8.3.5"
+  }
+}

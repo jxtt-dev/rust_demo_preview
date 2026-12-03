@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "revision": "rustrelay-494242bdeae941e3389b34a819c514aae2cf39f8-p10-1",
+  "prefabRevision": "carbon-aa4ff7e893e0-ec76023b1442",
+  "source": {
+    "url": "https://github.com/jxtt-dev/RustRelay.Assets",
+    "revision": "494242bdeae941e3389b34a819c514aae2cf39f8"
+  },
+  "gradeTokens": {
+    "0": "twig",
+    "1": "wood"
+  },
+  "skinTokens": {
+    "10225": "brutalist"
+  },
+  "models": {
+    "models/494242bdeae9/example.glb": {
+      "url": "models/494242bdeae9/example.glb",
+      "bytes": 1234,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "correction": "none"
+    }
+  },
+  "bindings": {
+    "123:default": {
+      "model": "models/494242bdeae9/example.glb",
+      "match": "alias"
+    }
+  },
+  "prefabs": {
+    "123": {
+      "name": "box",
+      "path": "assets/prefabs/deployable/box/box.prefab",
+      "category": "deployable",
+      "kind": "none"
+    }
+  }
+}

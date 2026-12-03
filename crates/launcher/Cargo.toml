@@ -1,0 +1,46 @@
+[package]
+name = "demo_parser_launcher"
+description = "Windows desktop launcher for the parser command line and the 3D replay viewer."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "RustDemoPreview"
+path = "src/main.rs"
+
+[dependencies]
+demo_parser_assets = { path = "../assets" }
+demo_parser_cli = { path = "../cli" }
+demo_parser_core = { path = "../core" }
+ico = "0.6"
+open = "5"
+percent-encoding = "2"
+rfd = "0.18"
+serde.workspace = true
+serde_json.workspace = true
+tao = "0.37"
+thiserror.workspace = true
+wry = "0.57"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Console",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+clap.workspace = true
+tempfile.workspace = true

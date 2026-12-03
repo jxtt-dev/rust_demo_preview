@@ -1,0 +1,5240 @@
+{
+  "items": {
+    "-1000573653": {
+      "display": "Frog Boots",
+      "short": "boots.frog"
+    },
+    "-1002156085": {
+      "display": "Gold Egg",
+      "short": "easter.goldegg"
+    },
+    "-1003665711": {
+      "display": "Super Serum",
+      "short": "supertea"
+    },
+    "-1004426654": {
+      "display": "Bunny Ears",
+      "short": "attire.bunnyears"
+    },
+    "-1009359066": {
+      "display": "SAM Site",
+      "short": "samsite"
+    },
+    "-1014934560": {
+      "display": "Paintball Overalls",
+      "short": "paintballoveralls.suit"
+    },
+    "-1018026008": {
+      "display": "Salvaged Industrial Shelves",
+      "short": "salvaged.industrial.shelves"
+    },
+    "-1018085504": {
+      "display": "Jukebox",
+      "short": "jukebox"
+    },
+    "-1018587433": {
+      "display": "Animal Fat",
+      "short": "fat.animal"
+    },
+    "-1019111952": {
+      "display": "Industrial Storage Horizontal Barrel",
+      "short": "industrial.storage.horizontal"
+    },
+    "-1019639625": {
+      "display": "Skimmed Milk",
+      "short": "skimmedmilk"
+    },
+    "-1021495308": {
+      "display": "Metal Spring",
+      "short": "metalspring"
+    },
+    "-1022661119": {
+      "display": "Baseball Cap",
+      "short": "hat.cap"
+    },
+    "-1023065463": {
+      "display": "High Velocity Arrow",
+      "short": "arrow.hv"
+    },
+    "-1023374709": {
+      "display": "Wood Shutters",
+      "short": "shutter.wood.a"
+    },
+    "-1024954624": {
+      "display": "Base half shelves",
+      "short": "base.half.shelves"
+    },
+    "-1035206446": {
+      "display": "Clothing Mannequin",
+      "short": "mannequin"
+    },
+    "-1036635990": {
+      "display": "12 Gauge Incendiary Shell",
+      "short": "ammo.shotgun.fire"
+    },
+    "-1037472336": {
+      "display": "Rose Seed",
+      "short": "seed.rose"
+    },
+    "-1039234836": {
+      "display": "Paintable Reactive Target",
+      "short": "paintabletarget.reactive"
+    },
+    "-1039528932": {
+      "display": "Small Water Bottle",
+      "short": "smallwaterbottle"
+    },
+    "-1040518150": {
+      "display": "Camper Vehicle Module",
+      "short": "vehicle.2mod.camper"
+    },
+    "-1043618880": {
+      "display": "Ghost Costume",
+      "short": "ghostsheet"
+    },
+    "-1044468317": {
+      "display": "RF Broadcaster",
+      "short": "electric.rf.broadcaster"
+    },
+    "-1045971123": {
+      "display": "Crystal Assault Rifle Ruby",
+      "short": "rifle.ak.glass.red"
+    },
+    "-1049172752": {
+      "display": "Storage Adaptor",
+      "short": "storageadaptor"
+    },
+    "-1049881973": {
+      "display": "Cowbell",
+      "short": "fun.cowbell"
+    },
+    "-1050697733": {
+      "display": "Scrap Mirror Small",
+      "short": "scrapmirror.small"
+    },
+    "-105343718": {
+      "display": "Circle Balloon",
+      "short": "circleballoon2025"
+    },
+    "-105415879": {
+      "display": "Frontier Suit",
+      "short": "hazmatsuit.frontier"
+    },
+    "-1056824343": {
+      "display": "Diver propulsion vehicle",
+      "short": "skidoo"
+    },
+    "-1057052157": {
+      "display": "Milky Pure Scrap Tea",
+      "short": "scraptea.pure.milky"
+    },
+    "-10594280": {
+      "display": "Sulfur Storage Box",
+      "short": "component.box.sulfur.large"
+    },
+    "-1060567807": {
+      "display": "Shutter Frame Medium",
+      "short": "scrapframe.medium"
+    },
+    "-1063073030": {
+      "display": "Wooden Boat Door",
+      "short": "door.hinged.boat.wood"
+    },
+    "-1073015016": {
+      "display": "Skull Spikes",
+      "short": "skullspikes"
+    },
+    "-1078639462": {
+      "display": "Skull Spikes",
+      "short": "skullspikes.pumpkin"
+    },
+    "-1081599445": {
+      "display": "Raw Crocodile Meat",
+      "short": "crocodilemeat"
+    },
+    "-1088645302": {
+      "display": "#barricade.sandbags.pillbox",
+      "short": "barricade.sandbags.pillbox"
+    },
+    "-1094453063": {
+      "display": "Shutter Frame large",
+      "short": "scrapframe.large"
+    },
+    "-1100168350": {
+      "display": "Large Water Catcher",
+      "short": "water.catcher.large"
+    },
+    "-1100422738": {
+      "display": "Spinning Wheel",
+      "short": "spinner.wheel"
+    },
+    "-1101924344": {
+      "display": "Wetsuit",
+      "short": "diving.wetsuit"
+    },
+    "-1102429027": {
+      "display": "Heavy Plate Jacket",
+      "short": "heavy.plate.jacket"
+    },
+    "-1104881824": {
+      "display": "Bear Skin Rug",
+      "short": "rug.bear"
+    },
+    "-1108136649": {
+      "display": "Tactical Gloves",
+      "short": "tactical.gloves"
+    },
+    "-110921842": {
+      "display": "Locker",
+      "short": "locker"
+    },
+    "-1112793865": {
+      "display": "Door Key",
+      "short": "door.key"
+    },
+    "-1113501606": {
+      "display": "Boom Box",
+      "short": "boombox"
+    },
+    "-1117626326": {
+      "display": "Chainlink Fence",
+      "short": "wall.frame.fence"
+    },
+    "-1123473824": {
+      "display": "Multiple Grenade Launcher",
+      "short": "multiplegrenadelauncher"
+    },
+    "-1127003365": {
+      "display": "Piercer Bolt",
+      "short": "ballista.bolt.piercer"
+    },
+    "-1130350864": {
+      "display": "Raw Horse Meat",
+      "short": "horsemeat.raw"
+    },
+    "-1130709577": {
+      "display": "Pump Jack",
+      "short": "mining.pumpjack"
+    },
+    "-113413047": {
+      "display": "Diving Mask",
+      "short": "diving.mask"
+    },
+    "-1137865085": {
+      "display": "Machete",
+      "short": "machete"
+    },
+    "-1138208076": {
+      "display": "Small Wooden Sign",
+      "short": "sign.wooden.small"
+    },
+    "-1142222427": {
+      "display": "Basic Warming Tea",
+      "short": "warmingtea"
+    },
+    "-1151332840": {
+      "display": "Wooden Frontier Bar Doors",
+      "short": "door.double.hinged.bardoors"
+    },
+    "-1156572922": {
+      "display": "Crystal Assault Rifle Sapphire",
+      "short": "rifle.ak.glass.blue"
+    },
+    "-1157596551": {
+      "display": "Sulfur Ore",
+      "short": "sulfur.ore"
+    },
+    "-1160621614": {
+      "display": "Red Industrial Wall Light",
+      "short": "industrial.wall.light.red"
+    },
+    "-1162759543": {
+      "display": "Cooked Horse Meat",
+      "short": "horsemeat.cooked"
+    },
+    "-1163532624": {
+      "display": "Jacket",
+      "short": "jacket"
+    },
+    "-1163943815": {
+      "display": "Weapon Rack Light",
+      "short": "weaponrack.light"
+    },
+    "-1166712463": {
+      "display": "Fluid Splitter",
+      "short": "fluid.splitter"
+    },
+    "-1167031859": {
+      "display": "Spoiled Wolf Meat",
+      "short": "wolfmeat.spoiled"
+    },
+    "-1175656359": {
+      "display": "Cultist Deer Torch",
+      "short": "torch.torch.skull"
+    },
+    "-1183726687": {
+      "display": "Wooden Window Bars",
+      "short": "wall.window.bars.wood"
+    },
+    "-1184406448": {
+      "display": "Basic Max Health Tea",
+      "short": "maxhealthtea"
+    },
+    "-1188678681": {
+      "display": "Rich Hunters Pie",
+      "short": "pie.hunters.rich"
+    },
+    "-119235651": {
+      "display": "Water Jug",
+      "short": "waterjug"
+    },
+    "-1196547867": {
+      "display": "Electric Furnace",
+      "short": "electric.furnace"
+    },
+    "-1199897169": {
+      "display": "Metal horizontal embrasure",
+      "short": "shutter.metal.embrasure.a"
+    },
+    "-1199897172": {
+      "display": "Metal Vertical embrasure",
+      "short": "shutter.metal.embrasure.b"
+    },
+    "-1211166256": {
+      "display": "5.56 Rifle Ammo",
+      "short": "ammo.rifle"
+    },
+    "-1211268013": {
+      "display": "Basic Horse Shoes",
+      "short": "horse.shoes.basic"
+    },
+    "-1211801774": {
+      "display": "Shutter Frame XXL",
+      "short": "scrapframe.xxl"
+    },
+    "-1214542497": {
+      "display": "HMLMG",
+      "short": "hmlmg"
+    },
+    "-1215166612": {
+      "display": "A Barrel Costume",
+      "short": "barrelcostume"
+    },
+    "-1215753368": {
+      "display": "Flame Thrower",
+      "short": "flamethrower"
+    },
+    "-1220928936": {
+      "display": "Leather Beanbag Seat",
+      "short": "beanbagseatleather"
+    },
+    "-1230433643": {
+      "display": "Festive Double Doorway Garland",
+      "short": "xmas.double.door.garland"
+    },
+    "-1234735557": {
+      "display": "Wooden Arrow",
+      "short": "arrow.wooden"
+    },
+    "-1244287686": {
+      "display": "Shutter Frame XL",
+      "short": "scrapframe.xl"
+    },
+    "-1244746477": {
+      "display": "Creamy Pure Max Health Tea",
+      "short": "maxhealthtea.pure.creamy"
+    },
+    "-1247485104": {
+      "display": "Command Block",
+      "short": "command.block"
+    },
+    "-1252059217": {
+      "display": "Hatchet",
+      "short": "hatchet"
+    },
+    "-1258821205": {
+      "display": "Spot Light",
+      "short": "electric.spotlight"
+    },
+    "-1260229965": {
+      "display": "Basic Cooling Tea",
+      "short": "coolingtea"
+    },
+    "-1262185308": {
+      "display": "Binoculars",
+      "short": "tool.binoculars"
+    },
+    "-126305173": {
+      "display": "Painted Egg",
+      "short": "easter.paintedeggs"
+    },
+    "-1265020883": {
+      "display": "Wanted Poster 3",
+      "short": "wantedposter.wantedposter3"
+    },
+    "-1266045928": {
+      "display": "Bunny Onesie",
+      "short": "attire.bunny.onesie"
+    },
+    "-1273339005": {
+      "display": "Bed",
+      "short": "bed"
+    },
+    "-1274093662": {
+      "display": "Bath Tub Planter",
+      "short": "bathtub.planter"
+    },
+    "-1284169891": {
+      "display": "Water Pump",
+      "short": "waterpump"
+    },
+    "-1286302544": {
+      "display": "OR Switch",
+      "short": "electric.orswitch"
+    },
+    "-1290278434": {
+      "display": "Siege Tower",
+      "short": "siegetower"
+    },
+    "-129230242": {
+      "display": "Decorative Pinecones",
+      "short": "xmas.decoration.pinecone"
+    },
+    "-1293296287": {
+      "display": "Small Oil Refinery",
+      "short": "small.oil.refinery"
+    },
+    "-1294739579": {
+      "display": "Light-Up Frame Medium",
+      "short": "lightupframe.medium"
+    },
+    "-1302129395": {
+      "display": "Pickaxe",
+      "short": "pickaxe"
+    },
+    "-1305326964": {
+      "display": "Green Berry Clone",
+      "short": "clone.green.berry"
+    },
+    "-1306288356": {
+      "display": "Green Roman Candle",
+      "short": "firework.romancandle.green"
+    },
+    "-1310391395": {
+      "display": "Legacy Furnace",
+      "short": "legacyfurnace"
+    },
+    "-1314079879": {
+      "display": "Snake mask",
+      "short": "hat.snakemask"
+    },
+    "-1315992997": {
+      "display": "Dragon Rocket Launcher",
+      "short": "rocket.launcher.dragon"
+    },
+    "-1316706473": {
+      "display": "Camera",
+      "short": "tool.camera"
+    },
+    "-1318837358": {
+      "display": "Cooked Big Cat Meat",
+      "short": "bigcatmeat.cooked"
+    },
+    "-1321651331": {
+      "display": "Explosive 5.56 Rifle Ammo",
+      "short": "ammo.rifle.explosive"
+    },
+    "-1322332389": {
+      "display": "Ornate Frame XXL",
+      "short": "goldframe.xxl"
+    },
+    "-132247350": {
+      "display": "Small Water Catcher",
+      "short": "water.catcher.small"
+    },
+    "-1323101799": {
+      "display": "Double Horse Saddle",
+      "short": "horse.saddle.double"
+    },
+    "-132349657": {
+      "display": "Creamy Pure Healing Tea",
+      "short": "healingtea.pure.creamy"
+    },
+    "-132516482": {
+      "display": "Weapon Lasersight",
+      "short": "weapon.mod.lasersight"
+    },
+    "-1330640246": {
+      "display": "Junkyard Drum Kit",
+      "short": "drumkit"
+    },
+    "-1331212963": {
+      "display": "Star Tree Topper",
+      "short": "xmas.decoration.star"
+    },
+    "-1334255764": {
+      "display": "Minicopter",
+      "short": "minicopter"
+    },
+    "-1334569149": {
+      "display": "Hockey Mask",
+      "short": "metal.facemask.hockey"
+    },
+    "-1335497659": {
+      "display": "Ice Assault Rifle",
+      "short": "rifle.ak.ice"
+    },
+    "-1336109173": {
+      "display": "Wood Double Door",
+      "short": "door.double.hinged.wood"
+    },
+    "-1341272471": {
+      "display": "Milky Pure Anti-Rad Tea",
+      "short": "radiationresisttea.pure.milky"
+    },
+    "-1344017968": {
+      "display": "Wanted Poster",
+      "short": "wantedposter"
+    },
+    "-134959124": {
+      "display": "Light Frankenstein Head",
+      "short": "frankensteins.monster.01.head"
+    },
+    "-135252633": {
+      "display": "Sled",
+      "short": "sled.xmas"
+    },
+    "-1360171080": {
+      "display": "Concrete Pickaxe",
+      "short": "concretepickaxe"
+    },
+    "-1364246987": {
+      "display": "Snowmobile",
+      "short": "snowmobile"
+    },
+    "-1366326648": {
+      "display": "Spray Can Decal",
+      "short": "spraycandecal"
+    },
+    "-1367281941": {
+      "display": "Waterpipe Shotgun",
+      "short": "shotgun.waterpipe"
+    },
+    "-1368584029": {
+      "display": "Sickle",
+      "short": "sickle"
+    },
+    "-1370759135": {
+      "display": "Portrait Picture Frame",
+      "short": "sign.pictureframe.portrait"
+    },
+    "-1379036069": {
+      "display": "Canbourine",
+      "short": "fun.tambourine"
+    },
+    "-1379835144": {
+      "display": "Festive Window Garland",
+      "short": "xmas.window.garland"
+    },
+    "-1380144986": {
+      "display": "Scrap Mirror Standing",
+      "short": "scrapmirror.standing"
+    },
+    "-1385721419": {
+      "display": "Advanced Harvesting Tea",
+      "short": "advanceharvestingtea"
+    },
+    "-1386082991": {
+      "display": "Purple ID Tag",
+      "short": "purpleidtag"
+    },
+    "-1388103748": {
+      "display": "Milky Pure Max Health Tea",
+      "short": "maxhealthtea.pure.milky"
+    },
+    "-139037392": {
+      "display": "Abyss Assault Rifle",
+      "short": "rifle.ak.diver"
+    },
+    "-1405508498": {
+      "display": "Muzzle Boost",
+      "short": "weapon.mod.muzzleboost"
+    },
+    "-1408336705": {
+      "display": "Sunglasses",
+      "short": "sunglasses03gold"
+    },
+    "-1416322465": {
+      "display": "Walkie Talkie",
+      "short": "walkietalkie"
+    },
+    "-1417478274": {
+      "display": "Motorbike",
+      "short": "motorbike"
+    },
+    "-1421257350": {
+      "display": "Storage Barrel Horizontal",
+      "short": "storage_barrel_c"
+    },
+    "-1423304443": {
+      "display": "Medium Neon Sign",
+      "short": "sign.neon.125x215"
+    },
+    "-1429456799": {
+      "display": "Prison Cell Wall",
+      "short": "wall.frame.cell"
+    },
+    "-1430299277": {
+      "display": "Ornate Frame XL",
+      "short": "goldframe.xl"
+    },
+    "-143132326": {
+      "display": "Huge Wooden Sign",
+      "short": "sign.wooden.huge"
+    },
+    "-1432674913": {
+      "display": "Anti-Radiation Pills",
+      "short": "antiradpills"
+    },
+    "-1433390281": {
+      "display": "Sky Lantern - Red",
+      "short": "skylantern.skylantern.red"
+    },
+    "-143481979": {
+      "display": "Basic Blueprint Fragment",
+      "short": "basicblueprintfragment"
+    },
+    "-1440443161": {
+      "display": "Clump of Latex Balloons",
+      "short": "latexclumpballoon2025"
+    },
+    "-1440987069": {
+      "display": "Raw Chicken Breast",
+      "short": "chicken.raw"
+    },
+    "-1442339204": {
+      "display": "High External Legacy Gate",
+      "short": "gates.external.high.legacy"
+    },
+    "-1442496789": {
+      "display": "Pinata",
+      "short": "pinata"
+    },
+    "-1442559428": {
+      "display": "Hobo Barrel",
+      "short": "hobobarrel"
+    },
+    "-144417939": {
+      "display": "Wire Tool",
+      "short": "wiretool"
+    },
+    "-1444366079": {
+      "display": "Wooden Bar Stool",
+      "short": "bar.stool.wood"
+    },
+    "-1444650226": {
+      "display": "Gold Mirror Small",
+      "short": "goldmirror.small"
+    },
+    "-144513264": {
+      "display": "Pipe Tool",
+      "short": "pipetool"
+    },
+    "-1448252298": {
+      "display": "Electrical Branch",
+      "short": "electrical.branch"
+    },
+    "-1449152644": {
+      "display": "MLRS",
+      "short": "mlrs"
+    },
+    "-1467876094": {
+      "display": "Dual 50 Cal Turret",
+      "short": "50cal.mounted.left"
+    },
+    "-1469578201": {
+      "display": "Longsword",
+      "short": "longsword"
+    },
+    "-1476278729": {
+      "display": "Wood Frame Small",
+      "short": "woodframe.small"
+    },
+    "-1476814093": {
+      "display": "Pure Warming Tea",
+      "short": "purewarmingtea"
+    },
+    "-1478094705": {
+      "display": "Boogie Board",
+      "short": "boogieboard"
+    },
+    "-1478212975": {
+      "display": "Wolf Headdress",
+      "short": "hat.wolf"
+    },
+    "-1478445584": {
+      "display": "Tuna Can Lamp",
+      "short": "tunalight"
+    },
+    "-1478855279": {
+      "display": "Ice Metal Chest Plate",
+      "short": "metal.plate.torso.icevest"
+    },
+    "-148229307": {
+      "display": "Metal Shop Front",
+      "short": "wall.frame.shopfront.metal"
+    },
+    "-1486461488": {
+      "display": "Red Roman Candle",
+      "short": "firework.romancandle.red"
+    },
+    "-148794216": {
+      "display": "Garage Door",
+      "short": "wall.frame.garagedoor"
+    },
+    "-1488398114": {
+      "display": "Composter",
+      "short": "composter"
+    },
+    "-1488408786": {
+      "display": "Pumpkin Pie",
+      "short": "pie.pumpkin"
+    },
+    "-1497205569": {
+      "display": "Wood Mirror Small",
+      "short": "woodmirror.small"
+    },
+    "-1498613415": {
+      "display": "Advanced Cooling Tea",
+      "short": "advancedcoolingtea"
+    },
+    "-1501451746": {
+      "display": "Cockpit Vehicle Module",
+      "short": "vehicle.1mod.cockpit"
+    },
+    "-1506397857": {
+      "display": "Salvaged Hammer",
+      "short": "hammer.salvaged"
+    },
+    "-1506417026": {
+      "display": "Ninja Suit",
+      "short": "attire.ninja.suit"
+    },
+    "-1507239837": {
+      "display": "HBHF Sensor",
+      "short": "electric.hbhfsensor"
+    },
+    "-1509851560": {
+      "display": "Cooked Deer Meat",
+      "short": "deermeat.cooked"
+    },
+    "-1510616686": {
+      "display": "Chandelier",
+      "short": "electric.chandelier"
+    },
+    "-1511285251": {
+      "display": "Pumpkin Seed",
+      "short": "seed.pumpkin"
+    },
+    "-1513203236": {
+      "display": "Honeycomb",
+      "short": "honeycomb"
+    },
+    "-151387974": {
+      "display": "Deluxe Christmas Lights",
+      "short": "xmas.lightstring.advanced"
+    },
+    "-1517740219": {
+      "display": "Speargun",
+      "short": "speargun"
+    },
+    "-151838493": {
+      "display": "Wood",
+      "short": "wood"
+    },
+    "-1518883088": {
+      "display": "Night Vision Goggles",
+      "short": "nightvisiongoggles"
+    },
+    "-1519126340": {
+      "display": "Drop Box",
+      "short": "dropbox"
+    },
+    "-1520560807": {
+      "display": "Raw Bear Meat",
+      "short": "bearmeat"
+    },
+    "-152332823": {
+      "display": "Chicken Costume",
+      "short": "chicken.costume"
+    },
+    "-1528767189": {
+      "display": "Ornate Frame Standing",
+      "short": "goldframe.standing"
+    },
+    "-1530414568": {
+      "display": "Cassette Recorder",
+      "short": "fun.casetterecorder"
+    },
+    "-1535621066": {
+      "display": "Stone Fireplace",
+      "short": "fireplace.stone"
+    },
+    "-1536343135": {
+      "display": "Surplus Workbench Upgrade",
+      "short": "workbench.upgrade.surplus"
+    },
+    "-1536855921": {
+      "display": "Shovel",
+      "short": "shovel"
+    },
+    "-1538109120": {
+      "display": "Violet Volcano Firework",
+      "short": "firework.volcano.violet"
+    },
+    "-1539025626": {
+      "display": "Miners Hat",
+      "short": "hat.miner"
+    },
+    "-1541706279": {
+      "display": "Wood Frame Medium",
+      "short": "woodframe.medium"
+    },
+    "-1549739227": {
+      "display": "Boots",
+      "short": "shoes.boots"
+    },
+    "-1553999294": {
+      "display": "Red Boomer",
+      "short": "firework.boomer.red"
+    },
+    "-1557377697": {
+      "display": "Empty Tuna Can",
+      "short": "can.tuna.empty"
+    },
+    "-1559420426": {
+      "display": "Double Diving Tank",
+      "short": "diving.tank.double"
+    },
+    "-156748077": {
+      "display": "Skull Trophy",
+      "short": "skull.trophy.table"
+    },
+    "-1569700847": {
+      "display": "Headset",
+      "short": "twitch.headset"
+    },
+    "-1579932985": {
+      "display": "Dung",
+      "short": "horsedung"
+    },
+    "-1581843485": {
+      "display": "Sulfur",
+      "short": "sulfur"
+    },
+    "-1583967946": {
+      "display": "Stone Hatchet",
+      "short": "stonehatchet"
+    },
+    "-158718378": {
+      "display": "Small Ramp",
+      "short": "small_ramp"
+    },
+    "-1587608109": {
+      "display": "Plague Doctor Hazmat Suit",
+      "short": "hazmat.plague"
+    },
+    "-1588628467": {
+      "display": "Computer Station",
+      "short": "computerstation"
+    },
+    "-1593678393": {
+      "display": "Ammo Storage Box",
+      "short": "component.box.ammo.large"
+    },
+    "-160105346": {
+      "display": "Salvage Workbench Upgrade",
+      "short": "workbench.upgrade.salvage"
+    },
+    "-1607980696": {
+      "display": "Workbench Level 3",
+      "short": "workbench3"
+    },
+    "-1614955425": {
+      "display": "Strengthened Glass Window",
+      "short": "wall.window.glass.reinforced"
+    },
+    "-1615281216": {
+      "display": "Armored Passenger Vehicle Module",
+      "short": "vehicle.1mod.passengers.armored"
+    },
+    "-1616704051": {
+      "display": "Spoiled Snake Meat",
+      "short": "snakemeat.spoiled"
+    },
+    "-1621539785": {
+      "display": "Beach Parasol",
+      "short": "beachparasol"
+    },
+    "-1622110948": {
+      "display": "Bandit Guard Gear",
+      "short": "attire.banditguard"
+    },
+    "-1622386500": {
+      "display": "Gems",
+      "short": "kickgems"
+    },
+    "-1622660759": {
+      "display": "Large Present",
+      "short": "xmas.present.large"
+    },
+    "-1624770297": {
+      "display": "Light Frankenstein Torso",
+      "short": "frankensteins.monster.01.torso"
+    },
+    "-1639742441": {
+      "display": "Metal Bar Stool",
+      "short": "bar.stool.metal"
+    },
+    "-1644292642": {
+      "display": "Milky Pure Healing Tea",
+      "short": "healingtea.pure.milky"
+    },
+    "-1647389398": {
+      "display": "Frankenstein Mask",
+      "short": "frankensteinmask"
+    },
+    "-1647846966": {
+      "display": "Two Sided Ornate Hanging Sign",
+      "short": "sign.hanging.ornate"
+    },
+    "-1651220691": {
+      "display": "Pookie Bear",
+      "short": "pookie.bear"
+    },
+    "-1652561344": {
+      "display": "Bamboo Barrel",
+      "short": "bamboo.barrel"
+    },
+    "-1654233406": {
+      "display": "Sardine",
+      "short": "fish.sardine"
+    },
+    "-1654401345": {
+      "display": "Medieval Sheet Metal Door",
+      "short": "medieval.door.hinged.metal"
+    },
+    "-1659598760": {
+      "display": "Soda Can Silencer",
+      "short": "weapon.mod.sodacansilencer"
+    },
+    "-1661343913": {
+      "display": "Biofuel Generator",
+      "short": "generator.biofuel"
+    },
+    "-1661676046": {
+      "display": "Creamy Pure Harvesting Tea",
+      "short": "pureharvestingtea.creamy"
+    },
+    "-1663759755": {
+      "display": "Homemade Landmine",
+      "short": "trap.landmine"
+    },
+    "-1667224349": {
+      "display": "Decorative Baubels",
+      "short": "xmas.decoration.baubels"
+    },
+    "-1671551935": {
+      "display": "Torpedo",
+      "short": "submarine.torpedo.straight"
+    },
+    "-1673693549": {
+      "display": "Empty Propane Tank",
+      "short": "propanetank"
+    },
+    "-1677315902": {
+      "display": "Pure Healing Tea",
+      "short": "healingtea.pure"
+    },
+    "-1679267738": {
+      "display": "Graveyard Fence",
+      "short": "wall.graveyard.fence"
+    },
+    "-1685290200": {
+      "display": "12 Gauge Buckshot",
+      "short": "ammo.shotgun"
+    },
+    "-1691396643": {
+      "display": "HV Pistol Ammo",
+      "short": "ammo.pistol.hv"
+    },
+    "-1693832478": {
+      "display": "Large Flatbed Vehicle Module",
+      "short": "vehicle.2mod.flatbed"
+    },
+    "-1695149731": {
+      "display": "Base single shelves",
+      "short": "base.single.shelves"
+    },
+    "-1695367501": {
+      "display": "Shorts",
+      "short": "pants.shorts"
+    },
+    "-1696379844": {
+      "display": "Hazmat Youtooz",
+      "short": "hazmatyoutooz"
+    },
+    "-1698937385": {
+      "display": "Herring",
+      "short": "fish.herring"
+    },
+    "-170436364": {
+      "display": "Cooked Snake Meat",
+      "short": "snakemeat.cooked"
+    },
+    "-1707425764": {
+      "display": "Fishing Tackle",
+      "short": "fishing.tackle"
+    },
+    "-1709878924": {
+      "display": "Raw Human Meat",
+      "short": "humanmeat.raw"
+    },
+    "-17123659": {
+      "display": "Smoke Rocket WIP!!!!",
+      "short": "ammo.rocket.smoke"
+    },
+    "-1729415579": {
+      "display": "Advanced Anti-Rad Tea",
+      "short": "radiationresisttea.advanced"
+    },
+    "-1732475823": {
+      "display": "Medium Frankenstein Head",
+      "short": "frankensteins.monster.02.head"
+    },
+    "-173268125": {
+      "display": "Rustigé Egg - Green",
+      "short": "rustige_egg_e"
+    },
+    "-173268126": {
+      "display": "Rustigé Egg - Ivory",
+      "short": "rustige_egg_d"
+    },
+    "-173268127": {
+      "display": "Rustigé Egg - Cerulean",
+      "short": "rustige_egg_g"
+    },
+    "-173268128": {
+      "display": "Rustigé Egg - White",
+      "short": "rustige_egg_f"
+    },
+    "-173268129": {
+      "display": "Rustigé Egg - Red",
+      "short": "rustige_egg_a"
+    },
+    "-173268131": {
+      "display": "Rustigé Egg - Purple",
+      "short": "rustige_egg_c"
+    },
+    "-173268132": {
+      "display": "Rustigé Egg - Blue",
+      "short": "rustige_egg_b"
+    },
+    "-173268138": {
+      "display": "Rustigé Egg - Amethyst",
+      "short": "rustige_egg_h"
+    },
+    "-1736356576": {
+      "display": "Reactive Target",
+      "short": "target.reactive"
+    },
+    "-1748166144": {
+      "display": "Pool Table",
+      "short": "pooltable"
+    },
+    "-1754948969": {
+      "display": "Sleeping Bag",
+      "short": "sleepingbag"
+    },
+    "-1758372725": {
+      "display": "Thompson",
+      "short": "smg.thompson"
+    },
+    "-176608084": {
+      "display": "Sunglasses",
+      "short": "sunglasses03black"
+    },
+    "-1767794021": {
+      "display": "Gas Compression Overdrive",
+      "short": "weapon.mod.gascompressionovedrive"
+    },
+    "-1768880890": {
+      "display": "Small Shark",
+      "short": "fish.smallshark"
+    },
+    "-1770281406": {
+      "display": "Krieg chainsword",
+      "short": "krieg.chainsword"
+    },
+    "-1770889433": {
+      "display": "Sky Lantern - Green",
+      "short": "skylantern.skylantern.green"
+    },
+    "-1772746857": {
+      "display": "Heavy Scientist Suit",
+      "short": "scientistsuit_heavy"
+    },
+    "-1773144852": {
+      "display": "Hide Skirt",
+      "short": "attire.hide.skirt"
+    },
+    "-1774190142": {
+      "display": "Shutter Frame Standing",
+      "short": "scrapframe.standing"
+    },
+    "-1776128552": {
+      "display": "Green Berry Seed",
+      "short": "seed.green.berry"
+    },
+    "-1778159885": {
+      "display": "Heavy Plate Pants",
+      "short": "heavy.plate.pants"
+    },
+    "-1778897469": {
+      "display": "Button",
+      "short": "electric.button"
+    },
+    "-1779180711": {
+      "display": "Water",
+      "short": "water"
+    },
+    "-1779183908": {
+      "display": "Paper",
+      "short": "paper"
+    },
+    "-1779203452": {
+      "display": "Portable Easel",
+      "short": "easel"
+    },
+    "-1780402255": {
+      "display": "Ballistic vest",
+      "short": "ballistic.vest"
+    },
+    "-1780802565": {
+      "display": "Salvaged Icepick",
+      "short": "icepick.salvaged"
+    },
+    "-1782127806": {
+      "display": "Star Balloon",
+      "short": "starballoon2025"
+    },
+    "-1785231475": {
+      "display": "Surgeon Scrubs",
+      "short": "halloween.surgeonsuit"
+    },
+    "-1785248332": {
+      "display": "Fish Pie",
+      "short": "pie.fish"
+    },
+    "-1790885730": {
+      "display": "Wheat Seed",
+      "short": "seed.wheat"
+    },
+    "-1795386514": {
+      "display": "Crystal Assault Rifle Pink Diamond",
+      "short": "rifle.ak.glass.pink"
+    },
+    "-1796837031": {
+      "display": "Spoiled Crocodile Meat",
+      "short": "crocodilemeat.spoiled"
+    },
+    "-1800102806": {
+      "display": "Wumpus Plush",
+      "short": "discord.plushie"
+    },
+    "-1800345240": {
+      "display": "Speargun Spear",
+      "short": "speargun.spear"
+    },
+    "-180129657": {
+      "display": "Wood Storage Box",
+      "short": "box.wooden"
+    },
+    "-1802083073": {
+      "display": "High Quality Valves",
+      "short": "valve3"
+    },
+    "-18034684": {
+      "display": "White Boomer",
+      "short": "firework.boomer.white"
+    },
+    "-1804515496": {
+      "display": "Gold Mirror Medium",
+      "short": "goldmirror.medium"
+    },
+    "-180862419": {
+      "display": "Prototype Workbench Upgrade",
+      "short": "workbench.upgrade.prototype"
+    },
+    "-1811234677": {
+      "display": "Beehive Nucleus",
+      "short": "nucleus"
+    },
+    "-1812555177": {
+      "display": "LR-300 Assault Rifle",
+      "short": "rifle.lr300"
+    },
+    "-1814195745": {
+      "display": "Animal Fence",
+      "short": "wall.animal.fence"
+    },
+    "-1815301988": {
+      "display": "Water Pistol",
+      "short": "pistol.water"
+    },
+    "-1819233322": {
+      "display": "Medium Wooden Sign",
+      "short": "sign.wooden.medium"
+    },
+    "-1819763926": {
+      "display": "Wind Turbine",
+      "short": "generator.wind.scrap"
+    },
+    "-1824770114": {
+      "display": "Sky Lantern - Orange",
+      "short": "skylantern.skylantern.orange"
+    },
+    "-1824943010": {
+      "display": "Jack O Lantern Happy",
+      "short": "jackolantern.happy"
+    },
+    "-1827561369": {
+      "display": "Propane Explosive Bomb",
+      "short": "catapult.ammo.explosive"
+    },
+    "-1832422579": {
+      "display": "One Sided Town Sign Post",
+      "short": "sign.post.town"
+    },
+    "-1836526520": {
+      "display": "Ornate Frame Small",
+      "short": "goldframe.small"
+    },
+    "-1841918730": {
+      "display": "High Velocity Rocket",
+      "short": "ammo.rocket.hv"
+    },
+    "-1843426638": {
+      "display": "MLRS Rocket",
+      "short": "ammo.rocket.mlrs"
+    },
+    "-1846744758": {
+      "display": "Rich Apple Pie",
+      "short": "pie.apple.rich"
+    },
+    "-1848736516": {
+      "display": "Cooked Chicken",
+      "short": "chicken.cooked"
+    },
+    "-1850297170": {
+      "display": "Small Spike Trap",
+      "short": "spikes.trap"
+    },
+    "-1850571427": {
+      "display": "Military Silencer",
+      "short": "weapon.mod.silencer"
+    },
+    "-1861522751": {
+      "display": "Research Table",
+      "short": "research.table"
+    },
+    "-1863063690": {
+      "display": "Rocking Chair",
+      "short": "rockingchair"
+    },
+    "-1863559151": {
+      "display": "Water Barrel",
+      "short": "water.barrel"
+    },
+    "-1866909924": {
+      "display": "Steering Wheel",
+      "short": "steeringwheel.boat"
+    },
+    "-187031121": {
+      "display": "Solo Submarine",
+      "short": "submarinesolo"
+    },
+    "-187304968": {
+      "display": "Battering Ram",
+      "short": "batteringram"
+    },
+    "-1878475007": {
+      "display": "Satchel Charge",
+      "short": "explosive.satchel"
+    },
+    "-1878764039": {
+      "display": "Small Trout",
+      "short": "fish.troutsmall"
+    },
+    "-1880231361": {
+      "display": "Flatbed Vehicle Module",
+      "short": "vehicle.1mod.flatbed"
+    },
+    "-1880870149": {
+      "display": "Red Keycard",
+      "short": "keycard_red"
+    },
+    "-1882497808": {
+      "display": "Creamy Pure Anti-Rad Tea",
+      "short": "radiationresisttea.pure.creamy"
+    },
+    "-1896395719": {
+      "display": "Advanced Blueprint Fragment",
+      "short": "advancedblueprintfragment"
+    },
+    "-1899491405": {
+      "display": "Glue",
+      "short": "glue"
+    },
+    "-1901993050": {
+      "display": "Ornate Frame Medium",
+      "short": "goldframe.medium"
+    },
+    "-1903165497": {
+      "display": "Bone Helmet",
+      "short": "deer.skull.mask"
+    },
+    "-1904821376": {
+      "display": "Orange Roughy",
+      "short": "fish.orangeroughy"
+    },
+    "-1913996738": {
+      "display": "Fish Trophy",
+      "short": "fishtrophy"
+    },
+    "-1916473915": {
+      "display": "Chinese Lantern",
+      "short": "chineselantern"
+    },
+    "-1920964108": {
+      "display": "Crystal Assault Rifle Diamond",
+      "short": "rifle.ak.glass"
+    },
+    "-1923843855": {
+      "display": "Half Height Bamboo Shelves",
+      "short": "half.bamboo.shelves"
+    },
+    "-19318653": {
+      "display": "Hammerhead Bolt",
+      "short": "ballista.bolt.hammerhead"
+    },
+    "-193519904": {
+      "display": "Bamboo Wall Shelves",
+      "short": "single.shallow.wall.shelves"
+    },
+    "-19360132": {
+      "display": "Rose Clone",
+      "short": "clone.rose"
+    },
+    "-1937799374": {
+      "display": "Naval Scientist Suit",
+      "short": "hazmatsuit_scientist_naval"
+    },
+    "-1938052175": {
+      "display": "Charcoal",
+      "short": "charcoal"
+    },
+    "-1941646328": {
+      "display": "Can of Tuna",
+      "short": "can.tuna"
+    },
+    "-1944704288": {
+      "display": "Ice Throne",
+      "short": "chair.icethrone"
+    },
+    "-194509282": {
+      "display": "Butcher Knife",
+      "short": "knife.butcher"
+    },
+    "-194953424": {
+      "display": "Metal Facemask",
+      "short": "metal.facemask"
+    },
+    "-1950721390": {
+      "display": "Concrete Barricade",
+      "short": "barricade.concrete"
+    },
+    "-1953279770": {
+      "display": "Defensive Workbench Upgrade",
+      "short": "workbench.upgrade.defensive"
+    },
+    "-1957595450": {
+      "display": "Raw Mutton",
+      "short": "muttonmeat"
+    },
+    "-1958316066": {
+      "display": "Scientist Suit",
+      "short": "hazmatsuit_scientist_peacekeeper"
+    },
+    "-1961560162": {
+      "display": "Firecracker String",
+      "short": "lunar.firecrackers"
+    },
+    "-1962971928": {
+      "display": "Mushroom",
+      "short": "mushroom"
+    },
+    "-196667575": {
+      "display": "Flashlight",
+      "short": "flashlight.held"
+    },
+    "-1966748496": {
+      "display": "Mace",
+      "short": "mace"
+    },
+    "-1973785141": {
+      "display": "Fogger-3000",
+      "short": "fogmachine"
+    },
+    "-1978999529": {
+      "display": "Salvaged Cleaver",
+      "short": "salvaged.cleaver"
+    },
+    "-1982036270": {
+      "display": "High Quality Metal Ore",
+      "short": "hq.metal.ore"
+    },
+    "-1985799200": {
+      "display": "Rug",
+      "short": "rug"
+    },
+    "-1987565603": {
+      "display": "Incendiary Bolt",
+      "short": "ballista.bolt.incendiary"
+    },
+    "-1989600732": {
+      "display": "Hot Air Balloon Armor",
+      "short": "hab.armor"
+    },
+    "-1992717673": {
+      "display": "Large Furnace",
+      "short": "furnace.large"
+    },
+    "-1993883724": {
+      "display": "High External Legacy Wall",
+      "short": "wall.external.high.legacy"
+    },
+    "-1994909036": {
+      "display": "Sheet Metal",
+      "short": "sheetmetal"
+    },
+    "-1997543660": {
+      "display": "Horse Saddle",
+      "short": "horse.saddle"
+    },
+    "-1997698639": {
+      "display": "Sunglasses",
+      "short": "sunglasses03chrome"
+    },
+    "-1998423571": {
+      "display": "Explosives Storage Box",
+      "short": "component.box.explosives.large"
+    },
+    "-1999722522": {
+      "display": "Furnace",
+      "short": "furnace"
+    },
+    "-2001260025": {
+      "display": "Instant Camera",
+      "short": "tool.instant_camera"
+    },
+    "-2002277461": {
+      "display": "Road Sign Jacket",
+      "short": "roadsign.jacket"
+    },
+    "-20045316": {
+      "display": "Mobile Phone",
+      "short": "mobilephone"
+    },
+    "-2012470695": {
+      "display": "Improvised Balaclava",
+      "short": "mask.balaclava"
+    },
+    "-2016974826": {
+      "display": "Lunar Wall Frame Inlay",
+      "short": "wall.frame.lunar2025_c"
+    },
+    "-2018158920": {
+      "display": "Chicken Coop",
+      "short": "chickencoop"
+    },
+    "-201824959": {
+      "display": "Raw Beef",
+      "short": "beefmeat"
+    },
+    "-2022172587": {
+      "display": "Diving Tank",
+      "short": "diving.tank"
+    },
+    "-2024549027": {
+      "display": "Heavy Frankenstein Legs",
+      "short": "frankensteins.monster.03.legs"
+    },
+    "-2025184684": {
+      "display": "Shirt",
+      "short": "shirt.collared"
+    },
+    "-2026042603": {
+      "display": "Baseball Bat",
+      "short": "mace.baseballbat"
+    },
+    "-2027793839": {
+      "display": "Advent Calendar",
+      "short": "xmas.advent"
+    },
+    "-2027988285": {
+      "display": "Locomotive",
+      "short": "locomotive"
+    },
+    "-2035449523": {
+      "display": "Spoiled Deer Meat",
+      "short": "deermeat.spoiled"
+    },
+    "-2040817543": {
+      "display": "Pan Flute",
+      "short": "fun.flute"
+    },
+    "-2047081330": {
+      "display": "Movember Moustache",
+      "short": "movembermoustache"
+    },
+    "-2049214035": {
+      "display": "Pressure Pad",
+      "short": "electric.pressurepad"
+    },
+    "-2058362263": {
+      "display": "Small Candle Set",
+      "short": "smallcandles"
+    },
+    "-2067472972": {
+      "display": "Sheet Metal Door",
+      "short": "door.hinged.metal"
+    },
+    "-2068194497": {
+      "display": "Lunar New Year Horse Armor",
+      "short": "horse.armor.lny26"
+    },
+    "-2069578888": {
+      "display": "M249",
+      "short": "lmg.m249"
+    },
+    "-2072273936": {
+      "display": "Bandage",
+      "short": "bandage"
+    },
+    "-2073432256": {
+      "display": "Skinning Knife",
+      "short": "knife.skinning"
+    },
+    "-2084071424": {
+      "display": "Potato Seed",
+      "short": "seed.potato"
+    },
+    "-2086926071": {
+      "display": "Potato",
+      "short": "potato"
+    },
+    "-2094954543": {
+      "display": "Wood Armor Helmet",
+      "short": "wood.armor.helmet"
+    },
+    "-2095813057": {
+      "display": "Raw Big Cat Meat",
+      "short": "bigcatmeat"
+    },
+    "-2097376851": {
+      "display": "Nailgun Nails",
+      "short": "ammo.nailgun.nails"
+    },
+    "-209869746": {
+      "display": "Decorative Plastic Candy Canes",
+      "short": "xmas.decoration.candycanes"
+    },
+    "-2099697608": {
+      "display": "Stones",
+      "short": "stones"
+    },
+    "-2100458529": {
+      "display": "Raw Snake Meat",
+      "short": "snakemeat"
+    },
+    "-2103694546": {
+      "display": "Sunglasses",
+      "short": "sunglasses02camo"
+    },
+    "-2107018088": {
+      "display": "Shovel Bass",
+      "short": "fun.bass"
+    },
+    "-2110553371": {
+      "display": "Bamboo Salvaged Shelves",
+      "short": "salvaged.bamboo.shelves"
+    },
+    "-211235948": {
+      "display": "Xylobone",
+      "short": "xylophone"
+    },
+    "-2115299615": {
+      "display": "Small Boat Engine",
+      "short": "smallengine"
+    },
+    "-2123125470": {
+      "display": "Advanced Healing Tea",
+      "short": "healingtea.advanced"
+    },
+    "-2124352573": {
+      "display": "Acoustic Guitar",
+      "short": "fun.guitar"
+    },
+    "-2127311451": {
+      "display": "BDU shirt",
+      "short": "bdu.shirt"
+    },
+    "-2133781216": {
+      "display": "Outbreak Scientist Suit",
+      "short": "oubreak_scientist"
+    },
+    "-2134097299": {
+      "display": "Tripod Spot Light",
+      "short": "electric.spotlight.tripod"
+    },
+    "-2139580305": {
+      "display": "Auto Turret",
+      "short": "autoturret"
+    },
+    "-216116642": {
+      "display": "Skull Door Knocker",
+      "short": "skulldoorknocker"
+    },
+    "-216999575": {
+      "display": "Counter",
+      "short": "electric.counter"
+    },
+    "-218009552": {
+      "display": "Homing Missile Launcher",
+      "short": "homingmissile.launcher"
+    },
+    "-219005627": {
+      "display": "#barricade.sandbags.half",
+      "short": "barricade.sandbags.half"
+    },
+    "-226151558": {
+      "display": "2 Module Car Chassis",
+      "short": "2module.car.chassis"
+    },
+    "-22883916": {
+      "display": "Dragon Mask",
+      "short": "hat.dragonmask"
+    },
+    "-237809779": {
+      "display": "Hemp Seed",
+      "short": "seed.hemp"
+    },
+    "-23994173": {
+      "display": "Boonie Hat",
+      "short": "hat.boonie"
+    },
+    "-242084766": {
+      "display": "Cooked Pork",
+      "short": "meat.pork.cooked"
+    },
+    "-243540612": {
+      "display": "Twitch Rivals Desk",
+      "short": "twitchrivals2023desk"
+    },
+    "-24571537": {
+      "display": "Coconut",
+      "short": "coconut"
+    },
+    "-246672609": {
+      "display": "Horizontal Weapon Rack",
+      "short": "gunrack.horizontal"
+    },
+    "-253079493": {
+      "display": "Scientist Suit",
+      "short": "hazmatsuit_scientist"
+    },
+    "-25740268": {
+      "display": "Skull Spikes",
+      "short": "skullspikes.candles"
+    },
+    "-258457936": {
+      "display": "Unused Storage Barrel Vertical",
+      "short": "storage_barrel_a"
+    },
+    "-258574361": {
+      "display": "Dracula Cape",
+      "short": "draculacape"
+    },
+    "-262590403": {
+      "display": "Salvaged Axe",
+      "short": "axe.salvaged"
+    },
+    "-265202949": {
+      "display": "Industrial Wall Shelves",
+      "short": "wall.shallow.industrial.shelves"
+    },
+    "-265292885": {
+      "display": "Fluid Combiner",
+      "short": "fluid.combiner"
+    },
+    "-265876753": {
+      "display": "Gun Powder",
+      "short": "gunpowder"
+    },
+    "-274709858": {
+      "display": "Wood Dart",
+      "short": "dart.wood"
+    },
+    "-277057363": {
+      "display": "Salt Water",
+      "short": "water.salt"
+    },
+    "-280223496": {
+      "display": "Violet Boomer",
+      "short": "firework.boomer.violet"
+    },
+    "-280812482": {
+      "display": "Triangle Planter Box",
+      "short": "planter.triangle"
+    },
+    "-282113991": {
+      "display": "Simple Light",
+      "short": "electric.simplelight"
+    },
+    "-282193997": {
+      "display": "Orange ID Tag",
+      "short": "orangeidtag"
+    },
+    "-286541059": {
+      "display": "Recycle Bin Workbench Upgrade",
+      "short": "workbench.upgrade.recyclebin"
+    },
+    "-295829489": {
+      "display": "Test Generator",
+      "short": "electric.generator.small"
+    },
+    "-297099594": {
+      "display": "Heavy Frankenstein Head",
+      "short": "frankensteins.monster.03.head"
+    },
+    "-316250604": {
+      "display": "Wooden Ladder",
+      "short": "ladder.wooden.wall"
+    },
+    "-319133397": {
+      "display": "Cooked Mutton",
+      "short": "muttonmeat.cooked"
+    },
+    "-321247698": {
+      "display": "Boat Building Plan",
+      "short": "boat.planner"
+    },
+    "-321431890": {
+      "display": "Beach Chair",
+      "short": "beachchair"
+    },
+    "-321733511": {
+      "display": "Crude Oil",
+      "short": "crude.oil"
+    },
+    "-324675402": {
+      "display": "Reindeer Antlers",
+      "short": "attire.reindeer.headband"
+    },
+    "-33009419": {
+      "display": "Pure Anti-Rad Tea",
+      "short": "radiationresisttea.pure"
+    },
+    "-333406828": {
+      "display": "Sled",
+      "short": "sled"
+    },
+    "-334418777": {
+      "display": "Advanced Warming Tea",
+      "short": "advancedwarmingtea"
+    },
+    "-335089230": {
+      "display": "High External Wooden Gate",
+      "short": "gates.external.high.wood"
+    },
+    "-343857907": {
+      "display": "Sound Light",
+      "short": "soundlight"
+    },
+    "-34498533": {
+      "display": "Cannon",
+      "short": "cannon"
+    },
+    "-348232115": {
+      "display": "SKS",
+      "short": "rifle.sks"
+    },
+    "-357442017": {
+      "display": "Pitchfork Bolt",
+      "short": "ballista.bolt.pitchfork"
+    },
+    "-363689972": {
+      "display": "Snowball",
+      "short": "snowball"
+    },
+    "-365097295": {
+      "display": "Powered Water Purifier",
+      "short": "powered.water.purifier"
+    },
+    "-369760990": {
+      "display": "Small Stash",
+      "short": "stash.small"
+    },
+    "-374457631": {
+      "display": "Sedan",
+      "short": "sedan"
+    },
+    "-379403794": {
+      "display": "Water Wheel",
+      "short": "generator.water"
+    },
+    "-379734527": {
+      "display": "Pattern Boomer",
+      "short": "firework.boomer.pattern"
+    },
+    "-380502678": {
+      "display": "Medieval Sheet Metal Double Door",
+      "short": "medieval.door.double.hinged.metal"
+    },
+    "-384243979": {
+      "display": "SAM Ammo",
+      "short": "ammo.rocket.sam"
+    },
+    "-389796733": {
+      "display": "Light-Up Mirror Small",
+      "short": "lightupmirror.small"
+    },
+    "-395377963": {
+      "display": "Raw Wolf Meat",
+      "short": "wolfmeat.raw"
+    },
+    "-399173933": {
+      "display": "Prototype Hatchet",
+      "short": "lumberjack.hatchet"
+    },
+    "-401905610": {
+      "display": "High External Adobe Gate",
+      "short": "gates.external.high.adobe"
+    },
+    "-4031221": {
+      "display": "Metal Ore",
+      "short": "metal.ore"
+    },
+    "-411735114": {
+      "display": "Cannonball",
+      "short": "cannonball"
+    },
+    "-413663149": {
+      "display": "Comps Storage Box",
+      "short": "component.box.comps.large"
+    },
+    "-41440462": {
+      "display": "Spas-12 Shotgun",
+      "short": "shotgun.spas12"
+    },
+    "-418359052": {
+      "display": "Horse Mask",
+      "short": "hat.horsemask"
+    },
+    "-41896755": {
+      "display": "Workbench Level 2",
+      "short": "workbench2"
+    },
+    "-420889602": {
+      "display": "Krieg Shotgun",
+      "short": "krieg.shotgun"
+    },
+    "-424687710": {
+      "display": "Medieval Barricade",
+      "short": "barricade.medieval"
+    },
+    "-427072335": {
+      "display": "Knights armour helmet",
+      "short": "knightsarmour.helmet"
+    },
+    "-430416124": {
+      "display": "Single Plant Pot",
+      "short": "plantpot.single"
+    },
+    "-44066600": {
+      "display": "Small Chassis",
+      "short": "vehicle.chassis.2mod"
+    },
+    "-44066790": {
+      "display": "Large Chassis",
+      "short": "vehicle.chassis.4mod"
+    },
+    "-44066823": {
+      "display": "Medium Chassis",
+      "short": "vehicle.chassis.3mod"
+    },
+    "-44876289": {
+      "display": "Igniter",
+      "short": "electric.igniter"
+    },
+    "-450890885": {
+      "display": "Lunar Wall Frame Inlay",
+      "short": "wall.frame.lunar2025_b"
+    },
+    "-451310088": {
+      "display": "Documents",
+      "short": "documents"
+    },
+    "-454370658": {
+      "display": "Red Volcano Firework",
+      "short": "firework.volcano.red"
+    },
+    "-455286320": {
+      "display": "Gray ID Tag",
+      "short": "grayidtag"
+    },
+    "-458565393": {
+      "display": "Root Combiner",
+      "short": "electrical.combiner"
+    },
+    "-459159118": {
+      "display": "Wood Armor Gloves",
+      "short": "woodarmor.gloves"
+    },
+    "-463012608": {
+      "display": "Salvaged Ejector Seat",
+      "short": "chair.ejector.seat"
+    },
+    "-463122489": {
+      "display": "Watch Tower",
+      "short": "watchtower.wood"
+    },
+    "-465682601": {
+      "display": "SUPER Stocking",
+      "short": "stocking.large"
+    },
+    "-470439097": {
+      "display": "Arctic Suit",
+      "short": "hazmatsuit.arcticsuit"
+    },
+    "-478923685": {
+      "display": "Armored Triangle Ladder Hatch",
+      "short": "floor.triangle.ladder.hatch.toptier"
+    },
+    "-479314201": {
+      "display": "Battering Ram Head",
+      "short": "batteringram.head.repair"
+    },
+    "-48090175": {
+      "display": "Snow Jacket",
+      "short": "jacket.snow"
+    },
+    "-482348853": {
+      "display": "Mini Crossbow",
+      "short": "minicrossbow"
+    },
+    "-484006286": {
+      "display": "Firebomb",
+      "short": "catapult.ammo.incendiary"
+    },
+    "-484206264": {
+      "display": "Blue Keycard",
+      "short": "keycard_blue"
+    },
+    "-486432631": {
+      "display": "Fragmentation Mortar Shell",
+      "short": "ammo.mortar.fragment"
+    },
+    "-487356515": {
+      "display": "Basic Anti-Rad Tea",
+      "short": "radiationresisttea"
+    },
+    "-489848205": {
+      "display": "Large Candle Set",
+      "short": "largecandles"
+    },
+    "-493159321": {
+      "display": "Medium Quality Spark Plugs",
+      "short": "sparkplug2"
+    },
+    "-496584751": {
+      "display": "Rad. Removal Tea",
+      "short": "radiationremovetea"
+    },
+    "-498301781": {
+      "display": "Shutter Frame Small",
+      "short": "scrapframe.small"
+    },
+    "-502177121": {
+      "display": "Door Controller",
+      "short": "electric.doorcontroller"
+    },
+    "-507248640": {
+      "display": "Wellipets Hat",
+      "short": "hat.wellipets"
+    },
+    "-515830359": {
+      "display": "Blue Roman Candle",
+      "short": "firework.romancandle.blue"
+    },
+    "-520133715": {
+      "display": "Yellow Berry Seed",
+      "short": "seed.yellow.berry"
+    },
+    "-52398594": {
+      "display": "Frontier Horns Single Item Rack",
+      "short": "gunrack.single.3.horizontal"
+    },
+    "-526026171": {
+      "display": "Wicker Barrel",
+      "short": "wicker.barrel"
+    },
+    "-541206665": {
+      "display": "Advanced Wood Tea",
+      "short": "woodtea.advanced"
+    },
+    "-542577259": {
+      "display": "Minnows",
+      "short": "fish.minnows"
+    },
+    "-544295594": {
+      "display": "Guns Storage Box",
+      "short": "component.box.guns.large"
+    },
+    "-544317637": {
+      "display": "Research Paper",
+      "short": "researchpaper"
+    },
+    "-551431036": {
+      "display": "Flooring",
+      "short": "wallpaper.flooring"
+    },
+    "-555122905": {
+      "display": "Sofa",
+      "short": "sofa"
+    },
+    "-557539629": {
+      "display": "Pure Wood Tea",
+      "short": "woodtea.pure"
+    },
+    "-558880549": {
+      "display": "Gingerbread Suit",
+      "short": "gingerbreadsuit"
+    },
+    "-559599960": {
+      "display": "Sandbag Barricade",
+      "short": "barricade.sandbags"
+    },
+    "-560304835": {
+      "display": "Space Suit",
+      "short": "hazmatsuit.spacesuit"
+    },
+    "-561148628": {
+      "display": "Tugboat",
+      "short": "tugboat"
+    },
+    "-563624462": {
+      "display": "Splitter",
+      "short": "electric.splitter"
+    },
+    "-566907190": {
+      "display": "RF Pager",
+      "short": "rf_pager"
+    },
+    "-567909622": {
+      "display": "Pumpkin",
+      "short": "pumpkin"
+    },
+    "-568419968": {
+      "display": "Grub",
+      "short": "grub"
+    },
+    "-575483084": {
+      "display": "Santa Hat",
+      "short": "santahat"
+    },
+    "-575744869": {
+      "display": "Party Hat",
+      "short": "partyhat"
+    },
+    "-576866254": {
+      "display": "Fabric Beanbag Seat",
+      "short": "beanbagseatfabric"
+    },
+    "-582467439": {
+      "display": "Coconut Armor Helmet",
+      "short": "cocoknight.armor.helmet"
+    },
+    "-582782051": {
+      "display": "Snap Trap",
+      "short": "trap.bear"
+    },
+    "-583379016": {
+      "display": "Megaphone",
+      "short": "megaphone"
+    },
+    "-586342290": {
+      "display": "Blueberries",
+      "short": "blueberries"
+    },
+    "-586784898": {
+      "display": "Mail Box",
+      "short": "mailbox"
+    },
+    "-587989372": {
+      "display": "Catfish",
+      "short": "fish.catfish"
+    },
+    "-592016202": {
+      "display": "Explosives",
+      "short": "explosives"
+    },
+    "-593892112": {
+      "display": "Wooden Armor Insert",
+      "short": "clothing.mod.armorinsert_wood"
+    },
+    "-594596146": {
+      "display": "Radiation Dart",
+      "short": "dart.radiation"
+    },
+    "-596876839": {
+      "display": "Spray Can",
+      "short": "spraycan"
+    },
+    "-602717596": {
+      "display": "Red Dog Tags",
+      "short": "reddogtags"
+    },
+    "-606898372": {
+      "display": "#clothingmannequin",
+      "short": "clothing.mannequin"
+    },
+    "-611118083": {
+      "display": "Sunflower",
+      "short": "sunflower"
+    },
+    "-626174997": {
+      "display": "Taxi Vehicle Module",
+      "short": "vehicle.1mod.taxi"
+    },
+    "-629028935": {
+      "display": "Electric Fuse",
+      "short": "fuse"
+    },
+    "-635951327": {
+      "display": "Wood Frame Large",
+      "short": "woodframe.large"
+    },
+    "-648077743": {
+      "display": "Mr Spice Can",
+      "short": "mrspice.can"
+    },
+    "-649128577": {
+      "display": "Basic Wood Tea",
+      "short": "woodtea"
+    },
+    "-652889722": {
+      "display": "Advanced Crafting Quality Tea",
+      "short": "advancedcraftingtea_quality"
+    },
+    "-656349006": {
+      "display": "Green Boomer",
+      "short": "firework.boomer.green"
+    },
+    "-682687162": {
+      "display": "Burnt Human Meat",
+      "short": "humanmeat.burned"
+    },
+    "-690276911": {
+      "display": "Glowing Eyes",
+      "short": "gloweyes"
+    },
+    "-690968985": {
+      "display": "Blocker",
+      "short": "electric.blocker"
+    },
+    "-691113464": {
+      "display": "High External Stone Gate",
+      "short": "gates.external.high.stone"
+    },
+    "-692338819": {
+      "display": "Small Rechargeable Battery",
+      "short": "electric.battery.rechargable.small"
+    },
+    "-695124222": {
+      "display": "Giant Candy Decor",
+      "short": "giantcandycanedecor"
+    },
+    "-695978112": {
+      "display": "Smart Alarm",
+      "short": "smart.alarm"
+    },
+    "-697981032": {
+      "display": "Inner Tube",
+      "short": "innertube"
+    },
+    "-699558439": {
+      "display": "Road Sign Gloves",
+      "short": "roadsign.gloves"
+    },
+    "-700591459": {
+      "display": "Can of Beans",
+      "short": "can.beans"
+    },
+    "-702051347": {
+      "display": "Bandana Mask",
+      "short": "mask.bandana"
+    },
+    "-707792719": {
+      "display": "Paintball Gun",
+      "short": "paintballgun"
+    },
+    "-722241321": {
+      "display": "Small Present",
+      "short": "xmas.present.small"
+    },
+    "-722629980": {
+      "display": "Heavy Scientist Youtooz",
+      "short": "heavyscientistyoutooz"
+    },
+    "-724146494": {
+      "display": "Spoiled Horse Meat",
+      "short": "horsemeat.spoiled"
+    },
+    "-7270019": {
+      "display": "Orange Boomer",
+      "short": "firework.boomer.orange"
+    },
+    "-727717969": {
+      "display": "12 Gauge Slug",
+      "short": "ammo.shotgun.slug"
+    },
+    "-73195037": {
+      "display": "Legacy Bow",
+      "short": "legacy bow"
+    },
+    "-733625651": {
+      "display": "Paddling Pool",
+      "short": "paddlingpool"
+    },
+    "-739993590": {
+      "display": "Twitch Rivals Flag",
+      "short": "twitchrivalsflag"
+    },
+    "-742865266": {
+      "display": "Rocket",
+      "short": "ammo.rocket.basic"
+    },
+    "-744942541": {
+      "display": "Creamy Pure Ore Tea",
+      "short": "oretea.pure.creamy"
+    },
+    "-746030907": {
+      "display": "Granola Bar",
+      "short": "granolabar"
+    },
+    "-746647361": {
+      "display": "Memory Cell",
+      "short": "electrical.memorycell"
+    },
+    "-747743875": {
+      "display": "Egg Suit",
+      "short": "attire.egg.suit"
+    },
+    "-751151717": {
+      "display": "Spoiled Chicken",
+      "short": "chicken.spoiled"
+    },
+    "-75136407": {
+      "display": "Crystal Assault Rifle Emerald",
+      "short": "rifle.ak.glass.green"
+    },
+    "-75264812": {
+      "display": "Medical Honey Bandage",
+      "short": "medical.honey.bandage"
+    },
+    "-759279626": {
+      "display": "Mounted Ballista",
+      "short": "ballista.mounted"
+    },
+    "-75944661": {
+      "display": "Eoka Pistol",
+      "short": "pistol.eoka"
+    },
+    "-761829530": {
+      "display": "Burlap Shoes",
+      "short": "burlap.shoes"
+    },
+    "-763071910": {
+      "display": "Lumberjack Hoodie",
+      "short": "lumberjack hoodie"
+    },
+    "-765183617": {
+      "display": "Double Barrel Shotgun",
+      "short": "shotgun.double"
+    },
+    "-769647921": {
+      "display": "Skull Trophy",
+      "short": "skull.trophy"
+    },
+    "-770304148": {
+      "display": "Chinese Lantern White",
+      "short": "chineselanternwhite"
+    },
+    "-770390391": {
+      "display": "Comfort Workbench Upgrade",
+      "short": "workbench.upgrade.comfort"
+    },
+    "-778367295": {
+      "display": "L96 Rifle",
+      "short": "rifle.l96"
+    },
+    "-778875547": {
+      "display": "Corn Clone",
+      "short": "clone.corn"
+    },
+    "-781014061": {
+      "display": "Sprinkler",
+      "short": "electric.sprinkler"
+    },
+    "-781866273": {
+      "display": "Oil Filter Silencer",
+      "short": "weapon.mod.oilfiltersilencer"
+    },
+    "-784870360": {
+      "display": "Electric Heater",
+      "short": "electric.heater"
+    },
+    "-78533081": {
+      "display": "Burnt Deer Meat",
+      "short": "deermeat.burned"
+    },
+    "-786398324": {
+      "display": "Industrial Auto Turret",
+      "short": "industrial.autoturret"
+    },
+    "-796583652": {
+      "display": "Shop Front",
+      "short": "wall.frame.shopfront"
+    },
+    "-797592358": {
+      "display": "Abyss Hazmat",
+      "short": "hazmatsuit.diver"
+    },
+    "-798293154": {
+      "display": "Laser Detector",
+      "short": "electric.laserdetector"
+    },
+    "-798662404": {
+      "display": "Orchid Clone",
+      "short": "clone.orchid"
+    },
+    "-800824218": {
+      "display": "Meds Storage Box",
+      "short": "component.box.meds.large"
+    },
+    "-803263829": {
+      "display": "Coffee Can Helmet",
+      "short": "coffeecan.helmet"
+    },
+    "-804769727": {
+      "display": "Plant Fiber",
+      "short": "plantfiber"
+    },
+    "-810326667": {
+      "display": "Work Cart",
+      "short": "workcart"
+    },
+    "-816769770": {
+      "display": "Artist Canvas XXL",
+      "short": "sign.artistcanvas.xxl"
+    },
+    "-819720157": {
+      "display": "Metal Window Bars",
+      "short": "wall.window.bars.metal"
+    },
+    "-82758111": {
+      "display": "Scrap Mirror Large",
+      "short": "scrapmirror.large"
+    },
+    "-8312704": {
+      "display": "Beach Towel",
+      "short": "beachtowel"
+    },
+    "-831725027": {
+      "display": "3 Module Car",
+      "short": "3module.car"
+    },
+    "-839576748": {
+      "display": "Handcuffs",
+      "short": "handcuffs"
+    },
+    "-842267147": {
+      "display": "Snowman Helmet",
+      "short": "attire.snowman.helmet"
+    },
+    "-844428380": {
+      "display": "Creamy Pure Wood Tea",
+      "short": "woodtea.pure.creamy"
+    },
+    "-845557339": {
+      "display": "Landscape Picture Frame",
+      "short": "sign.pictureframe.landscape"
+    },
+    "-849373693": {
+      "display": "Frontier Horseshoe Single Item Rack",
+      "short": "gunrack.single.2.horizontal"
+    },
+    "-850982208": {
+      "display": "Key Lock",
+      "short": "lock.key"
+    },
+    "-851288382": {
+      "display": "Blow Pipe",
+      "short": "blowpipe"
+    },
+    "-851988960": {
+      "display": "Salmon",
+      "short": "fish.salmon"
+    },
+    "-852563019": {
+      "display": "M92 Pistol",
+      "short": "pistol.m92"
+    },
+    "-854270928": {
+      "display": "Dragon Door Knocker",
+      "short": "dragondoorknocker"
+    },
+    "-855748505": {
+      "display": "Simple Handmade Sight",
+      "short": "weapon.mod.simplesight"
+    },
+    "-858312878": {
+      "display": "Cloth",
+      "short": "cloth"
+    },
+    "-866121090": {
+      "display": "2 Module Car",
+      "short": "2module.car"
+    },
+    "-867055736": {
+      "display": "Rich Beef Pie",
+      "short": "pie.beef.rich"
+    },
+    "-869598982": {
+      "display": "Small Hunting Trophy",
+      "short": "huntingtrophysmall"
+    },
+    "-870140677": {
+      "display": "Snake Venom",
+      "short": "venom.snake"
+    },
+    "-872679147": {
+      "display": "Dart Board",
+      "short": "dartboard"
+    },
+    "-874650016": {
+      "display": "Krieg Large Backpack",
+      "short": "kriegbackpack"
+    },
+    "-874908751": {
+      "display": "Waterwell NPC Jumpsuit",
+      "short": "jumpsuit.waterwellnpc"
+    },
+    "-880412831": {
+      "display": "Blunderbuss",
+      "short": "blunderbuss"
+    },
+    "-880494890": {
+      "display": "Abyss Horizontal Storage Tank",
+      "short": "abyss.barrel.horizontal"
+    },
+    "-883975138": {
+      "display": "Industrial Storage Vertical Barrel",
+      "short": "industrial.storage.vertical"
+    },
+    "-885833256": {
+      "display": "Vampire Stake",
+      "short": "vampire.stake"
+    },
+    "-886280491": {
+      "display": "Hemp Clone",
+      "short": "clone.hemp"
+    },
+    "-888153050": {
+      "display": "Halloween Candy",
+      "short": "halloween.candy"
+    },
+    "-892718768": {
+      "display": "Prisoner Hood",
+      "short": "prisonerhood"
+    },
+    "-89874794": {
+      "display": "Low Quality Spark Plugs",
+      "short": "sparkplug1"
+    },
+    "-901370585": {
+      "display": "Twitch Rivals Trophy 2023",
+      "short": "trophy2023"
+    },
+    "-902423513": {
+      "display": "Krieg Hazmat",
+      "short": "hazmat.krieg"
+    },
+    "-903796529": {
+      "display": "Asbestos Armor Insert",
+      "short": "clothing.mod.armorinsert_asbestos"
+    },
+    "-904863145": {
+      "display": "Semi-Automatic Rifle",
+      "short": "rifle.semiauto"
+    },
+    "-907422733": {
+      "display": "Large Backpack",
+      "short": "largebackpack"
+    },
+    "-909588488": {
+      "display": "Brioche Bread",
+      "short": "bread.brioche.loaf"
+    },
+    "-912398867": {
+      "display": "Cassette - Medium",
+      "short": "cassette.medium"
+    },
+    "-919882824": {
+      "display": "Abyss Vertical Storage Tank",
+      "short": "abyss.barrel.vertical"
+    },
+    "-92315244": {
+      "display": "High Caliber Revolver",
+      "short": "revolver.hc"
+    },
+    "-924959988": {
+      "display": "Skull Trophy",
+      "short": "skull.trophy.jar2"
+    },
+    "-92759291": {
+      "display": "Wooden Floor Spikes",
+      "short": "spikes.floor"
+    },
+    "-929092070": {
+      "display": "Basic Healing Tea",
+      "short": "healingtea"
+    },
+    "-930193596": {
+      "display": "Fertilizer",
+      "short": "fertilizer"
+    },
+    "-932201673": {
+      "display": "Scrap",
+      "short": "scrap"
+    },
+    "-935322684": {
+      "display": "4 Module Car",
+      "short": "4module.car"
+    },
+    "-936921910": {
+      "display": "Flashbang",
+      "short": "grenade.flashbang"
+    },
+    "-939424778": {
+      "display": "Flasher Light",
+      "short": "electric.flasherlight"
+    },
+    "-945548410": {
+      "display": "Heavy Fuse",
+      "short": "fuse.highgrade"
+    },
+    "-945708533": {
+      "display": "Knights armour skirt plates",
+      "short": "knightsarmour.skirt"
+    },
+    "-946369541": {
+      "display": "Low Grade Fuel",
+      "short": "lowgradefuel"
+    },
+    "-946599113": {
+      "display": "Artist Canvas Large",
+      "short": "sign.artistcanvas.m"
+    },
+    "-946599114": {
+      "display": "Artist Canvas Standing",
+      "short": "sign.artistcanvas.l"
+    },
+    "-946599131": {
+      "display": "Artist Canvas Medium",
+      "short": "sign.artistcanvas.s"
+    },
+    "-948291630": {
+      "display": "Seismic Sensor",
+      "short": "electric.seismicsensor"
+    },
+    "-952411326": {
+      "display": "Plank",
+      "short": "plank"
+    },
+    "-956706906": {
+      "display": "Prison Cell Gate",
+      "short": "wall.frame.cell.gate"
+    },
+    "-961457160": {
+      "display": "New Year Gong",
+      "short": "newyeargong"
+    },
+    "-96256997": {
+      "display": "Wide Weapon Rack",
+      "short": "gunrack_wide.horizontal"
+    },
+    "-963819285": {
+      "display": "Incapacitate Dart",
+      "short": "dart.incapacitate"
+    },
+    "-963820355": {
+      "display": "Survivor's Pie",
+      "short": "pie.survivors"
+    },
+    "-965336208": {
+      "display": "Chocolate Bar",
+      "short": "chocolate"
+    },
+    "-967648160": {
+      "display": "High External Stone Wall",
+      "short": "wall.external.high.stone"
+    },
+    "-97459906": {
+      "display": "Jumpsuit",
+      "short": "jumpsuit.suit"
+    },
+    "-979302481": {
+      "display": "Easter Door Wreath",
+      "short": "easterdoorwreath"
+    },
+    "-97956382": {
+      "display": "Tool Cupboard",
+      "short": "cupboard.tool"
+    },
+    "-979951147": {
+      "display": "Jerry Can Guitar",
+      "short": "fun.jerrycanguitar"
+    },
+    "-985781766": {
+      "display": "High Ice Wall",
+      "short": "wall.external.high.ice"
+    },
+    "-986782031": {
+      "display": "Rabbit Mask",
+      "short": "hat.rabbitmask"
+    },
+    "-989755543": {
+      "display": "Burnt Bear Meat",
+      "short": "bearmeat.burned"
+    },
+    "-992286106": {
+      "display": "White Berry Seed",
+      "short": "seed.white.berry"
+    },
+    "-996185386": {
+      "display": "XL Picture Frame",
+      "short": "sign.pictureframe.xl"
+    },
+    "-996235148": {
+      "display": "Ornate Frame large",
+      "short": "goldframe.large"
+    },
+    "-996920608": {
+      "display": "Blueprint",
+      "short": "blueprintbase"
+    },
+    "-99886070": {
+      "display": "Violet Roman Candle",
+      "short": "firework.romancandle.violet"
+    },
+    "1004843240": {
+      "display": "Orchid Seed",
+      "short": "seed.orchid"
+    },
+    "1015352446": {
+      "display": "Duo Submarine",
+      "short": "submarineduo"
+    },
+    "1023919015": {
+      "display": "Food Storage Box",
+      "short": "component.box.food.large"
+    },
+    "1028889957": {
+      "display": "Light-Up Mirror Medium",
+      "short": "lightupmirror.medium"
+    },
+    "1036321299": {
+      "display": "Blue Dog Tags",
+      "short": "bluedogtags"
+    },
+    "1044081720": {
+      "display": "Wood Storage Box",
+      "short": "component.box.wood.large"
+    },
+    "1046904719": {
+      "display": "Abyss Metal Hatchet",
+      "short": "diverhatchet"
+    },
+    "104856514": {
+      "display": "Bulb String Lights",
+      "short": "electric.bulbstringlights"
+    },
+    "1052926200": {
+      "display": "Mining Quarry",
+      "short": "mining.quarry"
+    },
+    "1055319033": {
+      "display": "40mm Shotgun Round",
+      "short": "ammo.grenadelauncher.buckshot"
+    },
+    "1058261682": {
+      "display": "Christmas Lights",
+      "short": "xmas.lightstring"
+    },
+    "1065594600": {
+      "display": "Pilot Hazmat",
+      "short": "hazmatsuit.pilot"
+    },
+    "106959911": {
+      "display": "Light Frankenstein Legs",
+      "short": "frankensteins.monster.01.legs"
+    },
+    "1072924620": {
+      "display": "High Quality Spark Plugs",
+      "short": "sparkplug3"
+    },
+    "1079279582": {
+      "display": "Medical Syringe",
+      "short": "syringe.medical"
+    },
+    "1081315464": {
+      "display": "Nest Hat",
+      "short": "attire.nesthat"
+    },
+    "1081921512": {
+      "display": "Card Table",
+      "short": "cardtable"
+    },
+    "1090916276": {
+      "display": "Pitchfork",
+      "short": "pitchfork"
+    },
+    "1094293920": {
+      "display": "Wrapping Paper",
+      "short": "wrappingpaper"
+    },
+    "1099314009": {
+      "display": "Barbeque",
+      "short": "bbq"
+    },
+    "1099611828": {
+      "display": "Metal Armor Insert",
+      "short": "clothing.mod.armorinsert_metal"
+    },
+    "110116923": {
+      "display": "Ice Metal Facemask",
+      "short": "metal.facemask.icemask"
+    },
+    "1103488722": {
+      "display": "Snowball Gun",
+      "short": "snowballgun"
+    },
+    "1104520648": {
+      "display": "Chainsaw",
+      "short": "chainsaw"
+    },
+    "1107575710": {
+      "display": "Arctic Scientist Suit",
+      "short": "hazmatsuit_scientist_arctic"
+    },
+    "1110385766": {
+      "display": "Metal Chest Plate",
+      "short": "metal.plate.torso"
+    },
+    "1112162468": {
+      "display": "Blue Berry",
+      "short": "blue.berry"
+    },
+    "1113514903": {
+      "display": "Attack Helicopter",
+      "short": "attackhelicopter"
+    },
+    "1115193056": {
+      "display": "Lunar Wall Frame Inlay",
+      "short": "wall.frame.lunar2025_a"
+    },
+    "1121416193": {
+      "display": "Pure Cooling Tea",
+      "short": "purecoolingtea"
+    },
+    "1121925526": {
+      "display": "Candy Cane",
+      "short": "candycane"
+    },
+    "112268546": {
+      "display": "Reinforced Workbench Upgrade",
+      "short": "workbench.upgrade.reinforced"
+    },
+    "1127732084": {
+      "display": "Ballistic helmet",
+      "short": "ballistic.helmet"
+    },
+    "1130729138": {
+      "display": "Spoiled Fish Meat",
+      "short": "fish.spoiled"
+    },
+    "1132603396": {
+      "display": "Weapon Rack Stand",
+      "short": "gunrack_stand"
+    },
+    "1142993169": {
+      "display": "Ceiling Light",
+      "short": "ceilinglight"
+    },
+    "1143376304": {
+      "display": "Animal Fence Gate",
+      "short": "wall.animal.fence.gate"
+    },
+    "1145722690": {
+      "display": "Catapult",
+      "short": "catapult"
+    },
+    "1149964039": {
+      "display": "Storage Monitor",
+      "short": "storage.monitor"
+    },
+    "1153652756": {
+      "display": "Large Wooden Sign",
+      "short": "sign.wooden.large"
+    },
+    "1158340331": {
+      "display": "Medium Quality Crankshaft",
+      "short": "crankshaft2"
+    },
+    "1158340332": {
+      "display": "High Quality Crankshaft",
+      "short": "crankshaft3"
+    },
+    "1158340334": {
+      "display": "Low Quality Crankshaft",
+      "short": "crankshaft1"
+    },
+    "1159991980": {
+      "display": "Code Lock",
+      "short": "lock.code"
+    },
+    "1160881421": {
+      "display": "Hitch & Trough",
+      "short": "hitchtroughcombo"
+    },
+    "1168856825": {
+      "display": "Metal Detector",
+      "short": "metal.detector"
+    },
+    "1168916338": {
+      "display": "Bee Grenade",
+      "short": "grenade.bee"
+    },
+    "1171735914": {
+      "display": "AND Switch",
+      "short": "electric.andswitch"
+    },
+    "1174484438": {
+      "display": "Mini Fridge",
+      "short": "mini fridge"
+    },
+    "1174957864": {
+      "display": "Shockbyte Tool Cupboard",
+      "short": "cupboard.tool.shockbyte"
+    },
+    "1176355476": {
+      "display": "Concrete Hatchet",
+      "short": "concretehatchet"
+    },
+    "1177596584": {
+      "display": "Elevator",
+      "short": "elevator"
+    },
+    "1178325727": {
+      "display": "Wheat",
+      "short": "wheat"
+    },
+    "1181207482": {
+      "display": "Heavy Plate Helmet",
+      "short": "heavy.plate.helmet"
+    },
+    "1184215560": {
+      "display": "Spoiled Produce",
+      "short": "spoiled.produce"
+    },
+    "1185218972": {
+      "display": "Cream",
+      "short": "cream"
+    },
+    "1186655046": {
+      "display": "Fuel Tank Vehicle Module",
+      "short": "vehicle.2mod.fuel.tank"
+    },
+    "1189981699": {
+      "display": "Crate Costume",
+      "short": "cratecostume"
+    },
+    "1199391518": {
+      "display": "Road Signs",
+      "short": "roadsigns"
+    },
+    "1205084994": {
+      "display": "Large Photo Frame",
+      "short": "photoframe.large"
+    },
+    "1205607945": {
+      "display": "Two Sided Hanging Sign",
+      "short": "sign.hanging"
+    },
+    "120820987": {
+      "display": "Chicken Pie",
+      "short": "pie.chicken"
+    },
+    "121049755": {
+      "display": "Tall Picture Frame",
+      "short": "sign.pictureframe.tall"
+    },
+    "1215602244": {
+      "display": "Efficiency Workbench Upgrade",
+      "short": "workbench.upgrade.efficiency"
+    },
+    "1221063409": {
+      "display": "Armored Double Door",
+      "short": "door.double.hinged.toptier"
+    },
+    "1223729384": {
+      "display": "Lavender ID Tag",
+      "short": "lavenderidtag"
+    },
+    "1223900335": {
+      "display": "Dog Tag",
+      "short": "dogtagneutral"
+    },
+    "122783240": {
+      "display": "Black Berry Clone",
+      "short": "clone.black.berry"
+    },
+    "1230323789": {
+      "display": "SMG Body",
+      "short": "smgbody"
+    },
+    "1230691307": {
+      "display": "Captain's Log",
+      "short": "captainslog"
+    },
+    "1234878710": {
+      "display": "Telephone",
+      "short": "telephone"
+    },
+    "1234880403": {
+      "display": "Sewing Kit",
+      "short": "sewingkit"
+    },
+    "1242482355": {
+      "display": "Jack O Lantern Angry",
+      "short": "jackolantern.angry"
+    },
+    "1242522330": {
+      "display": "Cursed Cauldron",
+      "short": "cursedcauldron"
+    },
+    "1243083208": {
+      "display": "Milky Pure Ore Tea",
+      "short": "oretea.pure.milky"
+    },
+    "1248356124": {
+      "display": "Timed Explosive Charge",
+      "short": "explosive.timed"
+    },
+    "1248383659": {
+      "display": "Dual 50 Cal Turret",
+      "short": "50cal.mounted.right"
+    },
+    "1254295946": {
+      "display": "Armor Storage Box",
+      "short": "component.box.armor.large"
+    },
+    "1258768145": {
+      "display": "Sunglasses",
+      "short": "sunglasses02black"
+    },
+    "1259919256": {
+      "display": "Mixing Table",
+      "short": "mixingtable"
+    },
+    "1263920163": {
+      "display": "Smoke Grenade",
+      "short": "grenade.smoke"
+    },
+    "1266491000": {
+      "display": "Hazmat Suit",
+      "short": "hazmatsuit"
+    },
+    "1268178466": {
+      "display": "Green Industrial Wall Light",
+      "short": "industrial.wall.light.green"
+    },
+    "1272194103": {
+      "display": "Red Berry",
+      "short": "red.berry"
+    },
+    "1272430949": {
+      "display": "Wheelbarrow Piano",
+      "short": "piano"
+    },
+    "1272768630": {
+      "display": "Spoiled Human Meat",
+      "short": "humanmeat.spoiled"
+    },
+    "1277159544": {
+      "display": "Weapon Rack Double Light",
+      "short": "weaponrack.doublelight"
+    },
+    "1285226495": {
+      "display": "Bunny Costume",
+      "short": "bunny.suit"
+    },
+    "1293102274": {
+      "display": "XOR Switch",
+      "short": "electric.xorswitch"
+    },
+    "1295301598": {
+      "display": "Latex Balloon",
+      "short": "latexballoon2025"
+    },
+    "1296788329": {
+      "display": "Homing Missile",
+      "short": "ammo.rocket.seeker"
+    },
+    "1305578813": {
+      "display": "Small Neon Sign",
+      "short": "sign.neon.125x125"
+    },
+    "1305765685": {
+      "display": "Krieg Storage Barrel",
+      "short": "krieg.storage.vertical"
+    },
+    "1307626005": {
+      "display": "Storage Barrel Vertical",
+      "short": "storage_barrel_b"
+    },
+    "1312679249": {
+      "display": "Wood Mirror Large",
+      "short": "woodmirror.large"
+    },
+    "1312843609": {
+      "display": "Skull",
+      "short": "skull"
+    },
+    "1315082560": {
+      "display": "Ox Mask",
+      "short": "hat.oxmask"
+    },
+    "1318558775": {
+      "display": "MP5A4",
+      "short": "smg.mp5"
+    },
+    "1319617282": {
+      "display": "Small Loot Bag",
+      "short": "halloween.lootbag.small"
+    },
+    "1324203999": {
+      "display": "Champagne Boomer",
+      "short": "firework.boomer.champagne"
+    },
+    "1326180354": {
+      "display": "Salvaged Sword",
+      "short": "salvaged.sword"
+    },
+    "1327005675": {
+      "display": "Short Ice Wall",
+      "short": "wall.ice.wall"
+    },
+    "1330084809": {
+      "display": "Low Quality Valves",
+      "short": "valve1"
+    },
+    "1346158228": {
+      "display": "Pumpkin Basket",
+      "short": "pumpkinbasket"
+    },
+    "1348294923": {
+      "display": "Spoiled Bear Meat",
+      "short": "bearmeat.spoiled"
+    },
+    "1350707894": {
+      "display": "Jungle Rock",
+      "short": "jungle.rock"
+    },
+    "1353298668": {
+      "display": "Armored Door",
+      "short": "door.hinged.toptier"
+    },
+    "1358643074": {
+      "display": "Snow Machine",
+      "short": "snowmachine"
+    },
+    "1361520181": {
+      "display": "Minecart Planter",
+      "short": "minecart.planter"
+    },
+    "1364112542": {
+      "display": "Rich Pumpkin Pie",
+      "short": "pie.pumpkin.rich"
+    },
+    "1364514421": {
+      "display": "Blue ID Tag",
+      "short": "blueidtag"
+    },
+    "1365234594": {
+      "display": "Gold Mirror large",
+      "short": "goldmirror.large"
+    },
+    "1366282552": {
+      "display": "Leather Gloves",
+      "short": "burlap.gloves"
+    },
+    "1367190888": {
+      "display": "Corn",
+      "short": "corn"
+    },
+    "1371909803": {
+      "display": "Tesla Coil",
+      "short": "electric.teslacoil"
+    },
+    "1373240771": {
+      "display": "Wooden Barricade Cover",
+      "short": "barricade.wood.cover"
+    },
+    "1373971859": {
+      "display": "Python Revolver",
+      "short": "pistol.python"
+    },
+    "1376065505": {
+      "display": "Rear Seats Vehicle Module",
+      "short": "vehicle.1mod.rear.seats"
+    },
+    "1381010055": {
+      "display": "Leather",
+      "short": "leather"
+    },
+    "1382263453": {
+      "display": "Barbed Wooden Barricade",
+      "short": "barricade.woodwire"
+    },
+    "1390353317": {
+      "display": "Sheet Metal Double Door",
+      "short": "door.double.hinged.metal"
+    },
+    "1391703481": {
+      "display": "Burnt Pork",
+      "short": "meat.pork.burned"
+    },
+    "1394042569": {
+      "display": "RHIB",
+      "short": "rhib"
+    },
+    "1397052267": {
+      "display": "Supply Signal",
+      "short": "supply.signal"
+    },
+    "140006625": {
+      "display": "PTZ CCTV Camera",
+      "short": "ptz.cctv.camera"
+    },
+    "1400460850": {
+      "display": "Saddle bag",
+      "short": "horse.saddlebag"
+    },
+    "1401987718": {
+      "display": "Duct Tape",
+      "short": "ducttape"
+    },
+    "1409529282": {
+      "display": "Door Closer",
+      "short": "door.closer"
+    },
+    "1412100395": {
+      "display": "Spoiled Beef",
+      "short": "beefmeat.spoiled"
+    },
+    "1412103380": {
+      "display": "Sunflower Seed",
+      "short": "seed.sunflower"
+    },
+    "1413014235": {
+      "display": "Fridge",
+      "short": "fridge"
+    },
+    "1414245162": {
+      "display": "Note",
+      "short": "note"
+    },
+    "1414245519": {
+      "display": "Rose",
+      "short": "rose"
+    },
+    "1414245522": {
+      "display": "Rope",
+      "short": "rope"
+    },
+    "1420547167": {
+      "display": "Horse Costume",
+      "short": "horse.costume"
+    },
+    "1422530437": {
+      "display": "Raw Deer Meat",
+      "short": "deermeat.raw"
+    },
+    "1424075905": {
+      "display": "Water Bucket",
+      "short": "bucket.water"
+    },
+    "14241751": {
+      "display": "Fire Arrow",
+      "short": "arrow.fire"
+    },
+    "1426097945": {
+      "display": "Coconut Armor Chestplate",
+      "short": "cocoknight.armor.torso"
+    },
+    "1426574435": {
+      "display": "Minicopter",
+      "short": "minihelicopter.repair"
+    },
+    "1427291780": {
+      "display": "Rich Fish Pie",
+      "short": "pie.fish.rich"
+    },
+    "1428574144": {
+      "display": "Hopper",
+      "short": "hopper"
+    },
+    "1430085198": {
+      "display": "Industrial Crafter",
+      "short": "industrial.crafter"
+    },
+    "143803535": {
+      "display": "F1 Grenade",
+      "short": "grenade.f1"
+    },
+    "1443579727": {
+      "display": "Hunting Bow",
+      "short": "bow.hunting"
+    },
+    "1447138977": {
+      "display": "Light-Up Frame XXL",
+      "short": "lightup.xxl"
+    },
+    "1451568081": {
+      "display": "Chainlink Fence Gate",
+      "short": "wall.frame.fence.gate"
+    },
+    "1456143403": {
+      "display": "Cooking Workbench",
+      "short": "cookingworkbench"
+    },
+    "1459828804": {
+      "display": "Mortar",
+      "short": "mortar.deployable"
+    },
+    "146221721": {
+      "display": "Heavy Scientist Plushie",
+      "short": "heavy.scientist.plushie"
+    },
+    "1463862472": {
+      "display": "Wanted Poster 4",
+      "short": "wantedposter.wantedposter4"
+    },
+    "1465782238": {
+      "display": "Metal Storage Box",
+      "short": "component.box.metal.large"
+    },
+    "1467878256": {
+      "display": "Pork Pie",
+      "short": "pie.pork"
+    },
+    "1468691829": {
+      "display": "Rich Shepherds Pie",
+      "short": "pie.mutton.rich"
+    },
+    "1468749025": {
+      "display": "BDU pants",
+      "short": "bdu.pants"
+    },
+    "1469787676": {
+      "display": "Rich Big Cat Pie",
+      "short": "pie.bigcat.rich"
+    },
+    "1470387662": {
+      "display": "Range Workbench Upgrade",
+      "short": "workbench.upgrade.range"
+    },
+    "1478091698": {
+      "display": "Muzzle Brake",
+      "short": "weapon.mod.muzzlebrake"
+    },
+    "1480022580": {
+      "display": "Basic Ore Tea",
+      "short": "oretea"
+    },
+    "1482871705": {
+      "display": "3 Module Car Chassis",
+      "short": "3module.car.chassis"
+    },
+    "1488606552": {
+      "display": "Retro Tool Cupboard",
+      "short": "cupboard.tool.retro"
+    },
+    "1488979457": {
+      "display": "Jackhammer",
+      "short": "jackhammer"
+    },
+    "1491189398": {
+      "display": "Paddle",
+      "short": "paddle"
+    },
+    "1491753484": {
+      "display": "Medium Frankenstein Torso",
+      "short": "frankensteins.monster.02.torso"
+    },
+    "1494014226": {
+      "display": "Discord Trophy",
+      "short": "discord.trophy"
+    },
+    "1512054436": {
+      "display": "Potato Clone",
+      "short": "clone.potato"
+    },
+    "1516531815": {
+      "display": "Basic Harvesting Tea",
+      "short": "harvestingtea"
+    },
+    "1516985844": {
+      "display": "Netting",
+      "short": "wall.frame.netting"
+    },
+    "1519395656": {
+      "display": "Creamy Pure Scrap Tea",
+      "short": "scraptea.pure.creamy"
+    },
+    "1521286012": {
+      "display": "Double Sign Post",
+      "short": "sign.post.double"
+    },
+    "1523195708": {
+      "display": "Targeting Computer",
+      "short": "targeting.computer"
+    },
+    "1523403414": {
+      "display": "Cassette - Short",
+      "short": "cassette.short"
+    },
+    "1524187186": {
+      "display": "Workbench Level 1",
+      "short": "workbench1"
+    },
+    "1524980732": {
+      "display": "Carvable Pumpkin",
+      "short": "carvable.pumpkin"
+    },
+    "1525520776": {
+      "display": "Building Plan",
+      "short": "building.planner"
+    },
+    "1527700610": {
+      "display": "Creamy Pure Cooling Tea",
+      "short": "purecoolingtea.creamy"
+    },
+    "1533551194": {
+      "display": "White Berry Clone",
+      "short": "clone.white.berry"
+    },
+    "1534542921": {
+      "display": "Chair",
+      "short": "chair"
+    },
+    "1536610005": {
+      "display": "Cooked Human Meat",
+      "short": "humanmeat.cooked"
+    },
+    "1538126328": {
+      "display": "Industrial Combiner",
+      "short": "industrial.combiner"
+    },
+    "15388698": {
+      "display": "Stone Barricade",
+      "short": "barricade.stone"
+    },
+    "1540934679": {
+      "display": "Wooden Spear",
+      "short": "spear.wooden"
+    },
+    "1542290441": {
+      "display": "Single Sign Post",
+      "short": "sign.post.single"
+    },
+    "1545779598": {
+      "display": "Assault Rifle",
+      "short": "rifle.ak"
+    },
+    "1548091822": {
+      "display": "Apple",
+      "short": "apple"
+    },
+    "1553078977": {
+      "display": "Bleach",
+      "short": "bleach"
+    },
+    "1556365900": {
+      "display": "Molotov Cocktail",
+      "short": "grenade.molotov"
+    },
+    "1557173737": {
+      "display": "Sunglasses",
+      "short": "sunglasses02red"
+    },
+    "1559779253": {
+      "display": "Engine Vehicle Module",
+      "short": "vehicle.1mod.engine"
+    },
+    "1559915778": {
+      "display": "Single Horse Saddle",
+      "short": "horse.saddle.single"
+    },
+    "1561022037": {
+      "display": "Abyss Metal Pickaxe",
+      "short": "diverpickaxe"
+    },
+    "1562867678": {
+      "display": "Artist Canvas XL",
+      "short": "sign.artistcanvas.xl"
+    },
+    "1568388703": {
+      "display": "Diesel Fuel",
+      "short": "diesel_barrel"
+    },
+    "1569882109": {
+      "display": "Handmade Fishing Rod",
+      "short": "fishingrod.handmade"
+    },
+    "1572152877": {
+      "display": "Mint ID Tag",
+      "short": "mintidtag"
+    },
+    "1575635062": {
+      "display": "Frankenstein Table",
+      "short": "frankensteintable"
+    },
+    "1578317134": {
+      "display": "Hazmat Plushy",
+      "short": "hazmat.plushy"
+    },
+    "1581210395": {
+      "display": "Large Planter Box",
+      "short": "planter.large"
+    },
+    "158303804": {
+      "display": "Obsidian Bone Knife",
+      "short": "knife.bone.obsidian"
+    },
+    "1586884551": {
+      "display": "Flight Control Codelock",
+      "short": "lock.code.a.pilot"
+    },
+    "1588298435": {
+      "display": "Bolt Action Rifle",
+      "short": "rifle.bolt"
+    },
+    "1588492232": {
+      "display": "Drone",
+      "short": "drone"
+    },
+    "1601468620": {
+      "display": "Blue Jumpsuit",
+      "short": "jumpsuit.suit.blue"
+    },
+    "1601800933": {
+      "display": "Jar of Honey",
+      "short": "honey"
+    },
+    "1602646136": {
+      "display": "Stone Spear",
+      "short": "spear.stone"
+    },
+    "1603174987": {
+      "display": "Confetti Cannon",
+      "short": "confetticannon"
+    },
+    "1604092540": {
+      "display": "Twitch Rivals 2025 Sofa",
+      "short": "twitchrivals2025sofa"
+    },
+    "1604837581": {
+      "display": "Wooden Shield",
+      "short": "wooden.shield"
+    },
+    "1608640313": {
+      "display": "Tank Top",
+      "short": "shirt.tanktop"
+    },
+    "1609921845": {
+      "display": "Artist Canvas Small",
+      "short": "sign.artistcanvas.xs"
+    },
+    "1614528785": {
+      "display": "Heavy Frankenstein Torso",
+      "short": "frankensteins.monster.03.torso"
+    },
+    "1619039771": {
+      "display": "Digital Clock",
+      "short": "electric.digitalclock"
+    },
+    "1621942085": {
+      "display": "Outbreak Sprayer",
+      "short": "outbreak.sprayer"
+    },
+    "1623701499": {
+      "display": "Industrial Wall Light",
+      "short": "industrial.wall.light"
+    },
+    "162882477": {
+      "display": "50 Cal Turret",
+      "short": "50cal.mounted"
+    },
+    "1629293099": {
+      "display": "Snowman",
+      "short": "snowman"
+    },
+    "1629564540": {
+      "display": "Wallpaper Tool",
+      "short": "wallpaper.tool"
+    },
+    "1633553557": {
+      "display": "Birthday Candle Hat",
+      "short": "hat.candle.birthday"
+    },
+    "1638322904": {
+      "display": "Incendiary Rocket",
+      "short": "ammo.rocket.fire"
+    },
+    "1643667218": {
+      "display": "Large Animated Neon Sign",
+      "short": "sign.neon.xl.animated"
+    },
+    "1655650836": {
+      "display": "Metal Barricade",
+      "short": "barricade.metal"
+    },
+    "1655979682": {
+      "display": "Empty Can Of Beans",
+      "short": "can.beans.empty"
+    },
+    "1658229558": {
+      "display": "Lantern",
+      "short": "lantern"
+    },
+    "1659114910": {
+      "display": "Gas Mask",
+      "short": "hat.gas.mask"
+    },
+    "1659447559": {
+      "display": "Wooden Horse Armor",
+      "short": "horse.armor.wood"
+    },
+    "1660145984": {
+      "display": "Yellow Berry",
+      "short": "yellow.berry"
+    },
+    "1664052604": {
+      "display": "Apartment Key",
+      "short": "apartment.master_key"
+    },
+    "1668129151": {
+      "display": "Cooked Fish",
+      "short": "fish.cooked"
+    },
+    "1668858301": {
+      "display": "Small Stocking",
+      "short": "stocking.small"
+    },
+    "1673224590": {
+      "display": "M15 Semi-Automatic Pistol",
+      "short": "pistol.semiauto.a.m15"
+    },
+    "1675639563": {
+      "display": "Beenie Hat",
+      "short": "hat.beenie"
+    },
+    "1680793490": {
+      "display": "Boomerang",
+      "short": "boomerang"
+    },
+    "1686524871": {
+      "display": "Decorative Gingerbread Men",
+      "short": "xmas.decoration.gingerbreadmen"
+    },
+    "1691223771": {
+      "display": "Light-Up Frame Small",
+      "short": "lightupframe.small"
+    },
+    "1696050067": {
+      "display": "Modular Car Lift",
+      "short": "modularcarlift"
+    },
+    "1697996440": {
+      "display": "Landscape Photo Frame",
+      "short": "photoframe.landscape"
+    },
+    "170758448": {
+      "display": "Cockpit With Engine Vehicle Module",
+      "short": "vehicle.1mod.cockpit.with.engine"
+    },
+    "1711033574": {
+      "display": "Bone Club",
+      "short": "bone.club"
+    },
+    "1712070256": {
+      "display": "HV 5.56 Rifle Ammo",
+      "short": "ammo.rifle.hv"
+    },
+    "1712261904": {
+      "display": "Pure Max Health Tea",
+      "short": "maxhealthtea.pure"
+    },
+    "1714496074": {
+      "display": "Candle Hat",
+      "short": "hat.candle"
+    },
+    "1714509152": {
+      "display": "Ballista",
+      "short": "ballista.static"
+    },
+    "1717250161": {
+      "display": "Electric Table Lamp",
+      "short": "electric.tablelight"
+    },
+    "171931394": {
+      "display": "Stone Pickaxe",
+      "short": "stone.pickaxe"
+    },
+    "1719587208": {
+      "display": "Targeting Attachment",
+      "short": "weapon.mod.targetingattachment"
+    },
+    "1719978075": {
+      "display": "Bone Fragments",
+      "short": "bone.fragments"
+    },
+    "1722154847": {
+      "display": "Hide Pants",
+      "short": "attire.hide.pants"
+    },
+    "1723747470": {
+      "display": "Tree Lights",
+      "short": "xmas.decoration.lights"
+    },
+    "1729120840": {
+      "display": "Wooden Door",
+      "short": "door.hinged.wood"
+    },
+    "1729374708": {
+      "display": "Pure Ore Tea",
+      "short": "oretea.pure"
+    },
+    "1729712564": {
+      "display": "Portrait Photo Frame",
+      "short": "photoframe.portrait"
+    },
+    "1730664641": {
+      "display": "Wallpaper Ceiling",
+      "short": "wallpaper.ceiling"
+    },
+    "1732236518": {
+      "display": "Caboose",
+      "short": "caboose"
+    },
+    "1735402444": {
+      "display": "Disco Floor",
+      "short": "discofloor.largetiles"
+    },
+    "1736620421": {
+      "display": "Clothing Storage Box",
+      "short": "component.box.clothing.large"
+    },
+    "1738714421": {
+      "display": "Milky Pure Cooling Tea",
+      "short": "purecoolingtea.milky"
+    },
+    "1744298439": {
+      "display": "Blue Boomer",
+      "short": "firework.boomer.blue"
+    },
+    "1746956556": {
+      "display": "Bone Armor",
+      "short": "bone.armor.suit"
+    },
+    "174866732": {
+      "display": "Variable Zoom Scope",
+      "short": "weapon.mod.8x.scope"
+    },
+    "1751045826": {
+      "display": "Hoodie",
+      "short": "hoodie"
+    },
+    "1751463672": {
+      "display": "Spoiled Mutton",
+      "short": "muttonmeat.spoiled"
+    },
+    "1754952075": {
+      "display": "Thruster Module",
+      "short": "thruster.module"
+    },
+    "1757265204": {
+      "display": "Silver Egg",
+      "short": "easter.silveregg"
+    },
+    "1758333838": {
+      "display": "Teal",
+      "short": "rockingchair.rockingchair2"
+    },
+    "1762167092": {
+      "display": "Green ID Tag",
+      "short": "greenidtag"
+    },
+    "176787552": {
+      "display": "Rifle Body",
+      "short": "riflebody"
+    },
+    "1768112091": {
+      "display": "Tomaha Snowmobile",
+      "short": "snowmobiletomaha"
+    },
+    "1769475390": {
+      "display": "Wood Frame Standing",
+      "short": "woodframe.standing"
+    },
+    "1770475779": {
+      "display": "Worm",
+      "short": "worm"
+    },
+    "1770744540": {
+      "display": "Generic vehicle chassis",
+      "short": "vehicle.chassis"
+    },
+    "1771755747": {
+      "display": "Black Berry",
+      "short": "black.berry"
+    },
+    "177226991": {
+      "display": "Scarecrow",
+      "short": "scarecrow"
+    },
+    "1776460938": {
+      "display": "Blood",
+      "short": "blood"
+    },
+    "1783512007": {
+      "display": "Cactus Flesh",
+      "short": "cactusflesh"
+    },
+    "1784005657": {
+      "display": "Parachute (Deployed)",
+      "short": "parachute.deployed"
+    },
+    "1784406797": {
+      "display": "Sousaphone",
+      "short": "fun.tuba"
+    },
+    "1787198294": {
+      "display": "Frontier Mirror Standing",
+      "short": "frontiermirror.standing"
+    },
+    "1789825282": {
+      "display": "Candy Cane Club",
+      "short": "candycaneclub"
+    },
+    "1796682209": {
+      "display": "Custom SMG",
+      "short": "smg.2"
+    },
+    "1801656689": {
+      "display": "Light-Up Frame XL",
+      "short": "lightup.xl"
+    },
+    "1803831286": {
+      "display": "Garry's Mod Tool Gun",
+      "short": "toolgun"
+    },
+    "180752235": {
+      "display": "Pink ID Tag",
+      "short": "pinkidtag"
+    },
+    "1811780502": {
+      "display": "Radioactive Water",
+      "short": "water.radioactive"
+    },
+    "1814288539": {
+      "display": "Bone Knife",
+      "short": "knife.bone"
+    },
+    "1819863051": {
+      "display": "Sky Lantern",
+      "short": "skylantern"
+    },
+    "1827479659": {
+      "display": "Burnt Wolf Meat",
+      "short": "wolfmeat.burned"
+    },
+    "1831249347": {
+      "display": "Scattershot",
+      "short": "catapult.ammo.boulder"
+    },
+    "1835946060": {
+      "display": "Cable Tunnel",
+      "short": "electric.cabletunnel"
+    },
+    "1840570710": {
+      "display": "Above Ground Pool",
+      "short": "abovegroundpool"
+    },
+    "1840822026": {
+      "display": "Beancan Grenade",
+      "short": "grenade.beancan"
+    },
+    "184516676": {
+      "display": "Beehive",
+      "short": "beehive"
+    },
+    "1846605708": {
+      "display": "Abyss Torch",
+      "short": "divertorch"
+    },
+    "1849409072": {
+      "display": "Silly Horse Mask",
+      "short": "silly.horse.mask"
+    },
+    "1849887541": {
+      "display": "Small Generator",
+      "short": "electric.fuelgenerator.small"
+    },
+    "1850456855": {
+      "display": "Road Sign Kilt",
+      "short": "roadsign.kilt"
+    },
+    "1852905808": {
+      "display": "Stone Sculpture",
+      "short": "sculpture.rock"
+    },
+    "185586769": {
+      "display": "Inner Tube",
+      "short": "innertube.horse"
+    },
+    "1856217390": {
+      "display": "Egg Basket",
+      "short": "easterbasket"
+    },
+    "1858828593": {
+      "display": "Egg",
+      "short": "egg"
+    },
+    "1865253052": {
+      "display": "Dracula Mask",
+      "short": "draculamask"
+    },
+    "1868984394": {
+      "display": "Large Industrial Furnace",
+      "short": "industrial.furnace.large"
+    },
+    "1869224826": {
+      "display": "Motorbike With Sidecar",
+      "short": "motorbike_sidecar"
+    },
+    "1873004466": {
+      "display": "Coconut Armor Gloves",
+      "short": "cocoknight.armor.gloves"
+    },
+    "1873897110": {
+      "display": "Cooked Bear Meat",
+      "short": "bearmeat.cooked"
+    },
+    "1874610722": {
+      "display": "Armored Cockpit Vehicle Module",
+      "short": "vehicle.1mod.cockpit.armored"
+    },
+    "1877339384": {
+      "display": "Burlap Headwrap",
+      "short": "burlap.headwrap"
+    },
+    "1878053256": {
+      "display": "Rowboat",
+      "short": "rowboat"
+    },
+    "1882709339": {
+      "display": "Metal Blade",
+      "short": "metalblade"
+    },
+    "1883513936": {
+      "display": "Rich Bear Pie",
+      "short": "pie.bear.rich"
+    },
+    "1883981798": {
+      "display": "Low Quality Pistons",
+      "short": "piston1"
+    },
+    "1883981800": {
+      "display": "High Quality Pistons",
+      "short": "piston3"
+    },
+    "1883981801": {
+      "display": "Medium Quality Pistons",
+      "short": "piston2"
+    },
+    "1884461210": {
+      "display": "Charcoal Storage Box",
+      "short": "component.box.charcoal.large"
+    },
+    "1885488976": {
+      "display": "Spooky Speaker",
+      "short": "spookyspeaker"
+    },
+    "1892536031": {
+      "display": "Fluorescent Light",
+      "short": "electric.fluorescentlight"
+    },
+    "1895235349": {
+      "display": "Disco Ball",
+      "short": "discoball"
+    },
+    "1898094925": {
+      "display": "Pumpkin Plant Clone",
+      "short": "clone.pumpkin"
+    },
+    "1899610628": {
+      "display": "Medium Loot Bag",
+      "short": "halloween.lootbag.medium"
+    },
+    "190184021": {
+      "display": "Kayak",
+      "short": "kayak"
+    },
+    "1903654061": {
+      "display": "Small Planter Box",
+      "short": "planter.small"
+    },
+    "1905387657": {
+      "display": "Pure Rad. Removal Tea",
+      "short": "radiationremovetea.pure"
+    },
+    "1911552868": {
+      "display": "Black Berry Seed",
+      "short": "seed.black.berry"
+    },
+    "1914691295": {
+      "display": "Prototype 17",
+      "short": "pistol.prototype17"
+    },
+    "1916016738": {
+      "display": "Light-Up Mirror Standing",
+      "short": "lightupmirror.standing"
+    },
+    "1917703890": {
+      "display": "Burnt Horse Meat",
+      "short": "horsemeat.burned"
+    },
+    "192249897": {
+      "display": "Green",
+      "short": "rockingchair.rockingchair3"
+    },
+    "1925646349": {
+      "display": "Spoiled Pork Meat",
+      "short": "porkmeat.spoiled"
+    },
+    "1931713481": {
+      "display": "Black Raspberries",
+      "short": "black.raspberries"
+    },
+    "1933140008": {
+      "display": "PT Boat",
+      "short": "ptboat"
+    },
+    "1937380239": {
+      "display": "Frontier Hatchet",
+      "short": "frontier_hatchet"
+    },
+    "1946219319": {
+      "display": "Camp Fire",
+      "short": "campfire"
+    },
+    "1948067030": {
+      "display": "Ladder Hatch",
+      "short": "floor.ladder.hatch"
+    },
+    "1950013766": {
+      "display": "Light-Up Frame Standing",
+      "short": "lightupframe.standing"
+    },
+    "1950721418": {
+      "display": "Salvaged Shelves",
+      "short": "shelves"
+    },
+    "1951603367": {
+      "display": "Switch",
+      "short": "electric.switch"
+    },
+    "1953903201": {
+      "display": "Nailgun",
+      "short": "pistol.nailgun"
+    },
+    "1954597876": {
+      "display": "Bee Catapult Bomb",
+      "short": "catapult.ammo.bee"
+    },
+    "1965232394": {
+      "display": "Crossbow",
+      "short": "crossbow"
+    },
+    "196700171": {
+      "display": "Hide Vest",
+      "short": "attire.hide.vest"
+    },
+    "196784377": {
+      "display": "Improvised Shield",
+      "short": "improvised.shield"
+    },
+    "1973165031": {
+      "display": "Birthday Cake",
+      "short": "cakefiveyear"
+    },
+    "1973684065": {
+      "display": "Burnt Chicken",
+      "short": "chicken.burned"
+    },
+    "1973949960": {
+      "display": "Frontier Bolts Single Item Rack",
+      "short": "gunrack.single.1.horizontal"
+    },
+    "1975934948": {
+      "display": "Survey Charge",
+      "short": "surveycharge"
+    },
+    "1983541158": {
+      "display": "Ballistic leg armour",
+      "short": "ballistic.legarmor"
+    },
+    "1983621560": {
+      "display": "Floor triangle grill",
+      "short": "floor.triangle.grill"
+    },
+    "198438816": {
+      "display": "Vending Machine",
+      "short": "vending.machine"
+    },
+    "1988640176": {
+      "display": "Rich Pork Pie",
+      "short": "pie.pork.rich"
+    },
+    "1989785143": {
+      "display": "High Quality Horse Shoes",
+      "short": "horse.shoes.advanced"
+    },
+    "1991794121": {
+      "display": "Trike",
+      "short": "trike"
+    },
+    "1992974553": {
+      "display": "Burlap Trousers",
+      "short": "burlap.trousers"
+    },
+    "1993693904": {
+      "display": "Boat Building Station",
+      "short": "boatbuildingstation"
+    },
+    "2005491391": {
+      "display": "Extended Magazine",
+      "short": "weapon.mod.extendedmags"
+    },
+    "2006264797": {
+      "display": "Rich Chicken Pie",
+      "short": "pie.chicken.rich"
+    },
+    "200773292": {
+      "display": "Hammer",
+      "short": "hammer"
+    },
+    "2009734114": {
+      "display": "Christmas Door Wreath",
+      "short": "xmasdoorwreath"
+    },
+    "2019042823": {
+      "display": "Tarp",
+      "short": "tarp"
+    },
+    "2021351233": {
+      "display": "Advanced Rad. Removal Tea",
+      "short": "radiationremovetea.advanced"
+    },
+    "2022157467": {
+      "display": "Bowless Crossbow",
+      "short": "crossbowbowless"
+    },
+    "2023888403": {
+      "display": "Medium Rechargeable Battery",
+      "short": "electric.battery.rechargable.medium"
+    },
+    "2024467711": {
+      "display": "Pure Scrap Tea",
+      "short": "scraptea.pure"
+    },
+    "2036395619": {
+      "display": "Scatter Dart",
+      "short": "dart.scatter"
+    },
+    "2039177180": {
+      "display": "Bear Pie",
+      "short": "pie.bear"
+    },
+    "2040726127": {
+      "display": "Combat Knife",
+      "short": "knife.combat"
+    },
+    "2041899972": {
+      "display": "Triangle Ladder Hatch",
+      "short": "floor.triangle.ladder.hatch"
+    },
+    "204391461": {
+      "display": "Coal :(",
+      "short": "coal"
+    },
+    "204391867": {
+      "display": "Wool",
+      "short": "wool"
+    },
+    "2045583965": {
+      "display": "Base vertical storage barrel",
+      "short": "base.vertical.barrel"
+    },
+    "2047789913": {
+      "display": "Lead Armor Insert",
+      "short": "clothing.mod.armorinsert_lead"
+    },
+    "2048317869": {
+      "display": "Wolf Skull",
+      "short": "skull.wolf"
+    },
+    "20489901": {
+      "display": "Purple Sunglasses",
+      "short": "twitchsunglasses"
+    },
+    "204970153": {
+      "display": "Wrapped Gift",
+      "short": "wrappedgift"
+    },
+    "2052270186": {
+      "display": "Inner Tube",
+      "short": "innertube.unicorn"
+    },
+    "2054391128": {
+      "display": "Factory Door",
+      "short": "factorydoor"
+    },
+    "2054929933": {
+      "display": "Jungle Relic Assault Rifle",
+      "short": "rifle.ak.jungle"
+    },
+    "2055695285": {
+      "display": "Frontier Mirror Medium",
+      "short": "frontiermirror.medium"
+    },
+    "2063916636": {
+      "display": "Advanced Ore Tea",
+      "short": "oretea.advanced"
+    },
+    "2068884361": {
+      "display": "Small Backpack",
+      "short": "smallbackpack"
+    },
+    "2070189026": {
+      "display": "Large Banner on pole",
+      "short": "sign.pole.banner.large"
+    },
+    "2083256995": {
+      "display": "Handmade SMG",
+      "short": "t1_smg"
+    },
+    "2087678962": {
+      "display": "Search Light",
+      "short": "searchlight"
+    },
+    "2090395347": {
+      "display": "Large Solar Panel",
+      "short": "electric.solarpanel.large"
+    },
+    "209218760": {
+      "display": "Head Bag",
+      "short": "head.bag"
+    },
+    "2100007442": {
+      "display": "Audio Alarm",
+      "short": "electric.audioalarm"
+    },
+    "2104517339": {
+      "display": "Strobe Light",
+      "short": "strobelight"
+    },
+    "2106561762": {
+      "display": "Decorative Tinsel",
+      "short": "xmas.decoration.tinsel"
+    },
+    "210787554": {
+      "display": "Engineering Workbench",
+      "short": "iotable"
+    },
+    "2114754781": {
+      "display": "Water Purifier",
+      "short": "water.purifier"
+    },
+    "2120241887": {
+      "display": "Gold Mirror Standing",
+      "short": "goldmirror.standing"
+    },
+    "2126889441": {
+      "display": "Santa Beard",
+      "short": "santabeard"
+    },
+    "2130820927": {
+      "display": "Cancer Research UK 2026 Plushie",
+      "short": "charity.plushy.04"
+    },
+    "2130820932": {
+      "display": "Cancer Research UK Plushie",
+      "short": "charity.plushy.01"
+    },
+    "2130820933": {
+      "display": "Ronald McDonald House UK Plushie",
+      "short": "charity.plushy.02"
+    },
+    "2130820934": {
+      "display": "Ronald McDonald House UK 2026 Plushie",
+      "short": "charity.plushy.03"
+    },
+    "2133269020": {
+      "display": "Red Berry Clone",
+      "short": "clone.red.berry"
+    },
+    "21402876": {
+      "display": "Burlap Gloves",
+      "short": "burlap.gloves.new"
+    },
+    "2141654944": {
+      "display": "#barricade.sandbags.three.quarter",
+      "short": "barricade.sandbags.three.quarter"
+    },
+    "215754713": {
+      "display": "Bone Arrow",
+      "short": "arrow.bone"
+    },
+    "223891266": {
+      "display": "T-Shirt",
+      "short": "tshirt"
+    },
+    "225892284": {
+      "display": "Industrial Electric Furnace",
+      "short": "industrial.electric.furnace"
+    },
+    "22947882": {
+      "display": "White ID Tag",
+      "short": "whiteidtag"
+    },
+    "23352662": {
+      "display": "Large Banner Hanging",
+      "short": "sign.hanging.banner.large"
+    },
+    "23391694": {
+      "display": "Bunny Hat",
+      "short": "hat.bunnyhat"
+    },
+    "236677901": {
+      "display": "Prototype Pickaxe",
+      "short": "lumberjack.pickaxe"
+    },
+    "237239288": {
+      "display": "Pants",
+      "short": "pants"
+    },
+    "240752557": {
+      "display": "Tall Weapon Rack",
+      "short": "gunrack_tall.horizontal"
+    },
+    "242421166": {
+      "display": "Light-Up Frame Large",
+      "short": "lightup.large"
+    },
+    "242933621": {
+      "display": "Frontier Mirror Large",
+      "short": "frontiermirror.large"
+    },
+    "248643189": {
+      "display": "Spoiled Big Cat Meat",
+      "short": "bigcatmeat.spoiled"
+    },
+    "254522515": {
+      "display": "Large Medkit",
+      "short": "largemedkit"
+    },
+    "255305250": {
+      "display": "Wooden Boat Ladder",
+      "short": "ladder.wooden.boat"
+    },
+    "261913429": {
+      "display": "White Volcano Firework",
+      "short": "firework.volcano"
+    },
+    "263834859": {
+      "display": "Basic Scrap Tea",
+      "short": "scraptea"
+    },
+    "268565518": {
+      "display": "Storage Vehicle Module",
+      "short": "vehicle.1mod.storage"
+    },
+    "271048478": {
+      "display": "Rat Mask",
+      "short": "hat.ratmask"
+    },
+    "273172220": {
+      "display": "Plumber's Trumpet",
+      "short": "fun.trumpet"
+    },
+    "273951840": {
+      "display": "Scarecrow Suit",
+      "short": "scarecrow.suit"
+    },
+    "277730763": {
+      "display": "Mummy Suit",
+      "short": "halloween.mummysuit"
+    },
+    "281099360": {
+      "display": "Bread Loaf",
+      "short": "bread.loaf"
+    },
+    "28201841": {
+      "display": "M39 Rifle",
+      "short": "rifle.m39"
+    },
+    "282103175": {
+      "display": "Giant Lollipop Decor",
+      "short": "giantlollipops"
+    },
+    "286193827": {
+      "display": "Pickles",
+      "short": "jar.pickle"
+    },
+    "286648290": {
+      "display": "Disco Floor",
+      "short": "discofloor"
+    },
+    "296519935": {
+      "display": "Diving Fins",
+      "short": "diving.fins"
+    },
+    "301063058": {
+      "display": "Wanted Poster 2",
+      "short": "wantedposter.wantedposter2"
+    },
+    "304481038": {
+      "display": "Flare",
+      "short": "flare"
+    },
+    "309017792": {
+      "display": "Big Cat Pie",
+      "short": "pie.bigcat"
+    },
+    "317398316": {
+      "display": "High Quality Metal",
+      "short": "metal.refined"
+    },
+    "320438357": {
+      "display": "Hunters Pie",
+      "short": "pie.hunters"
+    },
+    "3222790": {
+      "display": "Hide Halterneck",
+      "short": "attire.hide.helterneck"
+    },
+    "325350919": {
+      "display": "Milk",
+      "short": "milk"
+    },
+    "3380160": {
+      "display": "Card Movember Moustache",
+      "short": "movembermoustachecard"
+    },
+    "340210699": {
+      "display": "Frontier Mirror Small",
+      "short": "frontiermirror.small"
+    },
+    "342438846": {
+      "display": "Anchovy",
+      "short": "fish.anchovy"
+    },
+    "343045591": {
+      "display": "Aiming Module",
+      "short": "aiming.module.mlrs"
+    },
+    "346569548": {
+      "display": "Industrial Garage Door",
+      "short": "industrial.garagedoor"
+    },
+    "349762871": {
+      "display": "40mm HE Grenade",
+      "short": "ammo.grenadelauncher.he"
+    },
+    "352130972": {
+      "display": "Rotten Apple",
+      "short": "apple.spoiled"
+    },
+    "352321488": {
+      "display": "Sunglasses",
+      "short": "sunglasses"
+    },
+    "352442426": {
+      "display": "Bar Games Minifridge",
+      "short": "gamesroom.minifridge"
+    },
+    "352499047": {
+      "display": "Shotgun Trap",
+      "short": "guntrap"
+    },
+    "355877490": {
+      "display": "Minigun Ammo Pack",
+      "short": "minigunammopack"
+    },
+    "359723196": {
+      "display": "Chippy Arcade Game",
+      "short": "arcade.machine.chippy"
+    },
+    "362863314": {
+      "display": "Heart Balloon",
+      "short": "heartballoon2025"
+    },
+    "363163265": {
+      "display": "Hose Tool",
+      "short": "hosetool"
+    },
+    "368008432": {
+      "display": "Basic Crafting Quality Tea",
+      "short": "craftingtea_quality"
+    },
+    "37122747": {
+      "display": "Green Keycard",
+      "short": "keycard_green"
+    },
+    "375473148": {
+      "display": "Scrap Transport Helicopter",
+      "short": "scraptransportheli"
+    },
+    "377750553": {
+      "display": "Pure Harvesting Tea",
+      "short": "pureharvestingtea"
+    },
+    "381595627": {
+      "display": "Twitch Rivals Neon Sign",
+      "short": "neonsigntr"
+    },
+    "385099196": {
+      "display": "4 Module Car Chassis",
+      "short": "4module.car.chassis"
+    },
+    "385645417": {
+      "display": "Paintball",
+      "short": "ammo.paintball"
+    },
+    "390728933": {
+      "display": "Yellow Berry Clone",
+      "short": "clone.yellow.berry"
+    },
+    "392828520": {
+      "display": "Cooked Crocodile Meat",
+      "short": "crocodilemeat.cooked"
+    },
+    "39600618": {
+      "display": "Microphone Stand",
+      "short": "microphonestand"
+    },
+    "399522257": {
+      "display": "Bar Games Shotgun Trap",
+      "short": "gamesroom.shotgun.trap"
+    },
+    "405904531": {
+      "display": "Soccer Ball",
+      "short": "ball"
+    },
+    "405905095": {
+      "display": "Sail",
+      "short": "sail"
+    },
+    "418081930": {
+      "display": "Wood Chestplate",
+      "short": "wood.armor.jacket"
+    },
+    "42535890": {
+      "display": "Medium Animated Neon Sign",
+      "short": "sign.neon.125x215.animated"
+    },
+    "4384538": {
+      "display": "Apple Pie",
+      "short": "pie.apple"
+    },
+    "442289265": {
+      "display": "Holosight",
+      "short": "weapon.mod.holosight"
+    },
+    "442886268": {
+      "display": "Rocket Launcher",
+      "short": "rocket.launcher"
+    },
+    "443432036": {
+      "display": "Fluid Switch & Pump",
+      "short": "fluid.switch"
+    },
+    "445662288": {
+      "display": "Scientist Plushie",
+      "short": "scientist.plushie"
+    },
+    "446206234": {
+      "display": "Torch Holder",
+      "short": "torchholder"
+    },
+    "4474927": {
+      "display": "Industrial Torch",
+      "short": "industrial.torch"
+    },
+    "450531685": {
+      "display": "Light-Up Mirror Large",
+      "short": "lightupmirror.large"
+    },
+    "468313189": {
+      "display": "Twitch Rivals Hazmat Suit",
+      "short": "hazmatsuittwitch"
+    },
+    "472505338": {
+      "display": "Medieval Assault Rifle",
+      "short": "rifle.ak.med"
+    },
+    "476066818": {
+      "display": "Cassette - Long",
+      "short": "cassette"
+    },
+    "479143914": {
+      "display": "Gears",
+      "short": "gears"
+    },
+    "479292118": {
+      "display": "Large Loot Bag",
+      "short": "halloween.lootbag.large"
+    },
+    "486661382": {
+      "display": "Clan Table",
+      "short": "clantable"
+    },
+    "491263800": {
+      "display": "Nomad Suit",
+      "short": "hazmatsuit.nomadsuit"
+    },
+    "492357192": {
+      "display": "RAND Switch",
+      "short": "electric.random.switch"
+    },
+    "494161326": {
+      "display": "RPG Launcher",
+      "short": "rocket.launcher.rpg7"
+    },
+    "504109620": {
+      "display": "Ice Sculpture",
+      "short": "sculpture.ice"
+    },
+    "507284030": {
+      "display": "Coconut Armor Pants",
+      "short": "cocoknight.armor.pants"
+    },
+    "51984655": {
+      "display": "Incendiary Pistol Bullet",
+      "short": "ammo.pistol.fire"
+    },
+    "524678627": {
+      "display": "Advanced Scrap Tea",
+      "short": "scraptea.advanced"
+    },
+    "528668503": {
+      "display": "Flame Turret",
+      "short": "flameturret"
+    },
+    "533993281": {
+      "display": "Space LR-300 Assault Rifle",
+      "short": "rifle.lr300.space"
+    },
+    "537946062": {
+      "display": "Flight Recorder Box",
+      "short": "pilot.hazmat.box.wooden"
+    },
+    "54265286": {
+      "display": "Crocodile Pie",
+      "short": "pie.crocodile"
+    },
+    "54436981": {
+      "display": "Fairy Lights",
+      "short": "electric.fairylights"
+    },
+    "547862680": {
+      "display": "Knights armour cuirass",
+      "short": "knighttorso.armour"
+    },
+    "550753330": {
+      "display": "Snowball Gun Ammo",
+      "short": "ammo.snowballgun"
+    },
+    "553270375": {
+      "display": "Large Rechargeable Battery",
+      "short": "electric.battery.rechargable.large"
+    },
+    "553887414": {
+      "display": "Skull Fire Pit",
+      "short": "skull_fire_pit"
+    },
+    "553967074": {
+      "display": "Wallpaper",
+      "short": "wallpaper.wall"
+    },
+    "556232090": {
+      "display": "Creamy Pure Warming Tea",
+      "short": "purewarmingtea.creamy"
+    },
+    "559147458": {
+      "display": "Survival Fish Trap",
+      "short": "fishtrap.small"
+    },
+    "567235583": {
+      "display": "8x Zoom Scope",
+      "short": "weapon.mod.small.scope"
+    },
+    "567871954": {
+      "display": "Secretlab Chair",
+      "short": "secretlabchair"
+    },
+    "571949408": {
+      "display": "Clump of Mixed Balloons",
+      "short": "mixedclumpballoon2025"
+    },
+    "573676040": {
+      "display": "Coffin",
+      "short": "coffin.storage"
+    },
+    "573926264": {
+      "display": "Semi Automatic Body",
+      "short": "semibody"
+    },
+    "574701440": {
+      "display": "Scrap Storage Box",
+      "short": "component.box.scrap.large"
+    },
+    "576509618": {
+      "display": "Portable Boom Box",
+      "short": "fun.boomboxportable"
+    },
+    "588596902": {
+      "display": "Handmade Shell",
+      "short": "ammo.handmade.shell"
+    },
+    "593465182": {
+      "display": "Table",
+      "short": "table"
+    },
+    "594041190": {
+      "display": "Compass",
+      "short": "compass"
+    },
+    "596469572": {
+      "display": "RF Transmitter",
+      "short": "rf.detonator"
+    },
+    "599591861": {
+      "display": "M16A2",
+      "short": "m16a2"
+    },
+    "602628465": {
+      "display": "Parachute",
+      "short": "parachute"
+    },
+    "602741290": {
+      "display": "Burlap Shirt",
+      "short": "burlap.shirt"
+    },
+    "603811464": {
+      "display": "Advanced Max Health Tea",
+      "short": "maxhealthtea.advanced"
+    },
+    "60528587": {
+      "display": "Roadsign Horse Armor",
+      "short": "horse.armor.roadsign"
+    },
+    "605467368": {
+      "display": "Incendiary 5.56 Rifle Ammo",
+      "short": "ammo.rifle.incendiary"
+    },
+    "607400343": {
+      "display": "Legacy Wood Shelter",
+      "short": "legacy.shelter.wood"
+    },
+    "607785075": {
+      "display": "Armored Ladder Hatch",
+      "short": "floor.ladder.hatch.toptier"
+    },
+    "609049394": {
+      "display": "Battery - Small",
+      "short": "battery.small"
+    },
+    "610102428": {
+      "display": "Industrial Conveyor",
+      "short": "industrial.conveyor"
+    },
+    "613961768": {
+      "display": "Bota Bag",
+      "short": "botabag"
+    },
+    "615112838": {
+      "display": "Rail Road Planter",
+      "short": "rail.road.planter"
+    },
+    "621915341": {
+      "display": "Raw Pork",
+      "short": "meat.boar"
+    },
+    "625599716": {
+      "display": "Metal Shield",
+      "short": "metal.shield"
+    },
+    "62577426": {
+      "display": "Photograph",
+      "short": "photo"
+    },
+    "634478325": {
+      "display": "CCTV Camera",
+      "short": "cctv.camera"
+    },
+    "640470230": {
+      "display": "Ceiling Fluorescent Light",
+      "short": "electric.fluorescentlight.ceiling"
+    },
+    "642482233": {
+      "display": "Sticks",
+      "short": "sticks"
+    },
+    "647240052": {
+      "display": "Triangle Rail Road Planter",
+      "short": "triangle.rail.road.planter"
+    },
+    "649912614": {
+      "display": "Revolver",
+      "short": "pistol.revolver"
+    },
+    "652793345": {
+      "display": "Krieg Storage Crates",
+      "short": "krieg.storage.horizontal"
+    },
+    "655356057": {
+      "display": "Base horizontal storage barrel",
+      "short": "base.horizontal.barrel"
+    },
+    "656371026": {
+      "display": "High Quality Carburetor",
+      "short": "carburetor3"
+    },
+    "656371027": {
+      "display": "Medium Quality Carburetor",
+      "short": "carburetor2"
+    },
+    "656371028": {
+      "display": "Low Quality Carburetor",
+      "short": "carburetor1"
+    },
+    "656829501": {
+      "display": "Wall Cabinet",
+      "short": "electric.wallcabinet"
+    },
+    "657352755": {
+      "display": "Beach Table",
+      "short": "beachtable"
+    },
+    "665332906": {
+      "display": "Timer",
+      "short": "electric.timer"
+    },
+    "671063303": {
+      "display": "Riot Helmet",
+      "short": "riot.helmet"
+    },
+    "671706427": {
+      "display": "Reinforced Glass Window",
+      "short": "wall.window.bars.toptier"
+    },
+    "674734128": {
+      "display": "Festive Doorway Garland",
+      "short": "xmas.door.garland"
+    },
+    "678698219": {
+      "display": "M4 Shotgun",
+      "short": "shotgun.m4"
+    },
+    "679690962": {
+      "display": "Tools Storage Box",
+      "short": "component.box.tools.large"
+    },
+    "680234026": {
+      "display": "Yellow Perch",
+      "short": "fish.yellowperch"
+    },
+    "69511070": {
+      "display": "Metal Fragments",
+      "short": "metal.fragments"
+    },
+    "695450239": {
+      "display": "Lunar New Year Spear",
+      "short": "spear.cny"
+    },
+    "696029452": {
+      "display": "Paper Map",
+      "short": "map"
+    },
+    "696029539": {
+      "display": "Hot Air Balloon",
+      "short": "hab"
+    },
+    "699075597": {
+      "display": "Wooden Cross",
+      "short": "woodcross"
+    },
+    "70102328": {
+      "display": "Red ID Tag",
+      "short": "redidtag"
+    },
+    "703057617": {
+      "display": "Military Flame Thrower",
+      "short": "military flamethrower"
+    },
+    "709206314": {
+      "display": "Tiger Mask",
+      "short": "hat.tigermask"
+    },
+    "718346230": {
+      "display": "Cooked Beef",
+      "short": "beefmeat.cooked"
+    },
+    "721798950": {
+      "display": "Car Radio",
+      "short": "vehicle.car_radio"
+    },
+    "722955039": {
+      "display": "Water Gun",
+      "short": "gun.water"
+    },
+    "723407026": {
+      "display": "Wood Mirror Standing",
+      "short": "woodmirror.standing"
+    },
+    "734320711": {
+      "display": "Orchid",
+      "short": "orchid"
+    },
+    "73681876": {
+      "display": "Tech Trash",
+      "short": "techparts"
+    },
+    "738611016": {
+      "display": "Paintable Window",
+      "short": "window.paintable"
+    },
+    "742745918": {
+      "display": "Industrial Splitter",
+      "short": "industrial.splitter"
+    },
+    "755224797": {
+      "display": "Vodka Bottle",
+      "short": "bottle.vodka"
+    },
+    "756125481": {
+      "display": "Wood Mirror Medium",
+      "short": "woodmirror.medium"
+    },
+    "756517185": {
+      "display": "Medium Present",
+      "short": "xmas.present.medium"
+    },
+    "756890702": {
+      "display": "High External Adobe Wall",
+      "short": "wall.external.high.adobe"
+    },
+    "762289806": {
+      "display": "Siren Light",
+      "short": "electric.sirenlight"
+    },
+    "777041831": {
+      "display": "Milky Pure Wood Tea",
+      "short": "woodtea.pure.milky"
+    },
+    "782269436": {
+      "display": "Beef Pie",
+      "short": "pie.beef"
+    },
+    "782422285": {
+      "display": "Sofa - Pattern",
+      "short": "sofa.pattern"
+    },
+    "785728077": {
+      "display": "Pistol Bullet",
+      "short": "ammo.pistol"
+    },
+    "786458957": {
+      "display": "Half Height Industrial Shelves",
+      "short": "halfheight.industrial.shelves"
+    },
+    "789333045": {
+      "display": "Sunken Combat Knife",
+      "short": "sunken.knife"
+    },
+    "789540413": {
+      "display": "Milky Pure Harvesting Tea",
+      "short": "pureharvestingtea.milky"
+    },
+    "794356786": {
+      "display": "Hide Boots",
+      "short": "attire.hide.boots"
+    },
+    "794443127": {
+      "display": "Christmas Tree",
+      "short": "xmas.tree"
+    },
+    "795236088": {
+      "display": "Torch",
+      "short": "torch"
+    },
+    "795371088": {
+      "display": "Pump Shotgun",
+      "short": "shotgun.pump"
+    },
+    "798382300": {
+      "display": "Accelerated Workbench Upgrade",
+      "short": "workbench.upgrade.accelerated"
+    },
+    "803222026": {
+      "display": "Repair Bench",
+      "short": "box.repair.bench"
+    },
+    "803954639": {
+      "display": "Blue Berry Seed",
+      "short": "seed.blue.berry"
+    },
+    "809199956": {
+      "display": "Gravestone",
+      "short": "gravestone"
+    },
+    "809689733": {
+      "display": "Mummy Mask",
+      "short": "mummymask"
+    },
+    "809942731": {
+      "display": "Scarecrow Wrap",
+      "short": "scarecrowhead"
+    },
+    "813023040": {
+      "display": "Cooked Wolf Meat",
+      "short": "wolfmeat.cooked"
+    },
+    "81423963": {
+      "display": "Yellow ID Tag",
+      "short": "yellowidtag"
+    },
+    "814297925": {
+      "display": "Medieval Large Wood Box",
+      "short": "medieval.box.wooden.large"
+    },
+    "818733919": {
+      "display": "Industrial Door",
+      "short": "door.hinged.industrial.a"
+    },
+    "818877484": {
+      "display": "Semi-Automatic Pistol",
+      "short": "pistol.semiauto"
+    },
+    "821588319": {
+      "display": "Bicycle",
+      "short": "bicycle"
+    },
+    "826309791": {
+      "display": "Two Sided Town Sign Post",
+      "short": "sign.post.town.roof"
+    },
+    "82772055": {
+      "display": "Horse",
+      "short": "horse"
+    },
+    "829641693": {
+      "display": "Anchor",
+      "short": "anchor"
+    },
+    "830839496": {
+      "display": "Red Berry Seed",
+      "short": "seed.red.berry"
+    },
+    "831955134": {
+      "display": "Sky Lantern - Purple",
+      "short": "skylantern.skylantern.purple"
+    },
+    "832133926": {
+      "display": "Wood Armor Pants",
+      "short": "wood.armor.pants"
+    },
+    "833533164": {
+      "display": "Large Wood Box",
+      "short": "box.wooden.large"
+    },
+    "835042040": {
+      "display": "Medium Frankenstein Legs",
+      "short": "frankensteins.monster.02.legs"
+    },
+    "838308300": {
+      "display": "Burst Module",
+      "short": "weapon.mod.burstmodule"
+    },
+    "838831151": {
+      "display": "Blue Berry Clone",
+      "short": "clone.blue.berry"
+    },
+    "839738457": {
+      "display": "Scrap Mirror Medium",
+      "short": "scrapmirror.medium"
+    },
+    "844440409": {
+      "display": "Bronze Egg",
+      "short": "easter.bronzeegg"
+    },
+    "850280505": {
+      "display": "Bucket Helmet",
+      "short": "bucket.helmet"
+    },
+    "853471967": {
+      "display": "Laser Light",
+      "short": "laserlight"
+    },
+    "854447607": {
+      "display": "White Berry",
+      "short": "white.berry"
+    },
+    "858486327": {
+      "display": "Green Berry",
+      "short": "green.berry"
+    },
+    "861513346": {
+      "display": "Lumberjack Suit",
+      "short": "hazmatsuit.lumberjack"
+    },
+    "866332017": {
+      "display": "Large Neon Sign",
+      "short": "sign.neon.xl"
+    },
+    "866889860": {
+      "display": "Wooden Barricade",
+      "short": "barricade.wood"
+    },
+    "86840834": {
+      "display": "NVGM Scientist Suit",
+      "short": "hazmatsuit_scientist_nvgm"
+    },
+    "878301596": {
+      "display": "Generic vehicle module",
+      "short": "vehicle.module"
+    },
+    "882559853": {
+      "display": "Spider Webs",
+      "short": "spiderweb"
+    },
+    "884424049": {
+      "display": "Compound Bow",
+      "short": "bow.compound"
+    },
+    "888415708": {
+      "display": "RF Receiver",
+      "short": "electric.rf.receiver"
+    },
+    "895374329": {
+      "display": "Passenger Vehicle Module",
+      "short": "vehicle.2mod.passengers"
+    },
+    "91167975": {
+      "display": "Milky Pure Warming Tea",
+      "short": "purewarmingtea.milky"
+    },
+    "912235912": {
+      "display": "Sunflower Clone",
+      "short": "clone.sunflower"
+    },
+    "915408809": {
+      "display": "40mm Smoke Grenade",
+      "short": "ammo.grenadelauncher.smoke"
+    },
+    "920930831": {
+      "display": "Blue Industrial Wall Light",
+      "short": "industrial.wall.light.blue"
+    },
+    "924598634": {
+      "display": "Wheat Clone",
+      "short": "clone.wheat"
+    },
+    "926800282": {
+      "display": "Medium Quality Valves",
+      "short": "valve2"
+    },
+    "935606207": {
+      "display": "Minigun",
+      "short": "minigun"
+    },
+    "935692442": {
+      "display": "Longsleeve T-Shirt",
+      "short": "tshirt.long"
+    },
+    "936496778": {
+      "display": "Floor grill",
+      "short": "floor.grill"
+    },
+    "939198535": {
+      "display": "Shepherds Pie",
+      "short": "pie.mutton"
+    },
+    "94971664": {
+      "display": "Stone Storage Box",
+      "short": "component.box.stone.large"
+    },
+    "952603248": {
+      "display": "Weapon flashlight",
+      "short": "weapon.mod.flashlight"
+    },
+    "95950017": {
+      "display": "Metal Pipe",
+      "short": "metalpipe"
+    },
+    "960673498": {
+      "display": "Large Hunting Trophy",
+      "short": "huntingtrophylarge"
+    },
+    "962186730": {
+      "display": "Tin Can Alarm",
+      "short": "tincan.alarm"
+    },
+    "963150711": {
+      "display": "Mortar Shell",
+      "short": "ammo.mortar.basic"
+    },
+    "963400638": {
+      "display": "Speech Bubble Balloon",
+      "short": "speechbubbleballoon2025"
+    },
+    "963906841": {
+      "display": "Rock",
+      "short": "rock"
+    },
+    "968019378": {
+      "display": "Clatter Helmet",
+      "short": "clatter.helmet"
+    },
+    "968421290": {
+      "display": "Connected Speaker",
+      "short": "connected.speaker"
+    },
+    "969768382": {
+      "display": "Reinforced Wooden Shield",
+      "short": "reinforced.wooden.shield"
+    },
+    "971362526": {
+      "display": "Skull Trophy",
+      "short": "skull.trophy.jar"
+    },
+    "972302244": {
+      "display": "KICK Hazmat",
+      "short": "hazmatsuit.kick"
+    },
+    "975983052": {
+      "display": "Twitch Rivals Trophy",
+      "short": "trophy"
+    },
+    "97903330": {
+      "display": "Pure Crafting Quality Tea",
+      "short": "purecraftingtea_quality"
+    },
+    "980333378": {
+      "display": "Hide Poncho",
+      "short": "attire.hide.poncho"
+    },
+    "98508942": {
+      "display": "XXL Picture Frame",
+      "short": "sign.pictureframe.xxl"
+    },
+    "988652725": {
+      "display": "Smart Switch",
+      "short": "smart.switch"
+    },
+    "989925924": {
+      "display": "Raw Fish",
+      "short": "fish.raw"
+    },
+    "992944937": {
+      "display": "Ore Storage Box",
+      "short": "component.box.ore.large"
+    },
+    "99588025": {
+      "display": "High External Wooden Wall",
+      "short": "wall.external.high"
+    },
+    "996293980": {
+      "display": "Human Skull",
+      "short": "skull.human"
+    },
+    "996757362": {
+      "display": "Wagon",
+      "short": "wagon"
+    },
+    "998894949": {
+      "display": "Corn Seed",
+      "short": "seed.corn"
+    },
+    "999690781": {
+      "display": "Geiger Counter",
+      "short": "geiger.counter"
+    }
+  },
+  "note": "Content-pinned public item API snapshot (Id -> ShortName/DisplayName); images follow https://cdn.carbonmod.gg/items/<shortname>.png. The upstream game build is not specified.",
+  "revision": "carbon-items-ef6720ef",
+  "sources": [
+    {
+      "sha256": "ef6720ef623a6eb15aa63c032f665ae4be2da5707d9def3fc54849ccce005422",
+      "url": "https://api.carbonmod.gg/meta/rust/items.json"
+    }
+  ]
+}

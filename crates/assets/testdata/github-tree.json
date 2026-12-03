@@ -1,0 +1,44 @@
+{
+  "sha": "494242bdeae941e3389b34a819c514aae2cf39f8",
+  "url": "https://api.github.com/repos/jxtt-dev/RustRelay.Assets/git/trees/494242bdeae941e3389b34a819c514aae2cf39f8",
+  "tree": [
+    {
+      "path": "assets/prefabs/deployable/box/box.glb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1111111111111111111111111111111111111111",
+      "size": 4096,
+      "url": "https://api.github.com/repos/jxtt-dev/RustRelay.Assets/git/blobs/1111111111111111111111111111111111111111"
+    },
+    {
+      "path": "assets/prefabs/deployable/box/box.prefab",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2222222222222222222222222222222222222222",
+      "size": 512,
+      "url": "https://api.github.com/repos/jxtt-dev/RustRelay.Assets/git/blobs/2222222222222222222222222222222222222222"
+    },
+    {
+      "path": "assets/prefabs/deployable/box",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3333333333333333333333333333333333333333",
+      "url": "https://api.github.com/repos/jxtt-dev/RustRelay.Assets/git/trees/3333333333333333333333333333333333333333"
+    },
+    {
+      "path": "assets/content/vehicles/boats/rowboat/ROWBOAT.GLB",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4444444444444444444444444444444444444444",
+      "size": 8192,
+      "url": "https://api.github.com/repos/jxtt-dev/RustRelay.Assets/git/blobs/4444444444444444444444444444444444444444"
+    },
+    {
+      "path": "assets/prefabs/misc/broken.glb",
+      "mode": "100644",
+      "sha": "5555555555555555555555555555555555555555",
+      "url": "https://api.github.com/repos/jxtt-dev/RustRelay.Assets/git/blobs/5555555555555555555555555555555555555555"
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,120 @@
+{
+  "description": "Hand-made version-1 fixture, not writer output: chunk sizes, the producer version, and the coverage lists are illustrative. No game recording was used. Includes a pending player steamId, null vector components, a null mount index, and the activity row for the removed player.",
+  "manifest": {
+    "format": "rustreplay", "version": 1,
+    "producer": {"version": "0.1.0", "schemaRevision": "synthetic-v1", "prefabCatalogRevision": null, "itemCatalogRevision": null},
+    "inputBytes": 4096, "durationMs": 31000,
+    "timing": {"method": "recorded-packet-ms", "addedDelayMs": 0, "gameDelay": "unverified"},
+    "coordinates": {"space": "unity-native", "units": "metres", "axes": "x-right-y-up-z-forward", "handedness": "left", "rotationRepresentation": "native-xyz", "rotationUnits": "unverified", "rotationOrder": "unverified"},
+    "demo": {"version": 3, "recorderId": "9007199254740995", "recordedAtRaw": null, "recordedAtIso": null},
+    "map": {"name": null, "sizeMetres": null, "seed": null, "checksum": null},
+    "events": [
+      {"path": "events/000000.jsonl", "bytes": 2348, "records": 10, "firstTMs": 0, "lastTMs": 1000, "firstSeq": 0, "lastSeq": 9},
+      {"path": "events/000001.jsonl", "bytes": 763, "records": 3, "firstTMs": 30000, "lastTMs": 31000, "firstSeq": 10, "lastSeq": 12}
+    ],
+    "checkpoints": [
+      {"tMs": 0, "afterSeq": -1, "entities": 0, "entries": []},
+      {"tMs": 30000, "afterSeq": 10, "entities": 1, "entries": [{"path": "checkpoints/000001/000000.jsonl", "bytes": 294, "records": 1}]}
+    ],
+    "aux": {
+      "players": {"path": "aux/players.json", "bytes": 420, "records": 3},
+      "chat": [{"path": "aux/chat/000000.jsonl", "bytes": 272, "records": 2, "firstTMs": 400, "lastTMs": 400, "firstSeq": 6, "lastSeq": 7}],
+      "stats": [{"path": "aux/stats/000000.jsonl", "bytes": 171, "records": 1, "firstTMs": 30000, "lastTMs": 30000, "firstSeq": 10, "lastSeq": 10}],
+      "activity": [{"path": "aux/activity/000000.jsonl", "bytes": 112, "records": 1, "firstTMs": 500, "lastTMs": 500, "firstSeq": 0, "lastSeq": 0}]
+    },
+    "terrain": null, "requiredAssets": [],
+    "coverage": {"packets": [], "unknownPrefabIds": [], "unsupportedFields": [], "gaps": [], "warnings": ["Synthetic contract example; no terrain or decoded source packets."]},
+    "decor": []
+  },
+  "events": [
+    {"tMs": 0, "seq": 0, "kind": "entity.spawn", "entity": "9007199254740993:0", "components": {
+      "network": {"prefabId": 42, "group": 0},
+      "transform": {"position": [0, 0, 0], "rotation": [0, 0, 0], "space": "world", "positionSource": "player-tick", "rotationSource": "base-entity", "segment": 0, "discontinuity": false},
+      "player": {"steamId": "9007199254740995", "name": "Example Ω"},
+      "affiliation": {"clanId": "9007199254740997", "teamId": "9007199254740999"},
+      "flags": {"entity": 0, "player": 0},
+      "combat": {"state": 0, "health": 100, "maxHealth": 100, "maxHealthOverride": null},
+      "inventory": {"main": null, "belt": {"uid": "9007199254741001", "slots": 6, "items": [{"uid": "9007199254741003", "itemId": -123, "slot": 0, "amount": 1, "skinId": "9007199254741005", "shortname": null, "displayName": null}]}, "wear": null}
+    }},
+    {"tMs": 100, "seq": 1, "kind": "entity.patch", "entity": "9007199254740993:0", "set": {"transform": {"position": [0, 0, 2], "rotation": [0, 90, 0], "space": "world", "positionSource": "player-tick", "rotationSource": "base-entity", "segment": 0, "discontinuity": false}}, "clear": []},
+    {"tMs": 200, "seq": 2, "kind": "entity.patch", "entity": "9007199254740993:0", "set": {"combat": {"state": 0, "health": 0, "maxHealth": 100, "maxHealthOverride": null}}, "clear": ["inventory"]},
+    {"tMs": 250, "seq": 3, "kind": "entity.patch", "entity": "9007199254740993:0", "set": {}, "clear": ["combat"]},
+    {"tMs": 300, "seq": 4, "kind": "entity.patch", "entity": "9007199254740993:0", "set": {"inventory": {"main": null, "belt": {"uid": "9007199254741001", "slots": 6, "items": []}, "wear": null}, "io": {"inputs": [], "outputs": []}}, "clear": []},
+    {"tMs": 400, "seq": 5, "kind": "entity.patch", "entity": "9007199254740993:0", "set": {"affiliation": {"clanId": "-9007199254740993", "teamId": "0"}}, "clear": []},
+    {"tMs": 400, "seq": 6, "kind": "chat.message", "channel": 0, "sender": {"steamId": "9007199254741007", "name": "Chat only!"}, "text": "Hello 世界"},
+    {"tMs": 400, "seq": 7, "kind": "chat.message", "channel": 0, "sender": {"steamId": "9007199254741007", "name": "Chat only!"}, "text": "Hello 世界"},
+    {"tMs": 500, "seq": 8, "kind": "entity.remove", "entity": "9007199254740993:0", "rawMode": 0, "reason": "unknown"},
+    {"tMs": 1000, "seq": 9, "kind": "entity.spawn", "entity": "9007199254740993:1", "components": {
+      "network": {"prefabId": 42, "group": 0},
+      "transform": {"position": [0, 0, 0], "rotation": null, "space": "world", "positionSource": "player-tick", "rotationSource": null, "segment": 0, "discontinuity": true},
+      "player": {"steamId": "9007199254740995", "name": "Example β"}
+    }},
+    {"tMs": 30000, "seq": 10, "kind": "stat.event", "name": "ownership.example", "subject": {"steamId": null, "name": "Example β"}, "value": {"type": "u64", "value": "18446744073709551615"}},
+    {"tMs": 31000, "seq": 11, "kind": "entity.spawn", "entity": "9007199254741011:0", "components": {
+      "network": {"prefabId": 42, "group": 0},
+      "transform": {"position": [1.0, null, 3.0], "rotation": [null, 90.0, null], "space": "world", "positionSource": "base-entity", "rotationSource": "base-entity", "segment": 0, "discontinuity": false},
+      "player": {"steamId": null, "name": "Late Id"},
+      "baseVehicle": {"mountPoints": [{"index": null, "mountableId": "9007199254741013", "mountableEntity": null}]}
+    }},
+    {"tMs": 31000, "seq": 12, "kind": "entity.patch", "entity": "9007199254741011:0", "set": {"player": {"steamId": "9007199254741009", "name": null}}, "clear": []}
+  ],
+  "players": {"players": [{"steamId": "9007199254740995", "observations": [
+    {"tMs": 0, "seq": 0, "entity": "9007199254740993:0", "name": "Example Ω"},
+    {"tMs": 1000, "seq": 9, "entity": "9007199254740993:1", "name": "Example β"}
+  ]}, {"steamId": "9007199254741007", "observations": [
+    {"tMs": 400, "seq": 6, "entity": null, "name": "Chat only!"}
+  ]}, {"steamId": "9007199254741009", "observations": [
+    {"tMs": 31000, "seq": 12, "entity": "9007199254741011:0", "name": "Late Id"}
+  ]}]},
+  "activity": [
+    {"tMs": 500, "seq": 0, "kind": "left", "steamId": "9007199254740995", "name": "Example Ω", "clanId": "-9007199254740993"}
+  ],
+  "checkpointRecords": {"checkpoints/000001/000000.jsonl": [{"entity": "9007199254740993:1", "components": {
+    "network": {"prefabId": 42, "group": 0},
+    "transform": {"position": [0, 0, 0], "rotation": null, "space": "world", "positionSource": "player-tick", "rotationSource": null, "segment": 0, "discontinuity": true},
+    "player": {"steamId": "9007199254740995", "name": "Example β"}
+  }}]},
+  "expected": [
+    {"tMs": 0, "afterSeq": 0, "chatSeqs": [], "entities": [{"entity": "9007199254740993:0", "components": {
+      "network": {"prefabId": 42, "group": 0},
+      "transform": {"position": [0, 0, 0], "rotation": [0, 0, 0], "space": "world", "positionSource": "player-tick", "rotationSource": "base-entity", "segment": 0, "discontinuity": false},
+      "player": {"steamId": "9007199254740995", "name": "Example Ω"},
+      "affiliation": {"clanId": "9007199254740997", "teamId": "9007199254740999"},
+      "flags": {"entity": 0, "player": 0},
+      "combat": {"state": 0, "health": 100, "maxHealth": 100, "maxHealthOverride": null},
+      "inventory": {"main": null, "belt": {"uid": "9007199254741001", "slots": 6, "items": [{"uid": "9007199254741003", "itemId": -123, "slot": 0, "amount": 1, "skinId": "9007199254741005", "shortname": null, "displayName": null}]}, "wear": null}
+    }}]},
+    {"tMs": 250, "afterSeq": 3, "chatSeqs": [], "entities": [{"entity": "9007199254740993:0", "components": {
+      "network": {"prefabId": 42, "group": 0},
+      "transform": {"position": [0, 0, 2], "rotation": [0, 90, 0], "space": "world", "positionSource": "player-tick", "rotationSource": "base-entity", "segment": 0, "discontinuity": false},
+      "player": {"steamId": "9007199254740995", "name": "Example Ω"},
+      "affiliation": {"clanId": "9007199254740997", "teamId": "9007199254740999"},
+      "flags": {"entity": 0, "player": 0}
+    }}]},
+    {"tMs": 400, "afterSeq": 7, "chatSeqs": [6, 7], "entities": [{"entity": "9007199254740993:0", "components": {
+      "network": {"prefabId": 42, "group": 0},
+      "transform": {"position": [0, 0, 2], "rotation": [0, 90, 0], "space": "world", "positionSource": "player-tick", "rotationSource": "base-entity", "segment": 0, "discontinuity": false},
+      "player": {"steamId": "9007199254740995", "name": "Example Ω"},
+      "affiliation": {"clanId": "-9007199254740993", "teamId": "0"},
+      "flags": {"entity": 0, "player": 0},
+      "inventory": {"main": null, "belt": {"uid": "9007199254741001", "slots": 6, "items": []}, "wear": null},
+      "io": {"inputs": [], "outputs": []}
+    }}]},
+    {"tMs": 500, "afterSeq": 8, "chatSeqs": [6, 7], "entities": []},
+    {"tMs": 1000, "afterSeq": 9, "chatSeqs": [6, 7], "entities": [{"entity": "9007199254740993:1", "components": {
+      "network": {"prefabId": 42, "group": 0},
+      "transform": {"position": [0, 0, 0], "rotation": null, "space": "world", "positionSource": "player-tick", "rotationSource": null, "segment": 0, "discontinuity": true},
+      "player": {"steamId": "9007199254740995", "name": "Example β"}
+    }}]},
+    {"tMs": 31000, "afterSeq": 12, "chatSeqs": [6, 7], "entities": [{"entity": "9007199254740993:1", "components": {
+      "network": {"prefabId": 42, "group": 0},
+      "transform": {"position": [0, 0, 0], "rotation": null, "space": "world", "positionSource": "player-tick", "rotationSource": null, "segment": 0, "discontinuity": true},
+      "player": {"steamId": "9007199254740995", "name": "Example β"}
+    }}, {"entity": "9007199254741011:0", "components": {
+      "network": {"prefabId": 42, "group": 0},
+      "transform": {"position": [1.0, null, 3.0], "rotation": [null, 90.0, null], "space": "world", "positionSource": "base-entity", "rotationSource": "base-entity", "segment": 0, "discontinuity": false},
+      "player": {"steamId": "9007199254741009", "name": null},
+      "baseVehicle": {"mountPoints": [{"index": null, "mountableId": "9007199254741013", "mountableEntity": null}]}
+    }}]}
+  ]
+}

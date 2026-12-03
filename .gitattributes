@@ -1,0 +1,15 @@
+# Store text files with LF line endings. A refresh of a generated JSON file on
+# Windows then gives no whole-file diff. Binary files stay binary.
+* text=auto eol=lf
+
+# Windows batch files need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.wasm binary
+*.glb binary

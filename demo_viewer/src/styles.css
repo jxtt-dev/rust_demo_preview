@@ -1,0 +1,1194 @@
+:root {
+  color-scheme: dark;
+  --sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --text: #f2f0ea;
+  --text-dim: #b4b0a6;
+  --text-dimmer: #a09b91;
+
+  --panel: rgba(13, 15, 18, 0.9);
+  --line: #5a5e66;
+  --border: var(--line);
+  --track: #3a3f45;
+  --fill: #efece3;
+  --ink: #16181c;
+
+  --alive: #9fc0a1;
+  --wounded: #d2ab6d;
+  --absent: #a6a19a;
+}
+
+
+/* ============================================================
+   Rust Demo Preview — viewer shell
+   Dark theme. Square corners only.
+   Two font families only: the system sans stack + system mono stack.
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0; /* square corners by default; round spinners opt out below */
+}
+
+/* Text for assistive technology only; keeps the visible label unchanged. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #0c1016;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: hidden; /* full-viewport UI */
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+
+/* ------------------------------------------------------------
+   Scene canvas sits behind everything.
+   ------------------------------------------------------------ */
+
+canvas#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ------------------------------------------------------------
+   Panels — semi-transparent flat fills, 1px gray borders.
+   ------------------------------------------------------------ */
+
+.panel {
+  position: fixed;
+  z-index: 10;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.panel > summary,
+.panel-heading {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(90, 94, 102, 0.5);
+  cursor: pointer;
+  user-select: none;
+}
+
+.panel-heading { cursor: default; } /* non-collapsible headers are not clickable */
+
+.panel-body {
+  padding: 8px 10px 10px;
+}
+
+/* positions (1920x1080 reference) */
+.panel-info {
+  left: 0; top: 0; bottom: 0; width: 340px; height: auto;
+  display: flex; flex-direction: column;
+} /* no transition — instant slide */
+#info-panel.collapsed { transform: translateX(-101%); }
+#info-panel .panel-heading { min-height: 38px; flex: none; display: flex; align-items: center; padding-left: 30px; } /* clear of the edge tab */
+/* The body fills the panel to the viewport bottom, so the last (Warnings)
+   section reaches the very bottom of the side panel. */
+.panel-info > .panel-body {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Reserve the scrollbar space, so content does not move when the scrollbar appears. */
+  scrollbar-gutter: stable;
+}
+.panel-activity > .panel-body { display: flex; flex-direction: column; }
+
+/* info panel edge tab (fixed, sits over the panel's left border).
+   No text — the arrow is a border-drawn triangle; .open (panel
+   expanded) rotates it 180° so it points left. */
+.info-tab {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 15;
+  width: 22px;
+  height: 38px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.info-tab::after {
+  content: "";
+  width: 0;
+  height: 0;
+  flex: none;
+  border-style: solid;
+  border-width: 5px 0 5px 6px;
+  border-color: transparent transparent transparent var(--fill);
+}
+.info-tab.open::after { transform: rotate(180deg); }
+.info-tab:hover { border-color: var(--fill); }
+
+/* ------------------------------------------------------------
+   Playback bar — a floating panel over the scene.
+   ------------------------------------------------------------ */
+
+.playbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 28px;
+  height: 32px;
+  /* Fixed 900px on wide screens; shrinks below 1200px viewports, floored. */
+  width: min(900px, max(320px, 100vw - 300px));
+  z-index: 20;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.status-line {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 8px;
+  z-index: 20;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  /* no background at all */
+}
+
+/* Top-right credit: same width/right edge as the stats panel below it. The
+   44px gap to the panel top leaves even 14px spacing around the ~16px line. */
+.top-credit {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  width: 360px;
+  z-index: 20;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  text-align: center;
+  /* no background at all */
+}
+.top-credit a { color: inherit; text-decoration: none; }
+.top-credit a:hover { color: var(--text); text-decoration: underline; }
+.no-manifest .top-credit { display: none !important; }
+body.ui-hidden .top-credit { display: none !important; }
+
+/* help popover — right-aligned left of the camera stack (right 16px + 360px
+   wide + 5px gap), bottom-aligned with the Help / Hide UI row. */
+.help-pop {
+  position: fixed;
+  right: 381px;
+  bottom: 28px;
+  z-index: 30;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.stacked-bottom .help-pop { bottom: 65px; }
+.help-grid { display: grid; grid-template-columns: max-content max-content; column-gap: 12px; row-gap: 3px; align-items: center; }
+.help-title {
+  grid-column: 1 / -1;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  margin: 6px 0 1px;
+}
+/* The first heading shares its row with the close button. */
+.help-title:first-child { margin-top: 0; margin-right: 28px; }
+.help-keys { display: flex; align-items: center; gap: 3px; }
+.help-action { color: var(--text-dim); }
+.help-pop kbd {
+  font-family: var(--mono);
+  font-size: 10px;
+  min-width: 16px;
+  padding: 0 4px;
+  text-align: center;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.help-sep { color: var(--text-dimmer); }
+
+/* ------------------------------------------------------------
+   Buttons — solid off-white primary + ghost secondary.
+   ------------------------------------------------------------ */
+
+.btn {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  height: 26px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--fill);
+  color: var(--fill);
+}
+.btn:disabled {
+  color: var(--text-dimmer);
+  border-color: #59574f;
+  cursor: default;
+}
+.btn:disabled:hover {
+  color: var(--text-dimmer);
+  border-color: #59574f;
+}
+
+.btn-primary {
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--ink);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: #faf9f4;
+  color: var(--ink);
+}
+.btn-primary:disabled {
+  background: #3a3f45;
+  border-color: #3a3f45;
+  color: #8d8a80;
+}
+
+.btn-play {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  flex: none;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* time (click to edit the current part; label shows current / total) */
+.time {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+  background: none;
+  border: 1px solid transparent;
+  padding: 2px 6px;
+  min-width: 110px; /* room for "3:07 / 8:21" */
+  cursor: pointer;
+}
+.time:hover { border-color: var(--border); }
+.time:disabled {
+  color: var(--text-dimmer);
+  cursor: default;
+}
+.time:disabled:hover { border-color: transparent; }
+
+/* time editor - structured MM:SS segments that match the clock's footprint.
+   The generic input[type="text"] rule (width:100%, grey fill) must be
+   overridden explicitly, so these selectors carry higher specificity. */
+.time-edit {
+  font-family: var(--mono);
+  font-size: 13px;
+  height: 23px;
+  min-width: 110px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--fill);
+}
+.time-edit input[type="text"] {
+  font-family: var(--mono);
+  font-size: 13px;
+  width: auto;
+  height: auto;
+  padding: 0;
+  text-align: center;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.time-edit input[type="text"].time-edit-mm { width: 3ch; }
+.time-edit input[type="text"].time-edit-ss { width: 2ch; }
+.time-edit-colon { color: var(--text-dim); }
+
+/* speed select */
+.speed-wrap { position: relative; display: inline-flex; flex: none; }
+.speed-wrap .caret {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+.speed-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+  background-color: var(--panel);
+  border: 1px solid var(--border);
+  height: 22px;
+  padding: 0 22px 0 6px;
+  cursor: pointer;
+}
+.speed-wrap select:disabled {
+  color: var(--text-dimmer);
+  border-color: #59574f;
+  cursor: default;
+}
+/* The native option list takes these colors where the platform honors them. */
+.speed-wrap select option { background-color: #101216; color: #f2f0ea; }
+
+/* timeline + square playhead */
+.track {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  cursor: pointer;
+}
+.track-bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--track);
+}
+.track-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: var(--fill);
+}
+.track-playhead {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--fill);
+}
+
+/* ------------------------------------------------------------
+   Collapse arrows — identical border-drawn triangles on every
+   <details> header, aligned to the RIGHT edge of the header row.
+   Closed = right-pointing; open = down-pointing (exact 90°
+   rotation of the same triangle, same visual size).
+   ------------------------------------------------------------ */
+
+summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "";
+  margin-left: auto;
+  flex: none;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 5px 0 5px 6px;
+  border-color: transparent transparent transparent var(--fill);
+}
+details[open] > summary::after {
+  border-width: 6px 5px 0 5px;
+  border-color: var(--fill) transparent transparent transparent;
+}
+
+/* ------------------------------------------------------------
+   Sub-sections inside panels.
+   ------------------------------------------------------------ */
+
+.section {
+  border-top: 1px solid rgba(90, 94, 102, 0.5);
+}
+.section:first-child { border-top: 0; }
+
+.section > summary {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  padding: 7px 4px;
+}
+
+.section-body { padding: 4px 0 10px 4px; }
+
+.sub {
+  border-top: 1px solid rgba(90, 94, 102, 0.5);
+}
+.sub:first-child { border-top: 0; }
+.sub > summary {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  padding: 5px 0;
+}
+
+/* label/value grid (mono values) */
+.kv {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 3px 8px;
+  font-size: 12px;
+}
+.kv .k {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  padding-top: 1px;
+}
+.kv .v {
+  font-family: var(--mono);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.recorder-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.recorder-btn:disabled {
+  color: var(--text-dim);
+  cursor: default;
+  text-decoration: none;
+}
+.recorder-btn:not(:disabled):hover { color: var(--text); }
+.steam-link {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.steam-link:hover { color: var(--fill); }
+.copy-btn {
+  background: none;
+  border: none;
+  padding: 0 2px;
+  margin-left: 6px;
+  color: var(--text-dim);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.copy-btn:hover { color: var(--fill); }
+.copy-btn svg { display: block; }
+
+/* ------------------------------------------------------------
+   Inputs — search, chat, text.
+   ------------------------------------------------------------ */
+
+input[type="text"],
+input[type="search"] {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  height: 26px;
+  padding: 0 7px;
+  width: 100%;
+}
+input::placeholder { color: var(--text-dimmer); }
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--fill);
+}
+
+/* square checkboxes */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  flex: none;
+  position: relative;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+input[type="checkbox"]:checked {
+  background: var(--fill);
+  border-color: var(--fill);
+}
+input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+input[type="checkbox"]:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Dependent-disable dimming (ViewSettings): the checkbox itself dims via
+ * input:disabled above; the row rule dims the label text too. */
+.check.is-disabled {
+  opacity: 0.55;
+}
+.slider-row.is-disabled .sl,
+.distance-row.is-disabled .distance-name {
+  opacity: 0.55;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 0;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+/* square range sliders — 4px track, square 12px thumb */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 14px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--track);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: none;
+  border-radius: 0;
+  background: var(--fill);
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--track);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 0;
+  background: var(--fill);
+}
+
+/* ------------------------------------------------------------
+   Specific pieces.
+   ------------------------------------------------------------ */
+
+/* roster */
+.roster-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
+.roster-meta .muted { padding: 0; }
+/* All text buttons in the info panel match the COLLAPSE ALL size. */
+#info-panel .btn { height: 22px; padding: 0 8px; font-size: 10px; }
+.btn.time-mode { width: 26px; height: 26px; padding: 0; flex: none; font-size: 14px; }
+.time-edit input[type="text"].time-edit-sec { width: 6ch; }
+.clan-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex: none;
+  align-self: center; /* centered in flex summaries and inline with kv text */
+  margin-right: 6px;
+  background: var(--fill); /* replaced inline by the JS clan hash */
+}
+.clan-val { display: inline-flex; align-items: center; } /* clan swatch + id in a kv value */
+.player {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 4px;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+.player:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); }
+.player:disabled { cursor: default; }
+.player .name { flex: 1; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player .status { font-size: 11px; }
+.player .status.alive { color: var(--alive); }
+.player .status.wounded { color: var(--wounded); }
+.player .status.absent { color: var(--absent); }
+.player.selected { outline: 1px solid var(--border); outline-offset: -1px; }
+.player .rec {
+  flex: none;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  background: #d8b23a;
+  padding: 0 4px;
+}
+
+/* inventory — grid of square icon slots */
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 34px);
+  gap: 6px;
+  justify-content: start;
+  padding: 2px 0 4px;
+}
+.inv-grid.main { grid-template-columns: repeat(6, 34px); } /* 24 slots, 6 × 4 */
+/* MAIN inventory is only recorded for the demo recorder */
+.inv-unknown {
+  grid-column: 1 / -1;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+.inv-grid.gear { grid-template-columns: repeat(8, 34px); } /* 8 slots, one row */
+.slot {
+  display: flex;
+  width: 34px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.slot-box {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.slot-box.held {
+  border-color: var(--fill);
+  background: rgba(239, 236, 227, 0.09);
+}
+.slot-box.empty { background: rgba(255, 255, 255, 0.015); }
+.slot-box .item-icon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+  background: #090b0e; /* opaque so the placeholder letter stays hidden under it */
+  pointer-events: none;
+}
+.slot .ch {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-dimmer);
+}
+.slot .qty {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--text-dim);
+}
+.slot-n {
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--text-dim);
+}
+
+/* inventory hover tooltip — hidden until a filled slot is hovered.
+   One fixed div per page, moved near the cursor and clamped to the
+   viewport by the UI code. */
+.inv-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 4px 7px;
+  pointer-events: none;
+}
+.inv-tip .ti-name { font-weight: 600; color: var(--text); }
+
+/* log / warnings */
+.log-row {
+  display: flex;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 1px 0;
+}
+.log-row .wtag { color: var(--wounded); flex: none; }
+
+/* empty-state / muted copy */
+.muted {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dimmer);
+  padding: 3px 0 6px;
+  line-height: 1.5;
+}
+
+/* bottom-center status line — phase and export/log messages */
+#status { display: block; margin-top: 6px; line-height: 1.5; }
+#status[data-phase=error] { color: #ffb3a6; }
+
+/* chat */
+.chat-log {
+  flex: 1;
+  max-height: 214px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 4px 0 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #45484e transparent;
+}
+.chat-row {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 2px 8px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.chat-row .ts { color: var(--text-dim); margin-right: 6px; }
+.chat-row .who { color: var(--text); font-weight: 500; }
+.chat-row .msg { color: var(--text); overflow-wrap: anywhere; }
+.chat-row.muted { color: var(--text-dimmer); }
+.export-row { display: flex; align-items: center; gap: 10px; flex: none; }
+
+/* activity feed (player deaths, disconnects, and departures) */
+.activity-log {
+  flex: 1;
+  max-height: 214px;
+  overflow-y: auto;
+  margin: 4px 0 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #45484e transparent;
+}
+.activity-row {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 2px 8px;
+  line-height: 1.5;
+}
+.activity-row .ts { color: var(--text-dim); margin-right: 6px; }
+.activity-row .clan { color: var(--text-dim); margin-right: 2px; }
+.activity-row .who { color: var(--text); font-weight: 500; margin-right: 6px; }
+.activity-row .dash { color: var(--text-dim); margin-right: 6px; }
+.activity-row .act.died { color: #ff8d7a; }
+.activity-row .act.disconnected { color: #ffc46b; }
+.activity-row .act.left { color: var(--text-dim); }
+.activity-row.muted { color: var(--text-dimmer); }
+
+/* activity-log export spinner (shown while the full log is being generated) */
+.activity-spinner {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid var(--border);
+  border-top-color: var(--fill);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* camera box */
+.cam-readout-text {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  padding: 5px 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.cam-readout-row:hover .cam-readout-text { border-color: var(--fill); }
+/* follow indicator in the camera header: default-color dot, green player
+   name with ellipsis, and a square stop button before the collapse arrow. */
+.cam-follow-dot {
+  color: var(--text);
+  margin-left: 8px;
+  flex: none;
+}
+.cam-follow-name {
+  flex: 1;
+  min-width: 0;
+  margin-left: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--alive);
+}
+.btn.cam-unfollow {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin-left: 8px;
+  flex: none;
+  font-size: 12px;
+}
+.btn-follow { margin-bottom: 6px; }
+.btn-follow[aria-pressed="true"] {
+  border-color: var(--fill);
+  color: var(--fill);
+}
+/* Inspector card header: title left, actions right, vertically centered. */
+.inspector-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 4px; }
+.inspector-title { font-weight: 700; font-size: 12px; }
+.inspector-actions { display: flex; align-items: center; gap: 6px; }
+.inspector-actions .btn-follow { margin-bottom: 0; }
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 11px;
+}
+.slider-row .sl {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  width: 42px;
+  flex: none;
+}
+/* Inline value boxes (range readouts that double as inline editors) styled as
+   static mono text that reveals its editable state only on focus. Shared by the
+   camera speed/FOV readouts and the player label distance readouts. */
+.slider-row input[type="number"],
+.distance-row input[type="number"] {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid transparent;
+  height: auto;
+  width: 6ch;
+  padding: 0 2px;
+  text-align: right;
+  flex: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.slider-row input[type="number"]::-webkit-inner-spin-button,
+.slider-row input[type="number"]::-webkit-outer-spin-button,
+.distance-row input[type="number"]::-webkit-inner-spin-button,
+.distance-row input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+.slider-row input[type="number"]:focus,
+.distance-row input[type="number"]:focus {
+  border-color: var(--fill);
+  color: var(--text);
+}
+
+/* Player label distance fields in the VIEW panel */
+.distance-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 12px;
+}
+.distance-row .distance-name {
+  width: 126px;
+  flex: none;
+  white-space: nowrap;
+  color: var(--text);
+}
+.distance-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+}
+
+/* stats box - two lines: "60 FPS (16.7ms)" then "ENTS | BUILD | PLAYERS" */
+.panel-stats .metrics {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.metric { padding: 0; white-space: nowrap; }
+.metric b { font-weight: 500; color: var(--text); }
+/* stats summary: three fixed-width columns, evenly spaced across the 340px
+   body (45ch at 12px mono). Widest values: 6-digit ENTS/BUILD, 3-digit PLAYERS. */
+.stat-cols { display: flex; justify-content: space-between; }
+.stat-cols .stat-col { flex: none; }
+.stat-cols .stat-col:nth-child(1) { width: 12ch; }
+.stat-cols .stat-col:nth-child(2) { width: 13ch; }
+.stat-cols .stat-col:nth-child(3) { width: 12ch; }
+
+/* ------------------------------------------------------------
+   Slim square scrollbars.
+   ------------------------------------------------------------ */
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #45484e; }
+::-webkit-scrollbar-thumb:hover { background: #5a5e66; }
+.panel-body { scrollbar-width: thin; scrollbar-color: #45484e transparent; }
+
+/* focus visibility (square outlines only). The blanket input:focus rule above
+   hides the native ring; these rules restore it where the border fallback is
+   invisible (range and checkbox controls) or replaced by the selected state. */
+:focus-visible { outline: 1px solid var(--fill); outline-offset: 1px; }
+input[type="range"]:focus-visible,
+input[type="checkbox"]:focus-visible,
+.player.selected:focus-visible {
+  outline: 1px solid var(--fill);
+  outline-offset: 2px;
+}
+
+.right-rail {
+  position: fixed;
+  right: 16px;
+  top: 44px;
+  bottom: 82px;
+  width: 360px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+}
+.right-rail > .panel { position: static; width: 100%; }
+.corner-stack {
+  position: fixed;
+  right: 16px;
+  bottom: 65px;
+  width: 360px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: calc(100vh - 175px);
+  overflow-y: auto;
+}
+.corner-stack > .panel { position: static; width: 100%; }
+.panel-helpbtn {
+  position: fixed;
+  right: 16px;
+  bottom: 28px;
+  width: 360px;
+  z-index: 20;
+  background: transparent;
+  border: none;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+}
+.panel-helpbtn .btn { flex: 1; height: 32px; background: var(--panel); }
+/* Narrow viewports: when the centered playbar slides underneath the Help/Hide
+   row, the whole right cluster stacks above the playbar instead, keeping the
+   same 5px rhythm (playbar top 60px -> Help/Hide at 65px -> stack at 102px).
+   Toggled by measurement in App, not by a width breakpoint, so it stays
+   correct if any of these sizes change. */
+.stacked-bottom .panel-helpbtn { bottom: 65px; }
+.stacked-bottom .corner-stack { bottom: 102px; }
+.help-pop .help-close { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; padding: 0; font-size: 11px; }
+/* camera position editor row (CameraPanel): POS + x/y/z + confirm on one line */
+.cam-pos-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+/* The readout is a button: square, transparent, and as wide as the row allows. */
+.cam-readout-row {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-family: var(--mono);
+  cursor: pointer;
+}
+.cam-pos-label { font-family: var(--sans); font-weight: 700; font-size: 12px; color: var(--text-dim); flex: none; }
+.cam-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  min-width: 0;
+}
+/* Higher specificity than `input[type="text"]`, so the camera fields keep their
+   own width and height. */
+input[type="text"].cam-coord {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--fill);
+  height: 22px;
+  width: 58px;
+  min-width: 0;
+  padding: 0 4px;
+}
+.cam-dot { color: var(--text-dim); flex: none; }
+.cam-edit-row { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.cam-confirm {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cam-confirm svg { display: block; }
+.welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+.welcome-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 28px 36px;
+  text-align: center;
+  max-width: 420px;
+}
+.welcome-card p { margin-bottom: 16px; }
+.welcome-status {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.welcome-spinner {
+  width: 18px;
+  height: 18px;
+  margin: 0 auto 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--fill);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.no-manifest .panel,
+.no-manifest .right-rail,
+.no-manifest .corner-stack,
+.no-manifest .playbar,
+.no-manifest #info-panel,
+.no-manifest .info-tab,
+.no-manifest .panel-helpbtn,
+.no-manifest .help-pop { display: none !important; }
+body.ui-hidden .panel,
+body.ui-hidden .right-rail,
+body.ui-hidden .corner-stack,
+body.ui-hidden .playbar,
+body.ui-hidden .status-line,
+body.ui-hidden #info-panel,
+body.ui-hidden .info-tab { display: none !important; }
+body.ui-hidden .inv-tip { display: none !important; }
+
+/* Narrow viewports: the fixed 340/360/381 px boxes would overlap. Drop the
+   right rail and the top credit, and let the playbar span the window. */
+@media (max-width: 760px) {
+  .right-rail,
+  .top-credit { display: none !important; }
+  .playbar { width: calc(100vw - 32px); }
+  .panel-helpbtn,
+  .corner-stack { width: auto; left: 16px; right: 16px; }
+  .help-pop { right: 16px; }
+}
+

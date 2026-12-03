@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Rust Demo Preview Launcher</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="error-banner" role="alert" title="Click to dismiss" hidden></div>
+<div id="workspace">
+  <div id="left">
+    <div class="tab-group">
+      <div class="tab-bar" role="tablist" aria-label="Launcher tabs">
+        <button class="btn-tab active" id="tab-export" data-tab="export" role="tab" aria-selected="true" aria-controls="tab-panel-export">Export</button>
+        <button class="btn-tab" id="tab-extract" data-tab="extract" role="tab" aria-selected="false" aria-controls="tab-panel-extract" tabindex="-1">Data extraction</button>
+        <button class="btn-tab" id="tab-trim" data-tab="trim" role="tab" aria-selected="false" aria-controls="tab-panel-trim" tabindex="-1">Demo trimming</button>
+      </div>
+      <div class="panel tabs-panel">
+        <span id="tab-desc"></span>
+        <div class="folder-row">
+          <label for="demo-dir">Demo Folder</label>
+          <input type="text" id="demo-dir" spellcheck="false">
+          <button class="btn" id="demo-browse">Browse</button>
+        </div>
+        <div class="folder-row">
+          <label for="output-dir">Output Folder</label>
+          <input type="text" id="output-dir" spellcheck="false">
+          <button class="btn" id="output-browse">Browse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel table-panel">
+      <details id="demo-table-details" open>
+        <summary><span id="demo-table-summary" class="section-title">DEMO FILES</span></summary>
+        <div class="refresh-row"><button class="btn btn-sm" id="refresh-btn">Refresh</button></div>
+        <div class="table-scroll"><table id="demo-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="select-all" aria-label="Select all demos" title="Select all"></th>
+              <th data-sort="name" tabindex="0" aria-sort="none">File Name</th>
+              <th data-sort="mtime" class="col-date" tabindex="0" aria-sort="none">Date</th>
+              <th data-sort="size_bytes" class="col-size" tabindex="0" aria-sort="none">Size (MiB)</th>
+            </tr>
+          </thead>
+          <tbody id="demo-tbody"></tbody>
+        </table></div>
+      </details>
+      <div id="tab-panel-export" data-panel="export" role="tabpanel" aria-labelledby="tab-export">
+        <div class="action-row"><button class="btn btn-primary" id="export-btn">Export Selected</button></div>
+      </div>
+    </div>
+
+    <div class="panel" id="tab-options-panel" hidden>
+      <div id="tab-panel-extract" data-panel="extract" role="tabpanel" aria-labelledby="tab-extract" hidden>
+        <fieldset>
+          <legend class="fieldset-title">Extract Kind</legend>
+          <label class="radio-row"><input type="radio" name="extract-kind" value="chat" checked> Chat log (.jsonl)</label>
+          <label class="radio-row"><input type="radio" name="extract-kind" value="players"> Player list (.json)</label>
+        </fieldset>
+        <div class="action-row"><button class="btn btn-primary" id="extract-btn">Extract Selected</button></div>
+      </div>
+      <div id="tab-panel-trim" data-panel="trim" role="tabpanel" aria-labelledby="tab-trim" hidden>
+        <div class="folder-row trim-row">
+          <label for="trim-start">Start Timestamp (s)</label>
+          <input type="number" id="trim-start" min="0" step="any">
+        </div>
+        <div class="folder-row trim-row">
+          <label for="trim-end">End Timestamp (s)</label>
+          <input type="number" id="trim-end" min="0" step="any">
+        </div>
+        <fieldset id="trim-style-group">
+          <legend class="fieldset-title">Start Trim Style</legend>
+          <label class="radio-row"><input type="radio" name="trim-style" value="synthetic" checked> Synthetic</label>
+          <p class="radio-desc">Attempts to recreate all of the buildings and entities at the starting timestamp. May not be accurate to in-game state.</p>
+          <label class="radio-row"><input type="radio" name="trim-style" value="simple"> Simple</label>
+          <p class="radio-desc">Starts the demo at a fresh slate, with entities / buildings only appearing after they have been interacted with in the demo.</p>
+        </fieldset>
+        <div class="action-row"><button class="btn btn-primary" id="trim-btn">Start Trim</button></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <span class="section-title">Processing Progress</span>
+        <span class="hint-text">Click a row for logs</span>
+        <button class="btn btn-sm" id="stop-btn" hidden>Stop</button>
+      </div>
+      <ul id="progress-list"></ul>
+    </div>
+
+    <div class="panel" id="log-panel" hidden>
+      <div class="section-head">
+        <span class="section-title">Log - <span id="log-title"></span></span>
+        <button class="btn btn-sm" id="log-close">Close</button>
+      </div>
+      <pre id="task-log"></pre>
+    </div>
+  </div>
+
+  <div id="right">
+    <div class="panel">
+      <div class="section-head">
+        <span class="status" id="assets-status" role="status">Viewer assets: Checking...</span>
+        <button class="btn btn-sm" id="fetch-btn">Fetch Assets</button>
+      </div>
+      <div class="prog-track" id="assets-progress" role="progressbar" aria-label="Asset fetch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="prog-fill" id="assets-fill"></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <span class="section-title">Viewer Server</span>
+      </div>
+      <div class="viewer-controls">
+        <button class="btn btn-primary" id="viewer-btn">Start Viewer</button>
+        <button class="btn" id="browser-btn" disabled>Open in Browser</button>
+      </div>
+      <div class="viewer-meta">
+        <div class="port-group">
+          <label for="port-input">Port</label>
+          <input type="text" id="port-input">
+        </div>
+        <span class="status" id="viewer-status" role="status">Stopped</span>
+      </div>
+    </div>
+
+    <div class="panel viewer-log-panel">
+      <div class="section-head">
+        <span class="section-title">Viewer Server Logs</span>
+      </div>
+      <pre id="viewer-log"></pre>
+    </div>
+  </div>
+</div>
+<div class="launcher-credit">Rust Demo Preview |
+<a href="https://github.com/jxtt-dev/rust_demo_preview">GitHub</a></div>
+<script src="app.js"></script>
+</body>
+</html>
