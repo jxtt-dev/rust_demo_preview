@@ -3,9 +3,7 @@
 Rust Demo Preview is a desktop tool to watch Rust `.dem` recordings in a 3D browser viewer,
 extract chat and player data, and trim demo files.
 
-<!--
-[![Watch the Rust Demo Preview trailer](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID) -->
-[![Watch the Rust Demo Preview trailer](docs/trailer-placeholder.svg)](https://www.youtube.com/watch?v=VIDEO_ID)
+[![Watch the Rust Demo Preview trailer](https://img.youtube.com/vi/yda7WwpxJXA/maxresdefault.jpg)](https://www.youtube.com/watch?v=yda7WwpxJXA)
 
 ## Quick Start
 
