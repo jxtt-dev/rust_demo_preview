@@ -1,0 +1,1232 @@
+assets/bundled/prefabs/autospawn/decor/cliff_coastal/cliff_tall_a.prefab	39840,9940,3144	0.06046,0.26
+assets/bundled/prefabs/autospawn/decor/cliff_coastal/cliff_tall_b.prefab	40344,7694,3046	9.845,0.1588
+assets/bundled/prefabs/autospawn/decor/cliff_coastal/cliff_tall_c.prefab	40490,7891,3945	0.3135,-
+assets/bundled/prefabs/autospawn/decor/cliff_coastal/cliff_tall_d.prefab	45601,8857,1758	13.91,12.57
+assets/bundled/prefabs/autospawn/decor/cliff_coastal/cliff_tall_slope_l_a.prefab	40546,7870,1586	11.92,7.069
+assets/bundled/prefabs/autospawn/decor/cliff_coastal/cliff_tall_slope_l_b.prefab	39943,7822,1563	-,-
+assets/bundled/prefabs/autospawn/decor/cliff_coastal/cliff_tall_slope_r_a.prefab	40588,8073,1582	7.203,-
+assets/bundled/prefabs/autospawn/decor/cliff_coastal/cliff_tall_slope_r_b.prefab	40247,7809,1575	0.1538,-
+assets/bundled/prefabs/autospawn/decor/cliff_hills/cliff_hills_large_a.prefab	13980,3520,1728	0.1578,0.1282
+assets/bundled/prefabs/autospawn/decor/cliff_hills/cliff_hills_large_b.prefab	17442,4374,1720	0.05546,0.2137
+assets/bundled/prefabs/autospawn/decor/cliff_hills/cliff_hills_large_c.prefab	16768,4222,414	0.05101,6.719
+assets/bundled/prefabs/autospawn/decor/cliff_hills/cliff_hills_large_d.prefab	16413,4108,1613	0.04973,0.1184
+assets/bundled/prefabs/autospawn/decor/cliff_hills/cliff_hills_large_e.prefab	16491,4153,820	0.05156,0.1741
+assets/bundled/prefabs/autospawn/decor/cliff_hills/cliff_hills_large_f.prefab	17471,4416,870	0.05582,-
+assets/bundled/prefabs/autospawn/decor/cliff_jutting/cliff_jutting_a.prefab	228995,45649,7792	-,-
+assets/bundled/prefabs/autospawn/decor/cliff_jutting/cliff_jutting_b.prefab	304246,225116,52857,11330	0.01697,-,-
+assets/bundled/prefabs/autospawn/decor/cliff_jutting/cliff_jutting_c.prefab	453341,325157,64994,18432	0.01668,-,-
+assets/bundled/prefabs/autospawn/decor/cliff_jutting/cliff_jutting_d.prefab	303236,187303,36411,7867	0.01848,-,10.03
+assets/bundled/prefabs/autospawn/decor/cliff_jutting_arctic/cliff_jutting_a.prefab	228995,45649,7792	-,-
+assets/bundled/prefabs/autospawn/decor/cliff_jutting_arctic/cliff_jutting_b.prefab	304246,225116,52857,11330	0.01697,-,-
+assets/bundled/prefabs/autospawn/decor/cliff_jutting_arctic/cliff_jutting_c.prefab	453341,325157,64994,18432	0.01668,-,-
+assets/bundled/prefabs/autospawn/decor/cliff_jutting_arctic/cliff_jutting_d.prefab	303236,187303,36411,7867	0.01848,-,10.03
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large/coastal_rocks_large_a.prefab	474814,142925,27870,4300,2536	0.01968,-,-,-
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large/coastal_rocks_large_b.prefab	512573,118098,23368,3582	0.01968,-,-
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large/coastal_rocks_large_c.prefab	331024,252831,64271,14088,2135	0.004347,0.01794,-,-
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large/coastal_rocks_large_d.prefab	373842,284595,87405,15626,2758	0.002605,0.01794,-,4.906
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large/coastal_rocks_large_e.prefab	208243,29806,5458,3191	7.179,-,-
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large_arctic/coastal_rocks_large_a.prefab	474814,142925,27870,4300,2536	0.01968,-,-,-
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large_arctic/coastal_rocks_large_b.prefab	512573,118098,23368,3582	0.01968,-,-
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large_arctic/coastal_rocks_large_c.prefab	331024,252831,64271,14088,2135	0.004347,0.01794,-,-
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large_arctic/coastal_rocks_large_d.prefab	373842,284595,87405,15626,2758	0.002605,0.01794,-,4.906
+assets/bundled/prefabs/autospawn/decor/coastal_rocks_large_arctic/coastal_rocks_large_e.prefab	208243,29806,5458,3191	7.179,-,-
+assets/bundled/prefabs/autospawn/decor/iceberg/iceberg_1.prefab	179656,125390,56148,17372	0.01995,0.06622,28.15
+assets/bundled/prefabs/autospawn/decor/iceberg/iceberg_2.prefab	185948,115382,59250,14414	0.01976,0.06245,-
+assets/bundled/prefabs/autospawn/decor/iceberg/iceberg_3.prefab	265783,198049,84322,41188	0.01985,9.574,-
+assets/bundled/prefabs/autospawn/decor/iceberg/iceberg_4.prefab	219343,163009,73984,32716	0.01993,-,-
+assets/bundled/prefabs/autospawn/decor/iceberg/iceberg_5.prefab	269313,189079,80206,38880	0.01958,10.14,-
+assets/bundled/prefabs/autospawn/decor/powerline/powerline_a.prefab	9476,5132,184	0.01022,-
+assets/bundled/prefabs/autospawn/decor/powerline/powerline_b.prefab	10052,5356,232	0.01201,-
+assets/bundled/prefabs/autospawn/decor/powerline/powerline_c.prefab	9880,5300,282	0.2164,-
+assets/bundled/prefabs/autospawn/decor/powerline/powerline_d.prefab	11564,6091,252	0.22,-
+assets/bundled/prefabs/autospawn/decor/powerline/powerlineplatform_a.prefab	56662,38233,24438,15976,8242	0.004915,0.01811,0.2173,-
+assets/bundled/prefabs/autospawn/decor/powerline/powerlineplatform_b.prefab	54724,41713,28212,16492,8430	0.004999,0.01955,0.2173,-
+assets/bundled/prefabs/autospawn/decor/powerline/powerlineplatform_c.prefab	66299,49771,29038,18260,9664	0.00494,0.0181,0.3073,-
+assets/bundled/prefabs/autospawn/decor/v3_arid_rock_formations/formation_large_arid_a.prefab	72854,36206,10410	0.02232,-
+assets/bundled/prefabs/autospawn/decor/v3_arid_rock_formations/formation_large_arid_b.prefab	75822,37676,10386	0.02232,-
+assets/bundled/prefabs/autospawn/decor/v3_arid_rock_formations/formation_medium_arid_a.prefab	9996,4934,1496	0.008547,-
+assets/bundled/prefabs/autospawn/decor/v3_arid_rock_formations/formation_medium_arid_b.prefab	9996,4988,1496	0.03244,-
+assets/bundled/prefabs/autospawn/decor/v3_arid_rock_formations/formation_medium_arid_c.prefab	9910,4916,1458	0.01062,-
+assets/bundled/prefabs/autospawn/decor/v3_arid_rock_formations/formation_medium_arid_d.prefab	12964,6458,1472	0.04463,-
+assets/bundled/prefabs/autospawn/decor/v3_riversource/source.prefab	25135,9850,3099,1099,97	0.003256,0.0108,1.305,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_a.prefab	320793,45366,5720,2300	0.07915,-,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_b.prefab	502092,128814,26509,2839	7.182,9.203,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_c.prefab	275163,72176,13428,1717	0.01855,-,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_d.prefab	336505,114280,21123,3700	0.01952,-,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_e.prefab	499321,151995,32220,5310,1891	0.01993,0.0749,-,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_f.prefab	217785,59306,8977,1527	0.01837,-,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_g.prefab	200420,159491,52754,11915,2441	0.003256,2.543,-,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_h.prefab	414758,103584,20546,3181	4.939,7.083,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_i.prefab	273066,76910,12060,1837	0.01993,-,-
+assets/bundled/prefabs/autospawn/decor/v3_rock_formations_large/rock_formation_j.prefab	202942,44407,7920,1095	2.362,-,-
+assets/bundled/prefabs/autospawn/decor/v3_shore_ice/shore_ice_a.prefab	8722,4347,874,69	0.01739,1.262,1.748
+assets/bundled/prefabs/autospawn/decor/v3_shore_ice/shore_ice_b.prefab	9695,4847,927	0.0228,-
+assets/bundled/prefabs/autospawn/decor/v3_shore_ice/shore_ice_c.prefab	8014,3979,410	0.06052,-
+assets/content/vehicles/attackhelicopter/attackhelicopter.entity.prefab	4873,3513,1522,985	0.005585,0.01467,0.04684
+assets/content/vehicles/ball/ball.entity.prefab	1792,448,116	0.04103,0.204
+assets/content/vehicles/bikes/pedalbike.prefab	2426,1033,377	0.01796,0.04989
+assets/content/vehicles/boats/ptboat/ptboat.deepsea.prefab	94187,46594,18303	0.004839,0.01973
+assets/content/vehicles/boats/ptboat/ptboat.prefab	94187,46594,18303	0.004839,0.01973
+assets/content/vehicles/boats/ptboat/turrets/ptboat_turret_front.prefab	5422,2711,1439,740	0.003212,0.02314,-
+assets/content/vehicles/boats/rowboat/rowboat.prefab	9090,5887,2043,466	0.004092,0.07777,0.5512
+assets/content/vehicles/boats/tugboat/tugboat.prefab	106399,73330,40529,24571	0.01951,0.05317,3.176
+assets/content/vehicles/bus/twitchbus.prefab	83949,58116,20268,7792	0.002785,0.0725,0.2475
+assets/content/vehicles/crane_magnet/magnetcrane.entity.prefab	1414,682,516	0.00373,0.02442
+assets/content/vehicles/dpv/dpv.deployed.prefab	9753,4821,526	0.001842,-
+assets/content/vehicles/mlrs/rocket_mlrs.prefab	160,80,16	0.02709,0.3315
+assets/content/vehicles/modularcar/2module_car_spawned.entity.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/3module_car_spawned.entity.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/4module_car_spawned.entity.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/2_modules/car_2mod_01.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/admin_prefabs/2_modules/car_2mod_02.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/admin_prefabs/2_modules/car_2mod_03.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/admin_prefabs/2_modules/car_2mod_04.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/admin_prefabs/2_modules/car_2mod_05.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/admin_prefabs/2_modules/car_2mod_06.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/admin_prefabs/2_modules/car_2mod_07.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/admin_prefabs/2_modules/car_2mod_08.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_01.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_02.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_03.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_04.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_05.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_06.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_07.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_08.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_09.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_10.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_11.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/3_modules/car_3mod_12.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_01.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_02.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_03.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_04.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_05.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_06.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_07.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_08.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_09.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_10.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/admin_prefabs/4_modules/car_4mod_11.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/car_chassis_2module.entity.prefab	4036,1917,875	0.01751,0.09455
+assets/content/vehicles/modularcar/car_chassis_3module.entity.prefab	4140,2021,907,719	0.01751,0.09458,0.139
+assets/content/vehicles/modularcar/car_chassis_4module.entity.prefab	4244,2125,731	0.01751,0.05506
+assets/content/vehicles/modularcar/module_entities/1module_cockpit.prefab	15026,11456,7762	0.008692,0.07229
+assets/content/vehicles/modularcar/module_entities/1module_cockpit_armored.prefab	18329,14353,9758	0.004099,0.07619
+assets/content/vehicles/modularcar/module_entities/1module_cockpit_with_engine.prefab	24246,18009,12965,10251	0.0164,0.1414,0.2968
+assets/content/vehicles/modularcar/module_entities/1module_engine.prefab	14820,10513,8080,4506	0.004949,0.01907,-
+assets/content/vehicles/modularcar/module_entities/1module_flatbed.prefab	3448,2313,1837	0.019,0.1185
+assets/content/vehicles/modularcar/module_entities/1module_passengers_armored.prefab	9628,6712,4904,3522	0.01999,0.07782,0.2604
+assets/content/vehicles/modularcar/module_entities/1module_rear_seats.prefab	6948,5308,4223,2600,2024	0.004912,0.01827,0.06676,-
+assets/content/vehicles/modularcar/module_entities/1module_storage.prefab	3096,1832,1356	0.004628,0.05853
+assets/content/vehicles/modularcar/module_entities/1module_taxi.prefab	7722,4867,3018	0.01835,0.07696
+assets/content/vehicles/modularcar/module_entities/2module_camper.prefab	27618,21582,15919	0.003339,0.2169
+assets/content/vehicles/modularcar/module_entities/2module_flatbed.prefab	4328,2968,2174	0.08086,0.3991
+assets/content/vehicles/modularcar/module_entities/2module_fuel_tank.prefab	5067,2878,1692	0.0177,0.064
+assets/content/vehicles/modularcar/module_entities/2module_passengers.prefab	12943,9879,7518,4493	0.004912,0.0183,0.06676
+assets/content/vehicles/scrap heli carrier/scraptransporthelicopter.prefab	6066,1908,930	0.004275,0.0168
+assets/content/vehicles/sedan_a/sedanrail.entity.prefab	13338,10558,4557,2375,1089	0.003615,0.01953,0.05353,-
+assets/content/vehicles/siegeweapons/ballista/ammo/projectiles/ballista.bolt.hammerhead.projectile.prefab	1226,214,77,51	0.01312,0.04658,-
+assets/content/vehicles/siegeweapons/ballista/ammo/projectiles/ballista.bolt.incendiary.projectile.prefab	1227,212,34	0.004529,0.2452
+assets/content/vehicles/siegeweapons/ballista/ammo/projectiles/ballista.bolt.piercer.projectile.prefab	3592,1170,469,293,12	0.0214,-,0.2113,-
+assets/content/vehicles/siegeweapons/ballista/ammo/projectiles/ballista.bolt.pitchfork.projectile.prefab	1458,648,120,28	0.02281,0.1089,0.231
+assets/content/vehicles/siegeweapons/ballista/ballista.constructable.entity.prefab	20902,10450,2627,1027	0.001412,0.2297,-
+assets/content/vehicles/siegeweapons/ballista/ballista.entity.prefab	6818,3407,1617,965	0.00392,0.01853,0.0257
+assets/content/vehicles/siegeweapons/ballista/ballistagun.static.entity.prefab	6802,3503,402	0.002823,0.01177
+assets/content/vehicles/siegeweapons/batteringram/batteringram.constructable.entity.prefab	26188,15520,5800,2669,724	0.001037,0.0129,0.06858,0.3001
+assets/content/vehicles/siegeweapons/batteringram/batteringram.entity.prefab	156990,53624,6534	0.01733,-
+assets/content/vehicles/siegeweapons/catapult/ammo/projectiles/boulder.prefab	3676,918,138,68	0.005848,0.2137,-
+assets/content/vehicles/siegeweapons/catapult/ammo/projectiles/boulder_explosive.prefab	14476,7592,3596,84,34	0.003198,0.03327,-,-
+assets/content/vehicles/siegeweapons/catapult/ammo/projectiles/boulder_explosive_deployed.prefab	14476,7592,3596,84,34	0.003198,0.03327,-,-
+assets/content/vehicles/siegeweapons/catapult/ammo/projectiles/boulder_incendiary.prefab	6173,330	-
+assets/content/vehicles/siegeweapons/catapult/ammo/projectiles/boulder_incendiary_deployed.prefab	6173,330	-
+assets/content/vehicles/siegeweapons/catapult/ammo/projectiles/boulder_mid.prefab	3676,918,138,68	0.005814,0.07512,0.1256
+assets/content/vehicles/siegeweapons/catapult/ammo/projectiles/boulder_small.prefab	1838,276,68	0.01353,0.06472
+assets/content/vehicles/siegeweapons/catapult/catapult.constructable.entity.prefab	43790,31675,12878,6737	0.009458,0.2605,0.6748
+assets/content/vehicles/siegeweapons/catapult/catapult.entity.prefab	17052,8606,4019,1009	0.003587,0.01965,0.06011
+assets/content/vehicles/siegeweapons/siegetower/siegetower.constructable.entity.prefab	46834,14887,7683	0.148,0.5222
+assets/content/vehicles/snowmobiles/tomahasnowmobile.prefab	2182,1134,801,602	0.001101,0.01052,0.02687
+assets/content/vehicles/submarine/submarineduo.entity.prefab	79497,34234,13980,9227	0.004152,0.04458,-
+assets/content/vehicles/submarine/submarinesolo.entity.prefab	19609,14585,3835,2390,1892	0.004087,0.02544,0.1137,0.575
+assets/content/vehicles/trains/caboose/blackjackmachine/blackjackmachine.caboose.prefab	9925,5705,475	0.006319,-
+assets/content/vehicles/trains/caboose/blackjackmachine/blackjackmachine.static.prefab	9925,5705,475	0.006319,-
+assets/content/vehicles/trains/caboose/cardtable.caboose.prefab	11401,5389,1285,409	0.003543,0.1468,0.2991
+assets/content/vehicles/trains/caboose/cardtable.caboose_static.prefab	11401,5389,1285,409	0.003543,0.1468,0.2991
+assets/content/vehicles/trains/caboose/slotmachine.caboose.prefab	10017,7013,1637,209	0.004085,0.04642,-
+assets/content/vehicles/trains/caboose/slotmachine.caboose_static.prefab	10017,7013,1637,209	0.004085,0.04642,-
+assets/content/vehicles/trains/caboose/traincaboose.entity.prefab	143895,109712,64240,42585	0.004838,0.02595,0.1655
+assets/content/vehicles/trains/caboose/traincaboose.static.prefab	183829,129679,72091,50436	0.004838,0.02595,0.4681
+assets/content/vehicles/trains/locomotive/locomotive.entity.prefab	135276,83310,33548,8351	0.002985,0.02686,-
+assets/content/vehicles/trains/wagons/_basetrainwagon.entity.prefab	6240,3120,231	0.04746,0.4174
+assets/content/vehicles/trains/wagons/trainwagona.entity.prefab	21726,7896,4776,891	0.006326,0.01678,0.2087
+assets/content/vehicles/trains/wagons/trainwagonb.entity.prefab	27603,10967,5364,963	0.004473,0.01975,1.181
+assets/content/vehicles/trains/wagons/trainwagonc.entity.prefab	6240,3120,231	0.04746,0.4174
+assets/content/vehicles/trains/wagons/trainwagonunloadable.entity.prefab	23934,4632,3621,723	0.02373,0.03405,0.1476
+assets/content/vehicles/trains/wagons/trainwagonunloadablefuel.entity.prefab	21664,7913,4420,607	0.04477,0.06108,1.112
+assets/content/vehicles/trains/wagons/trainwagonunloadableloot.entity.prefab	12842,4203,407	0.02596,-
+assets/content/vehicles/trains/workcart/workcart.entity.prefab	17801,10128	0.04461
+assets/content/vehicles/trains/workcart/workcart_aboveground.entity.prefab	17801,10128	0.04461
+assets/content/vehicles/trains/workcart/workcart_aboveground2.entity.prefab	33339,21297,13883,9594	0.004768,0.05349,0.06308
+assets/prefabs/ammo/40mmgrenade/40mm_grenade_he.prefab	256,64	0.01232
+assets/prefabs/ammo/40mmgrenade/40mm_grenade_smoke.prefab	256,64	0.01252
+assets/prefabs/ammo/arrow/arrow_hv.prefab	819,194,144	0.005011,-
+assets/prefabs/ammo/arrow/arrow_wooden.prefab	901,88,48	0.02951,-
+assets/prefabs/ammo/arrow/bone/arrow_bone.prefab	836,172,122	0.0135,-
+assets/prefabs/ammo/arrow/fire/arrow_fire.prefab	1173,194,144	0.007827,0.03995
+assets/prefabs/ammo/darts/incapacitate/dart_incapacitate.prefab	915,79	0.02745
+assets/prefabs/ammo/darts/radiation/dart_radiation.prefab	739,259	0.0109
+assets/prefabs/ammo/darts/scatter/dart_scatter.prefab	588,97	0.006298
+assets/prefabs/ammo/nails/nail.prefab	76,12	-
+assets/prefabs/ammo/paintball/paintballpellet.prefab	192,48	0.01321
+assets/prefabs/ammo/rocket/rocket_basic.prefab	2942,593,56	0.03481,-
+assets/prefabs/ammo/rocket/rocket_basic_rpg.prefab	1406,360	0.02683
+assets/prefabs/ammo/rocket/rocket_fire.prefab	5285,1359,70	0.01331,0.04108
+assets/prefabs/ammo/rocket/rocket_fire_rpg.prefab	926,564	0.02682
+assets/prefabs/ammo/rocket/rocket_heatseeker.prefab	900,520,48	0.002531,0.04924
+assets/prefabs/ammo/rocket/rocket_hv.prefab	2904,1451,96	0.001009,-
+assets/prefabs/ammo/rocket/rocket_hv_rpg.prefab	732,366	-
+assets/prefabs/ammo/rocket/rocket_smoke.prefab	2176,711,470	0.01845,0.03269
+assets/prefabs/ammo/speargun/speargun_spear.prefab	248,76	0.101
+assets/prefabs/ammo/torpedo/torpedostraight.prefab	945,334,250,151	0.004012,0.0153,-
+assets/prefabs/building boat/floor.triangle/floor.triangle.wood.prefab	280,94,8	0.01337,-
+assets/prefabs/building boat/floor/floor.wood.prefab	630,158,12	0.04067,0.4367
+assets/prefabs/building boat/hull.square/hull_square.wood.prefab	1098,626,140,64	0.003594,0.06255,0.08374
+assets/prefabs/building boat/hull.triangle/hull.triangle.wood.prefab	669,483,142,90	0.002364,0.06255,0.0879
+assets/prefabs/building boat/ladder/ladder.wooden.boat.prefab	394,140,24	0.02994,-
+assets/prefabs/building boat/stair/stair.wood.prefab	568,284,136	0.393,-
+assets/prefabs/building boat/wall.doorway/wall.doorway.wood.prefab	284,32	0.1041
+assets/prefabs/building boat/wall.low.barrier/wall.low.barrier.wood.prefab	900,168,32	0.07625,-
+assets/prefabs/building boat/wall.low.canon/wall.low.canon.wood.prefab	472,296,72,16	0.001816,0.024,-
+assets/prefabs/building boat/wall.low/wall.low.wood.prefab	440,180,32	0.002613,0.07209
+assets/prefabs/building boat/wall.window/wall.window.wood.prefab	264,48	0.1948
+assets/prefabs/building boat/wall/wall.wood.full.prefab	756,272,12	0.002432,0.1317
+assets/prefabs/building core/floor.frame/floor.frame.adobe.prefab	176,48	0.1043
+assets/prefabs/building core/floor.frame/floor.frame.brick.prefab	176,88,48	0.01475,0.3173
+assets/prefabs/building core/floor.frame/floor.frame.brutalist.prefab	216,40	0.05347
+assets/prefabs/building core/floor.frame/floor.frame.crypt.prefab	240,60	0.4475
+assets/prefabs/building core/floor.frame/floor.frame.frontier.prefab	176,48	0.01091
+assets/prefabs/building core/floor.frame/floor.frame.jungle.prefab	240,120,48	0.09782,0.0117
+assets/prefabs/building core/floor.frame/floor.frame.metal.prefab	176,88,48	0.002482,0.2825
+assets/prefabs/building core/floor.frame/floor.frame.spacestation.prefab	176,88,48	0.3733,0.1577
+assets/prefabs/building core/floor.frame/floor.frame.stone.prefab	1680,840,56	0.02697,0.4226
+assets/prefabs/building core/floor.frame/floor.frame.toptier.prefab	776,48	0.05805
+assets/prefabs/building core/floor.frame/floor.frame.twig.prefab	440,109,44	0.01745,0.3683
+assets/prefabs/building core/floor.frame/floor.frame.wood.prefab	336,48	0.09813
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.adobe.frame.prefab	132,36	0.3753
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.brick.frame.prefab	132,66,32	0.3199,0.01109
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.brutalist.frame.prefab	162,28	0.07103
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.crypt.frame.prefab	180,44	-
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.frame.metal.prefab	132,66,28	0.323,-
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.frontier.frame.prefab	132,36	0.00998
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.jungle.frame.prefab	180,90,36	0.05093,0.01156
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.spacestation.frame.prefab	132,32	0.06577
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.stone.frame.prefab	1204,38,30	0.2975,0.4636
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.toptier.frame.prefab	516,24	0.2386
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.twig.frame.prefab	330,33	-
+assets/prefabs/building core/floor.triangle.frame/floor.triangle.wood.frame.prefab	170,30	0.1309
+assets/prefabs/building core/floor.triangle/floor.triangle.adobe.prefab	38,8	0.1698
+assets/prefabs/building core/floor.triangle/floor.triangle.brick.prefab	192,96,49,10	0.003948,0.005209,0.09814
+assets/prefabs/building core/floor.triangle/floor.triangle.brutalist.prefab	126,62,36,8	0.06591,0.007258,0.02088
+assets/prefabs/building core/floor.triangle/floor.triangle.container.inside.prefab	381,188,54,8	0.004712,0.02656,0.03644
+assets/prefabs/building core/floor.triangle/floor.triangle.crypt.prefab	134,20	0.003315
+assets/prefabs/building core/floor.triangle/floor.triangle.frontier_variant_a.prefab	272,140,8	0.004507,0.1964
+assets/prefabs/building core/floor.triangle/floor.triangle.jungle.prefab	158,20,8	0.001043,0.007557
+assets/prefabs/building core/floor.triangle/floor.triangle.metal.prefab	118,8	0.1115
+assets/prefabs/building core/floor.triangle/floor.triangle.spacestation.prefab	122,18	0.2883
+assets/prefabs/building core/floor.triangle/floor.triangle.stone.prefab	50,8	0.22
+assets/prefabs/building core/floor.triangle/floor.triangle.toptier.prefab	90,45,8	0.01147,0.1722
+assets/prefabs/building core/floor.triangle/floor.triangle.twig.prefab	154,18	0.4241
+assets/prefabs/building core/floor.triangle/floor.triangle.wood.prefab	128,64,8	0.01294,0.1209
+assets/prefabs/building core/floor/floor.adobe.prefab	52,12	0.01506
+assets/prefabs/building core/floor/floor.brick.prefab	98,44,12	0.003667,0.03664
+assets/prefabs/building core/floor/floor.brutalist.prefab	262,130,86,12	0.00173,0.008942,0.03259
+assets/prefabs/building core/floor/floor.container.inside.prefab	390,206,12	0.01452,0.07404
+assets/prefabs/building core/floor/floor.crypt.prefab	180,28	0.002563
+assets/prefabs/building core/floor/floor.frontier_variant_a.prefab	556,188,12	0.008095,0.1571
+assets/prefabs/building core/floor/floor.jungle.prefab	268,12	0.001217
+assets/prefabs/building core/floor/floor.metal.prefab	108,54,12	0.00723,0.02204
+assets/prefabs/building core/floor/floor.spacestation.prefab	270,134,12	0.003147,0.1919
+assets/prefabs/building core/floor/floor.stone.prefab	20,12	0.1428
+assets/prefabs/building core/floor/floor.toptier.prefab	108,12	0.3308
+assets/prefabs/building core/floor/floor.twig.prefab	186,52	0.1987
+assets/prefabs/building core/floor/floor.wood.prefab	292,146,12	0.003328,0.0566
+assets/prefabs/building core/foundation.steps/foundation.steps.adobe.prefab	866,432,258,40	0.002769,0.01065,0.4753
+assets/prefabs/building core/foundation.steps/foundation.steps.brick.prefab	1588,544,136,56	0.004106,0.3929,-
+assets/prefabs/building core/foundation.steps/foundation.steps.brutalist.prefab	568,124	0.04822
+assets/prefabs/building core/foundation.steps/foundation.steps.container.prefab	956,232,128,64	0.00439,0.02755,0.1513
+assets/prefabs/building core/foundation.steps/foundation.steps.crypt.prefab	276,78	0.00306
+assets/prefabs/building core/foundation.steps/foundation.steps.frontier.prefab	1128,144	0.01673
+assets/prefabs/building core/foundation.steps/foundation.steps.jungle.prefab	224,78	0.003016
+assets/prefabs/building core/foundation.steps/foundation.steps.metal.prefab	544,160	0.4178
+assets/prefabs/building core/foundation.steps/foundation.steps.spacestation.prefab	620,240	0.02042
+assets/prefabs/building core/foundation.steps/foundation.steps.stone.prefab	234,104	0.2892
+assets/prefabs/building core/foundation.steps/foundation.steps.toptier.prefab	1006,166	0.1036
+assets/prefabs/building core/foundation.steps/foundation.steps.twig.prefab	332,124	0.1579
+assets/prefabs/building core/foundation.steps/foundation.steps.wood.prefab	848,104,48	0.208,-
+assets/prefabs/building core/foundation.triangle/foundation.triangle.adobe.prefab	38,8	0.1698
+assets/prefabs/building core/foundation.triangle/foundation.triangle.brick.prefab	192,96,49,10	0.003948,0.005209,0.09814
+assets/prefabs/building core/foundation.triangle/foundation.triangle.brutalist.prefab	126,62,36,8	0.06591,0.007258,0.02088
+assets/prefabs/building core/foundation.triangle/foundation.triangle.container.prefab	381,188,54,8	0.004712,0.02656,0.03644
+assets/prefabs/building core/foundation.triangle/foundation.triangle.crypt.prefab	134,20	0.003315
+assets/prefabs/building core/foundation.triangle/foundation.triangle.frontier.prefab	180,90,60	0.02259,0.007609
+assets/prefabs/building core/foundation.triangle/foundation.triangle.jungle.prefab	158,20,8	0.001043,0.007557
+assets/prefabs/building core/foundation.triangle/foundation.triangle.metal.prefab	118,8	0.1115
+assets/prefabs/building core/foundation.triangle/foundation.triangle.spacestation.prefab	122,18	0.2883
+assets/prefabs/building core/foundation.triangle/foundation.triangle.stone.prefab	50,8	0.22
+assets/prefabs/building core/foundation.triangle/foundation.triangle.toptier.prefab	90,45,8	0.01147,0.1722
+assets/prefabs/building core/foundation.triangle/foundation.triangle.twig.prefab	574,364,129,60	0.009006,0.4241,0.6379
+assets/prefabs/building core/foundation.triangle/foundation.triangle.wood.prefab	928,464,66	0.006469,0.2418
+assets/prefabs/building core/foundation/foundation.adobe.prefab	52,12	0.01506
+assets/prefabs/building core/foundation/foundation.adobe.wall.prefab	398,104,8	0.002884,0.4069
+assets/prefabs/building core/foundation/foundation.brick.prefab	98,44,12	0.003667,0.03664
+assets/prefabs/building core/foundation/foundation.brick.wall.prefab	42,22,10	0.00607,-
+assets/prefabs/building core/foundation/foundation.brutalist.prefab	262,130,86,12	0.00173,0.008942,0.03259
+assets/prefabs/building core/foundation/foundation.brutalist.wall.prefab	70,18	0.01612
+assets/prefabs/building core/foundation/foundation.container.prefab	390,206,12	0.01452,0.07404
+assets/prefabs/building core/foundation/foundation.container.wall.prefab	524,234,67,12	0.0125,-,-
+assets/prefabs/building core/foundation/foundation.crypt.prefab	180,28	0.002563
+assets/prefabs/building core/foundation/foundation.crypt.wall.prefab	292,36	0.146
+assets/prefabs/building core/foundation/foundation.frontier.prefab	240,120,80	0.02911,0.03988
+assets/prefabs/building core/foundation/foundation.jungle.prefab	268,12	0.001217
+assets/prefabs/building core/foundation/foundation.jungle.wall.prefab	486,242,22	0.003748,0.01932
+assets/prefabs/building core/foundation/foundation.metal.prefab	108,54,12	0.00723,0.02204
+assets/prefabs/building core/foundation/foundation.metal.wall.prefab	104,8	-
+assets/prefabs/building core/foundation/foundation.spacestation.prefab	270,134,12	0.003147,0.1919
+assets/prefabs/building core/foundation/foundation.spacestation.wall.prefab	823,17	-
+assets/prefabs/building core/foundation/foundation.stone.prefab	20,12	0.1428
+assets/prefabs/building core/foundation/foundation.toptier.prefab	108,12	0.3308
+assets/prefabs/building core/foundation/foundation.toptier.wall.prefab	76,38,10	0.002983,-
+assets/prefabs/building core/foundation/foundation.twig.prefab	794,490,200,116	0.0125,0.281,0.5051
+assets/prefabs/building core/foundation/foundation.wood.prefab	1364,682,92	0.006339,0.3202
+assets/prefabs/building core/ramp/ramp.75.adobe.prefab	1418,510	0.01401
+assets/prefabs/building core/ramp/ramp.75.brick.prefab	810,386,44	0.1288,-
+assets/prefabs/building core/ramp/ramp.75.brutalist.prefab	420,92	0.009672
+assets/prefabs/building core/ramp/ramp.75.container.prefab	1100,120	0.2717
+assets/prefabs/building core/ramp/ramp.75.crypt.prefab	1150,286,92	0.00469,0.2641
+assets/prefabs/building core/ramp/ramp.75.frontier.prefab	936,416,156	0.003064,-
+assets/prefabs/building core/ramp/ramp.75.jungle.prefab	1150,286,92	0.004838,0.3764
+assets/prefabs/building core/ramp/ramp.75.metal.prefab	1188,228	-
+assets/prefabs/building core/ramp/ramp.75.spacestation.prefab	306,236,48	0.008533,0.1514
+assets/prefabs/building core/ramp/ramp.75.stone.prefab	644,126	0.06125
+assets/prefabs/building core/ramp/ramp.75.toptier.prefab	820,184	0.01248
+assets/prefabs/building core/ramp/ramp.75.twig.prefab	1052,194	-
+assets/prefabs/building core/ramp/ramp.75.wood.prefab	1018,224	0.2829
+assets/prefabs/building core/roof.triangle/roof.triangle.adobe.up.prefab	837,418,68,8	0.02946,-,-
+assets/prefabs/building core/roof.triangle/roof.triangle.brick.up.prefab	223,69,20	0.006394,-
+assets/prefabs/building core/roof.triangle/roof.triangle.container.up.prefab	344,172,91,17	0.004559,0.0158,-
+assets/prefabs/building core/roof.triangle/roof.triangle.crypt.up.prefab	305,183	0.001848
+assets/prefabs/building core/roof.triangle/roof.triangle.frontier.up.prefab	340,212,8	0.003919,0.6023
+assets/prefabs/building core/roof.triangle/roof.triangle.jungle.up.prefab	531,57,30	0.003888,-
+assets/prefabs/building core/roof.triangle/roof.triangle.metal.up.prefab	644,40	-
+assets/prefabs/building core/roof.triangle/roof.triangle.spacestation.up.prefab	150,42,22	0.008663,0.09433
+assets/prefabs/building core/roof.triangle/roof.triangle.stone.up.prefab	292,82,16	0.03766,-
+assets/prefabs/building core/roof.triangle/roof.triangle.toptier.up.prefab	248,16	-
+assets/prefabs/building core/roof.triangle/roof.triangle.twig.up.prefab	757,16	-
+assets/prefabs/building core/roof.triangle/roof.triangle.wood.up.prefab	292,82,16	0.04101,-
+assets/prefabs/building core/roof/roof.adobe.full.prefab	372,12	-
+assets/prefabs/building core/roof/roof.brick.full.prefab	244,60,26	0.007535,0.1782
+assets/prefabs/building core/roof/roof.container.full.prefab	450,76,24	0.01815,0.1801
+assets/prefabs/building core/roof/roof.crypt.full.prefab	859,557,286	0.004677,0.01714
+assets/prefabs/building core/roof/roof.frontier.full_a.prefab	568,280,12	0.006561,-
+assets/prefabs/building core/roof/roof.jungle.full.prefab	987,66	0.0138
+assets/prefabs/building core/roof/roof.metal.full.prefab	818,34	-
+assets/prefabs/building core/roof/roof.spacestation.full.prefab	252,36	0.002719
+assets/prefabs/building core/roof/roof.stone.full.prefab	332,72,16	0.03161,-
+assets/prefabs/building core/roof/roof.toptier.full.prefab	236,16	-
+assets/prefabs/building core/roof/roof.twig.full.prefab	867,16	-
+assets/prefabs/building core/roof/roof.wood.full.prefab	332,72,16	0.02341,-
+assets/prefabs/building core/stairs.l/block.stair.lshape.adobe.prefab	1252,652,316,164,116	0.003311,0.05671,-,-
+assets/prefabs/building core/stairs.l/block.stair.lshape.brick.prefab	1438,213	0.04566
+assets/prefabs/building core/stairs.l/block.stair.lshape.brutalist.prefab	1068,534,260	0.1437,-
+assets/prefabs/building core/stairs.l/block.stair.lshape.container.prefab	1836,435,212,124	0.01961,0.05762,0.408
+assets/prefabs/building core/stairs.l/block.stair.lshape.frontier.prefab	860,412,204	0.004316,0.1121
+assets/prefabs/building core/stairs.l/block.stair.lshape.metal.prefab	338,140	0.1084
+assets/prefabs/building core/stairs.l/block.stair.lshape.spacestation.prefab	1348,582	0.007925
+assets/prefabs/building core/stairs.l/block.stair.lshape.stone.prefab	518,128	0.4367
+assets/prefabs/building core/stairs.l/block.stair.lshape.toptier.prefab	446,148	0.3422
+assets/prefabs/building core/stairs.l/block.stair.lshape.twig.prefab	722,360,174,92	0.02655,-,-
+assets/prefabs/building core/stairs.l/block.stair.lshape.wood.prefab	516,148	0.3339
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.adobe.prefab	1351,500	0.005877
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.brick.prefab	1228,210	0.03773
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.brutalist.prefab	1052,176	0.04874
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.container.prefab	636,70	-
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.crypt.prefab	1351,120	0.4407
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.frontier.prefab	392,93	-
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.jungle.prefab	1351,496,120	0.007824,0.2143
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.spacestation.prefab	772,352	0.004618
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.stone.prefab	1184,212	0.05354
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.toptier.prefab	1326,266	0.03256
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.twig.prefab	996,257	0.2721
+assets/prefabs/building core/stairs.spiral.triangle/stairs.triangle.spiral.wood.prefab	324,152,102	0.1365,-
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.adobe.prefab	1315,474,112	0.009228,0.4424
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.brick.prefab	1200,192	0.03703
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.brutalist.prefab	1040,224	0.03703
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.container.prefab	604,92	0.3229
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.crypt.prefab	1315,112	0.2236
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.frontier.prefab	348,85	-
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.jungle.prefab	1315,474,112	0.01578,0.2238
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.metal.prefab	700,160,124	0.1863,-
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.spacestation.prefab	720,263	0.01592
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.stone.prefab	1172,192	0.0744
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.toptier.prefab	1242,252	0.0495
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.twig.prefab	934,256	0.3056
+assets/prefabs/building core/stairs.spiral/block.stair.spiral.wood.prefab	304,146,116	0.125,-
+assets/prefabs/building core/stairs.u/block.stair.ushape.adobe.prefab	1280,680,324,172,124	0.003311,0.01442,0.5425,-
+assets/prefabs/building core/stairs.u/block.stair.ushape.brick.prefab	1520,232,106	0.01818,-
+assets/prefabs/building core/stairs.u/block.stair.ushape.brutalist.prefab	1160,580,292	0.02203,-
+assets/prefabs/building core/stairs.u/block.stair.ushape.container.prefab	2100,644,220,132	0.01733,0.07476,0.408
+assets/prefabs/building core/stairs.u/block.stair.ushape.frontier.prefab	960,442,216	0.004337,0.111
+assets/prefabs/building core/stairs.u/block.stair.ushape.metal.prefab	394,76	-
+assets/prefabs/building core/stairs.u/block.stair.ushape.spacestation.prefab	1340,628	0.002802
+assets/prefabs/building core/stairs.u/block.stair.ushape.stone.prefab	583,132	0.5473
+assets/prefabs/building core/stairs.u/block.stair.ushape.toptier.prefab	496,148,84	0.3198,0.4385
+assets/prefabs/building core/stairs.u/block.stair.ushape.twig.prefab	762,381,84	0.02293,-
+assets/prefabs/building core/stairs.u/block.stair.ushape.wood.prefab	536,142,72	0.3073,-
+assets/prefabs/building core/wall.doorway/wall.doorway.adobe.prefab	858,114,32	0.2016,0.4269
+assets/prefabs/building core/wall.doorway/wall.doorway.brick.prefab	446,170,60,28	0.008334,0.1289,0.3985
+assets/prefabs/building core/wall.doorway/wall.doorway.brutalist.prefab	264,36	0.01514
+assets/prefabs/building core/wall.doorway/wall.doorway.container.prefab	1572,38	0.1068
+assets/prefabs/building core/wall.doorway/wall.doorway.crypt.prefab	1029,94	0.05055
+assets/prefabs/building core/wall.doorway/wall.doorway.frontier_variant_a.prefab	740,204,40	0.02715,0.1737
+assets/prefabs/building core/wall.doorway/wall.doorway.jungle.prefab	260,92,36	0.001817,0.04378
+assets/prefabs/building core/wall.doorway/wall.doorway.metal.prefab	377,82	0.05434
+assets/prefabs/building core/wall.doorway/wall.doorway.spacestation.prefab	1972,630,314,119,72	0.002336,0.0105,0.09401,-
+assets/prefabs/building core/wall.doorway/wall.doorway.stone.prefab	466,232,71	0.001737,0.1451
+assets/prefabs/building core/wall.doorway/wall.doorway.toptier.prefab	486,86	0.01788
+assets/prefabs/building core/wall.doorway/wall.doorway.twig.prefab	446,111,68,38	0.04677,0.2315,0.2926
+assets/prefabs/building core/wall.doorway/wall.doorway.wood.prefab	676,338,32	0.009287,-
+assets/prefabs/building core/wall.frame/wall.frame.adobe.prefab	660,330,36	0.003091,0.1265
+assets/prefabs/building core/wall.frame/wall.frame.brick.prefab	132,36	0.00868
+assets/prefabs/building core/wall.frame/wall.frame.brutalist.prefab	162,28	0.01166
+assets/prefabs/building core/wall.frame/wall.frame.crypt.prefab	180,36	0.009764
+assets/prefabs/building core/wall.frame/wall.frame.frontier.prefab	132,36	0.05053
+assets/prefabs/building core/wall.frame/wall.frame.jungle.prefab	180,90,36	0.01027,0.01544
+assets/prefabs/building core/wall.frame/wall.frame.metal.prefab	132,66,36	0.006098,0.1429
+assets/prefabs/building core/wall.frame/wall.frame.spacestation.prefab	132,36	0.01786
+assets/prefabs/building core/wall.frame/wall.frame.stone.prefab	1316,658,200	0.07906,0.1853
+assets/prefabs/building core/wall.frame/wall.frame.toptier.prefab	588,36	0.03416
+assets/prefabs/building core/wall.frame/wall.frame.twig.prefab	468,84,44	-,-
+assets/prefabs/building core/wall.frame/wall.frame.wood.prefab	244,36	0.0658
+assets/prefabs/building core/wall.half/wall.half.adobe.prefab	522,261,14	0.003492,0.3586
+assets/prefabs/building core/wall.half/wall.half.brick.prefab	238,130,24	0.005379,0.2636
+assets/prefabs/building core/wall.half/wall.half.brutalist.prefab	42,20	0.005105
+assets/prefabs/building core/wall.half/wall.half.container.prefab	326,32,14	0.01964,0.166
+assets/prefabs/building core/wall.half/wall.half.crypt.prefab	84,36	0.00272
+assets/prefabs/building core/wall.half/wall.half.frontier_variant_a.prefab	378,150,20	0.02565,0.08534
+assets/prefabs/building core/wall.half/wall.half.jungle.prefab	87,36	0.003101
+assets/prefabs/building core/wall.half/wall.half.metal.prefab	176,29	0.1784
+assets/prefabs/building core/wall.half/wall.half.spacestation.prefab	372,104	0.002566
+assets/prefabs/building core/wall.half/wall.half.toptier.prefab	112,36	0.02494
+assets/prefabs/building core/wall.half/wall.half.twig.prefab	178,86,28	0.009956,0.07619
+assets/prefabs/building core/wall.half/wall.half.wood.prefab	102,12	0.06711
+assets/prefabs/building core/wall.low/wall.low.adobe.prefab	375,161,12	0.005795,0.3383
+assets/prefabs/building core/wall.low/wall.low.brick.prefab	290,62,28	0.2499,0.09556
+assets/prefabs/building core/wall.low/wall.low.brutalist.prefab	36,20	0.007903
+assets/prefabs/building core/wall.low/wall.low.container.prefab	684,332,14	0.01323,0.2036
+assets/prefabs/building core/wall.low/wall.low.crypt.prefab	560,53	0.004427
+assets/prefabs/building core/wall.low/wall.low.frontier_variant_a.prefab	254,82,20	0.01448,0.07281
+assets/prefabs/building core/wall.low/wall.low.jungle.prefab	72,44,20	0.001724,0.01077
+assets/prefabs/building core/wall.low/wall.low.metal.prefab	172,86,21	0.01888,0.3421
+assets/prefabs/building core/wall.low/wall.low.spacestation.prefab	520,52,12	0.004101,0.007569
+assets/prefabs/building core/wall.low/wall.low.stone.prefab	138,68,12	0.001641,-
+assets/prefabs/building core/wall.low/wall.low.toptier.prefab	84,20	0.1785
+assets/prefabs/building core/wall.low/wall.low.twig.prefab	170,84,24	0.008799,0.1936
+assets/prefabs/building core/wall.low/wall.low.wood.prefab	64,12	0.05498
+assets/prefabs/building core/wall.window/wall.window.adobe.prefab	882,124,32	0.2851,0.4269
+assets/prefabs/building core/wall.window/wall.window.brick.prefab	615,189,38	0.009992,0.4144
+assets/prefabs/building core/wall.window/wall.window.brutalist.prefab	280,80,40	0.004424,0.01261
+assets/prefabs/building core/wall.window/wall.window.container.prefab	1692,846,104,40	0.001444,0.1045,0.1305
+assets/prefabs/building core/wall.window/wall.window.crypt.prefab	839,86	0.04555
+assets/prefabs/building core/wall.window/wall.window.frontier_variant_a.prefab	766,210,40	0.01449,0.06832
+assets/prefabs/building core/wall.window/wall.window.jungle.prefab	174,88,32	0.00214,0.02145
+assets/prefabs/building core/wall.window/wall.window.metal.prefab	422,80,50	0.2637,0.4491
+assets/prefabs/building core/wall.window/wall.window.spacestation.prefab	2030,545,268	0.02593,0.1265
+assets/prefabs/building core/wall.window/wall.window.stone.prefab	388,194,64	0.04358,0.222
+assets/prefabs/building core/wall.window/wall.window.toptier.prefab	578,100	0.01644
+assets/prefabs/building core/wall.window/wall.window.twig.prefab	542,269,113	0.004672,0.03909
+assets/prefabs/building core/wall.window/wall.window.wood.prefab	590,32	0.4346
+assets/prefabs/building core/wall/wall.adobe.full.prefab	346,72,12	0.2851,0.3019
+assets/prefabs/building core/wall/wall.brick.full.prefab	174,70,28	0.008389,0.05797
+assets/prefabs/building core/wall/wall.brutalist.full.prefab	56,20	0.004048
+assets/prefabs/building core/wall/wall.container.full.prefab	422,258,14	0.008106,0.09895
+assets/prefabs/building core/wall/wall.crypt.full.prefab	108,44	0.004929
+assets/prefabs/building core/wall/wall.frontier.full_a.prefab	468,180,20	0.05139,0.08751
+assets/prefabs/building core/wall/wall.jungle.full.prefab	54,20	0.003753
+assets/prefabs/building core/wall/wall.metal.full.prefab	250,33	0.05129
+assets/prefabs/building core/wall/wall.spacestation.full.prefab	1112,52	0.174
+assets/prefabs/building core/wall/wall.toptier.full.prefab	324,56	0.02199
+assets/prefabs/building core/wall/wall.twig.full.prefab	260,124,28	0.01715,0.1086
+assets/prefabs/building core/wall/wall.wood.full.prefab	194,12	0.07286
+assets/prefabs/building/door.double.hinged/door.double.hinged.metal.prefab	2546,1289,521,274	0.003336,0.03149,0.05734
+assets/prefabs/building/door.double.hinged/door.double.hinged.toptier.prefab	1300,715,493	0.004524,0.007524
+assets/prefabs/building/door.double.hinged/door.double.hinged.wood.prefab	2376,921,679,324	0.004655,0.01154,0.02351
+assets/prefabs/building/door.hinged.mboat/door.hinged.mboat.wood.prefab	1044,393,184	0.002417,-
+assets/prefabs/building/door.hinged/door.hinged.metal.prefab	1148,519,104	0.003702,0.01478
+assets/prefabs/building/door.hinged/door.hinged.toptier.prefab	709,272,162	0.003775,0.03171
+assets/prefabs/building/door.hinged/door.hinged.wood.prefab	864,377,122	0.003229,0.02366
+assets/prefabs/building/floor.grill/floor.grill.prefab	64,16	0.01132
+assets/prefabs/building/floor.ladder.hatch.toptier/floor.ladder.hatch.toptier.prefab	2094,715,67	0.004104,0.1404
+assets/prefabs/building/floor.ladder.hatch.toptier/floor.ladder.hatch.toptier.workshop.prefab	2094,715,67	0.004104,0.1404
+assets/prefabs/building/floor.ladder.hatch.toptier/floor.triangle.ladder.hatch.toptier.prefab	1201,599,109	0.005297,0.2365
+assets/prefabs/building/floor.ladder.hatch.toptier/floor.triangle.ladder.hatch.toptier.workshop.prefab	1201,599,109	0.005297,0.2365
+assets/prefabs/building/floor.ladder.hatch/floor.ladder.hatch.prefab	1774,1148,574	0.004401,0.1091
+assets/prefabs/building/floor.ladder.hatch/floor.ladder.hatch.workshop.prefab	1774,1148,574	0.004401,0.1091
+assets/prefabs/building/floor.triangle.grill/floor.triangle.grill.prefab	40,20	0.01455
+assets/prefabs/building/floor.triangle.ladder.hatch/floor.triangle.ladder.hatch.prefab	1522,916,600	0.00527,0.1091
+assets/prefabs/building/floor.triangle.ladder.hatch/floor.triangle.ladder.hatch.workshop.prefab	1522,916,600	0.00527,0.1091
+assets/prefabs/building/gates.external.high.adobe/gates.external.high.adobe.prefab	24383,18883,10453,672	0.004833,0.01957,-
+assets/prefabs/building/gates.external.high.legacy/gates.external.high.legacy.prefab	17706,10828,5088,904	0.004719,0.01822,-
+assets/prefabs/building/gates.external.high/gates.external.high.stone/gates.external.high.stone.prefab	14454,2466,617	0.07643,-
+assets/prefabs/building/gates.external.high/gates.external.high.wood/gates.external.high.wood.prefab	23091,16073,1682,116	0.01959,0.2461,-
+assets/prefabs/building/ladder.wall.wood/ladder.wooden.wall.prefab	704,352,84,42	0.07597,0.2885,0.1662
+assets/prefabs/building/legacy.shelter.wood/legacy.shelter.wood.deployed.prefab	4356,1517,238	0.01027,0.6615
+assets/prefabs/building/legacy.shelter.wood/legacy.shelter.wood.door.prefab	864,377,122	0.003229,0.02366
+assets/prefabs/building/powerline.zipline/ziplinemountable.prefab	1906,478,129,41	0.01495,0.03492,-
+assets/prefabs/building/wall.external.high.adobe/wall.external.high.adobe.prefab	13592,10086,3618,278	0.002222,0.04,-
+assets/prefabs/building/wall.external.high.legacy/wall.external.high.legacy.prefab	3024,2016,378	0.02669,-
+assets/prefabs/building/wall.external.high.stone/wall.external.high.stone.prefab	3433,131	-
+assets/prefabs/building/wall.external.high.wood/wall.external.high.wood.prefab	9510,4786,38	0.0246,-
+assets/prefabs/building/wall.frame.cell/wall.frame.cell.gate.prefab	1275,433	0.01983
+assets/prefabs/building/wall.frame.cell/wall.frame.cell.prefab	900,296	0.01479
+assets/prefabs/building/wall.frame.fence/wall.frame.fence.gate.prefab	3069,450	0.2024
+assets/prefabs/building/wall.frame.fence/wall.frame.fence.prefab	852,88	0.138
+assets/prefabs/building/wall.frame.netting/wall.frame.netting.prefab	960,48	0.02714
+assets/prefabs/building/wall.frame.shopfront/wall.frame.shopfront.metal.prefab	1369,276	0.03158
+assets/prefabs/building/wall.frame.shopfront/wall.frame.shopfront.prefab	1727,861,297,191	0.003917,0.01135,-
+assets/prefabs/building/wall.window.bars/wall.window.bars.metal.prefab	128,72	0.01901
+assets/prefabs/building/wall.window.bars/wall.window.bars.toptier.prefab	416,40	0.05177
+assets/prefabs/building/wall.window.bars/wall.window.bars.wood.prefab	392,196,116	0.02179,-
+assets/prefabs/building/wall.window.embrasure/shutter.metal.embrasure.a.prefab	1032,51,25	0.01549,-
+assets/prefabs/building/wall.window.embrasure/shutter.metal.embrasure.b.prefab	642,140,70	0.0132,0.247
+assets/prefabs/building/wall.window.shutter/shutter.wood.a.prefab	1072,620,184	0.01679,0.02947
+assets/prefabs/building/watchtower.wood/watchtower.wood.prefab	4134,2006,86	0.00899,-
+assets/prefabs/deployable/animal fence/animalfence.deployed.prefab	460,180	0.09453
+assets/prefabs/deployable/animal fence/animalfencegate.deployed.prefab	656,360,142	0.07441,-
+assets/prefabs/deployable/barricades/barricade.concrete.prefab	1338,386,112	0.007772,0.03066
+assets/prefabs/deployable/barricades/barricade.cover.wood.prefab	5138,1324,420	0.01102,0.06296
+assets/prefabs/deployable/barricades/barricade.cover.wood_double.prefab	9019,2282,664,368	0.05667,0.1784,0.3577
+assets/prefabs/deployable/barricades/barricade.medieval.prefab	11276,6095,1594,163	0.03231,0.07521,-
+assets/prefabs/deployable/barricades/barricade.metal.prefab	1816,70	-
+assets/prefabs/deployable/barricades/barricade.sandbags.half.prefab	905,451,55	0.09325,-
+assets/prefabs/deployable/barricades/barricade.sandbags.pillbox.prefab	3272,2170,248,189	0.05665,-,-
+assets/prefabs/deployable/barricades/barricade.sandbags.prefab	1393,696,111,54	0.2935,-,-
+assets/prefabs/deployable/barricades/barricade.sandbags.three.quarter.prefab	1269,634,45	0.1616,-
+assets/prefabs/deployable/barricades/barricade.stone.prefab	792,12	-
+assets/prefabs/deployable/barricades/barricade.wood.prefab	2132,1066,88	0.01171,-
+assets/prefabs/deployable/barricades/barricade.woodwire.prefab	1836,96	0.5446
+assets/prefabs/deployable/bed/bed_deployed.prefab	3718,588,284	0.2591,0.3121
+assets/prefabs/deployable/beehive/beehive.deployed.prefab	5947,1374,671,346	0.0213,-,-
+assets/prefabs/deployable/boat building platform/boatbuildingstation.deployed.prefab	165294,89884,7628	0.01713,0.051
+assets/prefabs/deployable/boat building platform/boatbuildingstation.static.prefab	165294,89884,7628	0.01713,0.051
+assets/prefabs/deployable/boatbuilding/cannon/cannon.deployed.prefab	14559,9552,1873,1463	0.00492,0.05262,0.09228
+assets/prefabs/deployable/boatbuilding/cannon/cannon.land.static.prefab	14559,9552,1873,1463	0.00492,0.05262,0.09228
+assets/prefabs/deployable/boatbuilding/cannon/cannonball.prefab	1200,150,54	0.004692,0.0243
+assets/prefabs/deployable/boatbuilding/cannon/cannonball_world.prefab	300,150,74	0.00316,0.0158
+assets/prefabs/deployable/boatbuilding/plank/plank.deployed.prefab	3207,1742,44,12	0.003004,-,-
+assets/prefabs/deployable/boatbuilding/steeringwheel/steeringwheel.deployed.prefab	6959,5331,1258,274	0.004988,0.08401,-
+assets/prefabs/deployable/campfire/campfire.prefab	12144,3036,594,316	0.004079,0.07104,0.09323
+assets/prefabs/deployable/card table/cardtable.deployed.prefab	36981,14181,1394,654	0.3953,-,-
+assets/prefabs/deployable/card table/cardtable.static_configa.prefab	18063,9135,1255	0.1963,-
+assets/prefabs/deployable/card table/cardtable.static_configa_hidden.prefab	9246,2634,192	0.0225,-
+assets/prefabs/deployable/card table/cardtable.static_configb.prefab	9628,4525,663	0.007394,0.3541
+assets/prefabs/deployable/card table/cardtable.static_configc.prefab	7003,3239,445	0.007953,-
+assets/prefabs/deployable/card table/cardtable.static_configd.prefab	12393,5996,800	0.1214,-
+assets/prefabs/deployable/card table/subents/cardtableseat.prefab	132,24	0.005876
+assets/prefabs/deployable/cctvcamera/cctv.static.prefab	937,324,238	0.01126,0.02628
+assets/prefabs/deployable/cctvcamera/cctv_deployed.prefab	937,324,238	0.01126,0.02628
+assets/prefabs/deployable/ceiling light/ceilinglight.deployed.prefab	864,438,96	0.005206,0.04301
+assets/prefabs/deployable/chair/chair.deployed.prefab	1280,653,114	0.05448,-
+assets/prefabs/deployable/chair/ice_throne/chair.icethrone.prefab	28652,15058,576	0.003865,0.318
+assets/prefabs/deployable/chair/skins/bar_games_bar_stools/bar.games.bar.stool.metal.deployed.prefab	3583,1193,115,28	0.0029,0.06394,-
+assets/prefabs/deployable/chair/skins/bar_games_bar_stools/bar.games.bar.stool.metal_worldmodel.prefab	3583,1193,115,28	0.0029,0.06394,-
+assets/prefabs/deployable/chair/skins/bar_games_bar_stools/bar.games.bar.stool.wood.deployed.prefab	3713,1302,294	0.002397,0.0338
+assets/prefabs/deployable/chair/skins/bar_games_bar_stools/bar.games.bar.stool.wood_worldmodel.prefab	3713,1302,294	0.002397,0.0338
+assets/prefabs/deployable/chair/skins/cozy_beanbag_seat/beanbag.seat.fabric.deployed.prefab	1708,994,152,76	0.00341,0.04411,0.1397
+assets/prefabs/deployable/chair/skins/cozy_beanbag_seat/beanbag.seat.leather.deployed.prefab	1708,994,152,76	0.002149,0.02719,0.1796
+assets/prefabs/deployable/chair/skins/pilot_hazmat_ejector_seat/chair.ejectorseat.prefab	33263,13339,3919,322	0.002931,0.04556,0.206
+assets/prefabs/deployable/charity_plushie_01/charityplushie_01_deployed.prefab	2508,1234,150,72	0.02467,-,-
+assets/prefabs/deployable/charity_plushie_02/charityplushie_02_deployed.prefab	2412,1188,163,84	0.02667,-,-
+assets/prefabs/deployable/charity_plushie_03/charityplushie_03_deployed.prefab	2963,1420,145,49	0.04261,-,-
+assets/prefabs/deployable/charity_plushie_04/charityplushie_04_deployed.prefab	3612,1827,236,177	0.02256,-,-
+assets/prefabs/deployable/chickencoop/chickencoop.deployed.prefab	6367,1841,705	0.003711,0.02256
+assets/prefabs/deployable/chinooklockedcrate/codelockedhackablecrate.prefab	5879,1758,1317,707	0.004815,0.01197,0.1664
+assets/prefabs/deployable/chinooklockedcrate/codelockedhackablecrate_ghostship.prefab	5879,1758,1317,707	0.004814,0.01197,0.1664
+assets/prefabs/deployable/chinooklockedcrate/codelockedhackablecrate_oilrig.prefab	5879,1758,1317,707	0.004814,0.01197,0.1664
+assets/prefabs/deployable/clan table/clan.table.prefab	4678,2974,1976,1075,859	0.004962,0.007414,0.03737,0.3288
+assets/prefabs/deployable/clan table/clantable.deployed.prefab	2824,1068,622,390	0.004366,0.09212,0.2394
+assets/prefabs/deployable/clan table/clantable.static.prefab	2824,1068,622,390	0.004366,0.09212,0.2394
+assets/prefabs/deployable/composter/composter.prefab	374,80	0.02251
+assets/prefabs/deployable/computerstation/computerstation.apartmentcomplex.static.prefab	10335,1888,158	0.01949,0.2677
+assets/prefabs/deployable/computerstation/computerstation.deployed.prefab	10335,1888,158	0.01949,0.2677
+assets/prefabs/deployable/computerstation/computerstation.static.prefab	10335,1888,158	0.01949,0.2677
+assets/prefabs/deployable/cookingworkbench/cookingworkbench.deployed.prefab	27975,20600,11659,4057	0.002864,0.07333,-
+assets/prefabs/deployable/dartboard/dartboard.deployed.prefab	3860,1029	0.005015
+assets/prefabs/deployable/discord plush/discordplushie_deployed.prefab	2724,629,99,39	0.01299,-,-
+assets/prefabs/deployable/door barricades/door_barricade_a.prefab	1520,130,16	0.02611,-
+assets/prefabs/deployable/door barricades/door_barricade_a_large.prefab	1520,130,32	0.03917,-
+assets/prefabs/deployable/door barricades/door_barricade_b.prefab	1912,491,67,16	0.04713,0.2013,-
+assets/prefabs/deployable/door barricades/door_barricade_dbl_a.prefab	3272,316,158,39	0.01787,0.08452,-
+assets/prefabs/deployable/door barricades/door_barricade_dbl_a_large.prefab	3272,1400,158,79	0.0158,0.1268,0.3949
+assets/prefabs/deployable/door barricades/door_barricade_dbl_b.prefab	2728,1176,110,27	0.004761,0.159,-
+assets/prefabs/deployable/door barricades/door_barricade_dbl_b_large.prefab	2728,1176,278,27	0.007141,0.2044,-
+assets/prefabs/deployable/dropbox/dropbox.deployed.prefab	1957,991,271,66	0.009854,0.05021,-
+assets/prefabs/deployable/easel_deployable/easel.deployed.prefab	4241,3350,396,220,116	0.002549,0.05189,0.0673,-
+assets/prefabs/deployable/elevator/elevator.prefab	12985,8257,1580,725	0.003785,0.1026,-
+assets/prefabs/deployable/elevator/elevator_lift.prefab	3378,1568,396	0.005203,0.07973
+assets/prefabs/deployable/elevator/static/elevator_lift.static.prefab	13382,3589,1404,186	0.01224,0.399,-
+assets/prefabs/deployable/fireplace/fireplace.deployed.prefab	5384,3170,1498,570	0.003695,0.0171,0.4391
+assets/prefabs/deployable/fireworks/mortarblue.prefab	508,126,42	0.002922,0.07277
+assets/prefabs/deployable/fireworks/mortarchampagne.prefab	508,126,42	0.004383,0.1092
+assets/prefabs/deployable/fireworks/mortargreen.prefab	508,126,42	0.002922,0.07277
+assets/prefabs/deployable/fireworks/mortarorange.prefab	508,126,42	0.002922,0.07277
+assets/prefabs/deployable/fireworks/mortarpattern.prefab	508,126,42	0.004383,0.1092
+assets/prefabs/deployable/fireworks/mortarred.prefab	508,126,42	0.002922,0.07277
+assets/prefabs/deployable/fireworks/mortarviolet.prefab	508,126,42	0.002922,0.07277
+assets/prefabs/deployable/fireworks/mortarwhite.prefab	508,126,42	0.002922,0.07277
+assets/prefabs/deployable/fireworks/romancandle.prefab	215,106,26	0.002845,0.07672
+assets/prefabs/deployable/fireworks/romancandleblue.prefab	215,106,26	0.002845,0.07672
+assets/prefabs/deployable/fireworks/romancandlegreen.prefab	215,106,26	0.002845,0.07672
+assets/prefabs/deployable/fireworks/romancandleviolet.prefab	215,106,26	0.002845,0.07672
+assets/prefabs/deployable/fireworks/volcanofirework-red.prefab	254,126,22	0.002656,0.03382
+assets/prefabs/deployable/fireworks/volcanofirework-violet.prefab	254,126,22	0.002656,0.03382
+assets/prefabs/deployable/fireworks/volcanofirework.prefab	254,126,22	0.002656,0.03382
+assets/prefabs/deployable/floor spikes/spikes.floor.prefab	2300,900,450,200	0.06862,0.4631,-
+assets/prefabs/deployable/floor_half_shelves/halfheight_salvaged_bamboo_shelves.prefab	3942,414,212	0.3319,-
+assets/prefabs/deployable/floor_half_shelves/skins/halfheight_industrial_shelves/halfheight_salvaged_industrial_shelves.deployed.prefab	3985,196	-
+assets/prefabs/deployable/frankensteintable/frankensteintable.deployed.prefab	11242,5620,2204,1399	0.00303,0.01597,0.1562
+assets/prefabs/deployable/fridge/fridge.deployed.corpse.prefab	1140,570	0.002913
+assets/prefabs/deployable/fridge/fridge.deployed.prefab	1739,299,141,108	0.06488,0.05422,0.1606
+assets/prefabs/deployable/furnace.large/furnace.large.prefab	14482,7603,1065,428	0.01327,0.1585,1.03
+assets/prefabs/deployable/furnace.large/skins/industrial_large_furnace/industrial.furnace.large.prefab	16460,8545,3332,154	0.01025,0.05275,-
+assets/prefabs/deployable/furnace/furnace.corpse.prefab	4412,2206,1102,308	0.006611,0.2076,-
+assets/prefabs/deployable/furnace/furnace.prefab	2494,140,34	-,-
+assets/prefabs/deployable/gun_rack/weaponracklight.prefab	1500,776,102,54	0.003284,0.03272,0.05024
+assets/prefabs/deployable/gun_rack/weaponracklightdouble.prefab	3000,1552,204,108	0.006567,0.04627,0.1005
+assets/prefabs/deployable/hazmatplushy/hazmatplushy_deployed.prefab	4888,2457,192,38	0.001208,-,-
+assets/prefabs/deployable/heavyscientistplushie/heavyscientistplushie_deployed.prefab	3004,764,160,66	0.01887,-,-
+assets/prefabs/deployable/hitch & trough/hitchtrough.deployed.prefab	2204,923,86	0.06613,0.287
+assets/prefabs/deployable/hopper/hopper.deployed.prefab	3192,1447,1145	0.02454,0.02593
+assets/prefabs/deployable/hot air balloon/hotairballoon.prefab	26970,17130,10988,7460,3456	0.003661,0.01671,0.0628,2.214
+assets/prefabs/deployable/io research table/io.table.deployed.prefab	15562,9936,5062,577	0.006269,0.06758,-
+assets/prefabs/deployable/jack o lantern/jackolantern.angry.prefab	1632,472	0.0309
+assets/prefabs/deployable/jack o lantern/jackolantern.happy.prefab	1640,415	0.04279
+assets/prefabs/deployable/jukebox/jukebox.deployed.prefab	7942,4207,1314,654	0.002195,0.02413,0.06032
+assets/prefabs/deployable/landmine/landmine.prefab	1692,330,44	0.01338,-
+assets/prefabs/deployable/lantern/lantern.deployed.prefab	2255,1174,247,158	0.001399,-,-
+assets/prefabs/deployable/large wood storage/box.wooden.large.corpse.prefab	562,160	0.27
+assets/prefabs/deployable/large wood storage/box.wooden.large.prefab	1552,776,162,44	0.00314,0.0182,0.1455
+assets/prefabs/deployable/large wood storage/skins/abyss_dlc_large_wood_box/abyss_dlc_storage_horizontal/abyss_barrel_horizontal.corpse.prefab	4704,2396,1445	0.007582,0.1316
+assets/prefabs/deployable/large wood storage/skins/abyss_dlc_large_wood_box/abyss_dlc_storage_horizontal/abyss_barrel_horizontal.prefab	13395,5118,524	0.01343,0.1844
+assets/prefabs/deployable/large wood storage/skins/abyss_dlc_large_wood_box/abyss_dlc_storage_vertical/abyss_barrel_vertical.corpse.prefab	3904,2038,406	0.02854,-
+assets/prefabs/deployable/large wood storage/skins/abyss_dlc_large_wood_box/abyss_dlc_storage_vertical/abyss_barrel_vertical.prefab	11737,1679,362	0.109,0.2174
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_ammo/component.box.ammo.large.prefab	6836,3471,2462,252	0.004152,0.03547,0.229
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_armor/component.box.armor.large.corpse.prefab	4048,2024,722,312	0.00146,0.1064,-
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_armor/component.box.armor.large.prefab	8056,5662,422	0.002428,-
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_charcoal/component.box.charcoal.large.prefab	6535,1627,892,340,168	0.00393,0.02456,0.08007,-
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_clothing/component.box.clothing.large.prefab	8252,4105,1438,386	0.001682,0.03688,-
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_comps/component.box.comps.large.prefab	6797,3593,373	0.002212,0.1527
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_explosives/component.box.explosives.large.corpse.prefab	2116,1058,618	0.008903,-
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_explosives/component.box.explosives.large.prefab	6017,3030,2093,348	0.007019,0.09538,-
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_food/component.box.food.large.prefab	7132,3602,1620,436	0.005368,0.145,0.1917
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_guns/component.box.guns.large.prefab	9270,4856,336	0.001748,0.0523
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_meds/component.box.meds.large.prefab	6423,2855,894,245	0.003676,0.15,-
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_metal/component.box.metal.large.prefab	3468,1659,386	0.00333,0.2685
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_ore/component.box.ore.large.prefab	7137,1114,371	0.09468,0.1375
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_scrap/component.box.scrap.large.corpse.prefab	2774,1386,824	0.003399,0.1411
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_scrap/component.box.scrap.large.prefab	9248,5601,777,395	0.009807,-,-
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_stone/component.box.stone.large.prefab	10501,1257,403	0.2197,0.2329
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_sulfur/component.box.sulfur.large.prefab	8056,2351,374	0.004062,0.09012
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_tools/component.box.tools.large.prefab	9216,2792,2078,265	0.003793,0.0659,-
+assets/prefabs/deployable/large wood storage/skins/component_storage_boxes_dlc/box_wood/component.box.wood.large.prefab	7271,1276,338	0.07069,-
+assets/prefabs/deployable/large wood storage/skins/industrial_dlc/industrial_storage_horizontal/industrial_storage_horizontal.corpse.prefab	1526,422,210,89	0.07701,0.2459,-
+assets/prefabs/deployable/large wood storage/skins/industrial_dlc/industrial_storage_horizontal/industrial_storage_horizontal.prefab	7080,3520,128	0.002633,-
+assets/prefabs/deployable/large wood storage/skins/industrial_dlc/industrial_storage_vertical/industrial_storage_vertical.corpse.prefab	2378,1068,257	0.03523,-
+assets/prefabs/deployable/large wood storage/skins/industrial_dlc/industrial_storage_vertical/industrial_storage_vertical.prefab	7506,3814,104,32	0.003835,0.04733,-
+assets/prefabs/deployable/large wood storage/skins/jungle_dlc_large_wood_box/jungle_dlc_storage_horizontal/wicker_barrel.corpse.prefab	6090,530	-
+assets/prefabs/deployable/large wood storage/skins/jungle_dlc_large_wood_box/jungle_dlc_storage_horizontal/wicker_barrel.prefab	5061,2529,1016,126	0.00326,0.03448,0.1863
+assets/prefabs/deployable/large wood storage/skins/jungle_dlc_large_wood_box/jungle_dlc_storage_vertical/bamboo_barrel.corpse.prefab	3504,2154	0.01436
+assets/prefabs/deployable/large wood storage/skins/jungle_dlc_large_wood_box/jungle_dlc_storage_vertical/bamboo_barrel.prefab	2458,842,44	0.1263,-
+assets/prefabs/deployable/large wood storage/skins/medieval_large_wood_box/medieval.box.wooden.large.prefab	8805,4715,1306,20	0.00243,0.007497,0.02913
+assets/prefabs/deployable/large wood storage/skins/warhammer_dlc_large_wood_box/krieg_storage_horizontal/krieg_storage_horizontal.corpse.prefab	2070,1108	0.1581
+assets/prefabs/deployable/large wood storage/skins/warhammer_dlc_large_wood_box/krieg_storage_horizontal/krieg_storage_horizontal.prefab	4036,1684,248	0.00409,0.05056
+assets/prefabs/deployable/large wood storage/skins/warhammer_dlc_large_wood_box/krieg_storage_vertical/krieg_storage_vertical.corpse.prefab	2839,1281,648	0.008628,0.1115
+assets/prefabs/deployable/large wood storage/skins/warhammer_dlc_large_wood_box/krieg_storage_vertical/krieg_storage_vertical.prefab	4969,799,142,112	0.01813,-,-
+assets/prefabs/deployable/legacyfurnace/legacy_furnace.corpse.prefab	11466,5730,1431,755	0.00183,0.2264,0.3001
+assets/prefabs/deployable/legacyfurnace/legacy_furnace.prefab	21184,7408,3909,3080	0.0252,-,-
+assets/prefabs/deployable/liquidbarrel/waterbarrel.prefab	1522,810,160	0.00364,0.1055
+assets/prefabs/deployable/liquidbarrel/waterbarrel.static.prefab	1522,810,160	0.00364,0.1055
+assets/prefabs/deployable/locker/locker.deployed.corpse.prefab	425,212,106	0.005229,0.2683
+assets/prefabs/deployable/locker/locker.deployed.prefab	1433,660,124	0.01722,0.05311
+assets/prefabs/deployable/lunar_new_year_2025_wall_divider/lunar_near_year_2025_wall_divider_a.prefab	4860,572,196	0.01639,0.2274
+assets/prefabs/deployable/lunar_new_year_2025_wall_divider/lunar_near_year_2025_wall_divider_b.prefab	5340,3718,212	0.00176,0.06105
+assets/prefabs/deployable/lunar_new_year_2025_wall_divider/lunar_near_year_2025_wall_divider_c.prefab	6766,770,250	0.01857,0.2273
+assets/prefabs/deployable/mailbox/mailbox.deployed.prefab	1424,342,76	0.00518,0.07424
+assets/prefabs/deployable/mannequin/mannequin_deployed.corpse.prefab	4568,2306,1202,170	0.002255,0.03376,-
+assets/prefabs/deployable/mannequin/mannequin_deployed.prefab	368,190,96,42	0.002709,0.007679,0.02297
+assets/prefabs/deployable/minifridge/minifridge.deployed.corpse.prefab	6987,3544,1909,714	0.04288,0.2351,-
+assets/prefabs/deployable/minifridge/minifridge.deployed.prefab	13508,8095,729,166	0.002826,0.08915,0.1324
+assets/prefabs/deployable/minifridge/skins/gamesroom_minifridge/gamesroom.minifridge.deployed.prefab	12128,5682,1549,309	0.003236,0.0676,0.1231
+assets/prefabs/deployable/mixingtable/mixingtable.deployed.prefab	10039,7730,3687	0.009689,0.05904
+assets/prefabs/deployable/modular car lift/electrical.modularcarlift.deployed.prefab	160,80	0.001402
+assets/prefabs/deployable/monument_cctv_desk/monument_cctv_desk.static.prefab	13709,8238,934,445	0.004249,0.03591,0.3324
+assets/prefabs/deployable/mortar/mortar_shell_basic.prefab	1430,60	-
+assets/prefabs/deployable/mortar/mortar_shell_fragment.prefab	1430,130,60	0.0397,-
+assets/prefabs/deployable/neonsigntr/neonsigntr.deployed.prefab	3844,3018,1648	0.01929,0.08913
+assets/prefabs/deployable/oil jack/mining.pumpjack.prefab	81215,54298,22453,3579	0.01641,0.05948,-
+assets/prefabs/deployable/oil refinery/refinery_small_deployed.prefab	15404,8549,445	0.01411,0.5171
+assets/prefabs/deployable/plant pots/plantpot.single.deployed.prefab	1456,688,260,174	0.003073,0.0962,-
+assets/prefabs/deployable/planters/planter.large.deployed.prefab	1066,564,190	0.01808,0.3052
+assets/prefabs/deployable/planters/planter.small.deployed.prefab	802,468,72	0.004738,-
+assets/prefabs/deployable/planters/planter.triangle.deployed.prefab	652,389	0.2633
+assets/prefabs/deployable/playerioents/app/smartswitch/smartswitch.prefab	2797,469	0.07366
+assets/prefabs/deployable/playerioents/app/storagemonitor/storagemonitor.deployed.prefab	1037,48	-
+assets/prefabs/deployable/playerioents/batteries/large/large.rechargable.battery.deployed.prefab	8995,2676,251	0.1717,-
+assets/prefabs/deployable/playerioents/batteries/medium/medium.rechargable.battery.deployed.prefab	6135,3066,927,164,55	0.002087,0.1561,-,-
+assets/prefabs/deployable/playerioents/batteries/smallrechargablebattery.deployed.prefab	2426,613,252,14	0.01051,-,-
+assets/prefabs/deployable/playerioents/button/button.prefab	570,248,74	0.003733,-
+assets/prefabs/deployable/playerioents/counter/counter.prefab	96,46	0.003734
+assets/prefabs/deployable/playerioents/detectors/hbhfsensor/hbhfsensor.deployed.prefab	2894,2203,620	0.003782,0.03425
+assets/prefabs/deployable/playerioents/detectors/laserdetector/laserdetector.prefab	164,108	0.001259
+assets/prefabs/deployable/playerioents/detectors/pressurepad/pressurepad.deployed.prefab	292,146,12	0.001664,0.1132
+assets/prefabs/deployable/playerioents/detectors/tincanalarm/tincan.alarm.deployed.prefab	2975,1373	0.003669
+assets/prefabs/deployable/playerioents/digitalclock/electric.digitalclock.deployed.prefab	1265,290	0.005998
+assets/prefabs/deployable/playerioents/doormanipulators/doorcontroller.deployed.prefab	380,262,176	0.001284,-
+assets/prefabs/deployable/playerioents/electricfurnace/electricfurnace.deployed.corpse.prefab	6723,3477,566	0.00158,0.09082
+assets/prefabs/deployable/playerioents/electricfurnace/electricfurnace.deployed.prefab	10308,4619,1420,202	0.002819,0.06008,-
+assets/prefabs/deployable/playerioents/electricfurnace/electricfurnace.deployed_workshop.prefab	10308,4619,1420,202	0.002819,0.06008,-
+assets/prefabs/deployable/playerioents/electricfurnace/skins/industrial_electric_furnace/industrial_electric_furnace.deployed.prefab	9952,2318,301	0.002848,0.1492
+assets/prefabs/deployable/playerioents/electricheater/electrical.heater.prefab	813,30	-
+assets/prefabs/deployable/playerioents/fluidcombiner/fluid.combiner.deployed.prefab	1801,342,56	-,-
+assets/prefabs/deployable/playerioents/fluidsplitter/fluidsplitter.prefab	1801,850,56	0.01576,-
+assets/prefabs/deployable/playerioents/gates/andswitch/andswitch.entity.prefab	4352,2620,391	0.02696,0.01389
+assets/prefabs/deployable/playerioents/gates/blocker/electrical.blocker.deployed.prefab	310,32	0.004389
+assets/prefabs/deployable/playerioents/gates/branch/electrical.branch.deployed.prefab	310,32	0.004295
+assets/prefabs/deployable/playerioents/gates/combiner/electrical.combiner.deployed.prefab	310,32	0.004276
+assets/prefabs/deployable/playerioents/gates/dflipflop/electrical.memorycell.deployed.prefab	310,32	0.004285
+assets/prefabs/deployable/playerioents/gates/orswitch/orswitch.entity.prefab	2694,1738,277	0.02392,0.0182
+assets/prefabs/deployable/playerioents/gates/randswitch/electrical.random.switch.deployed.prefab	310,32	0.006155
+assets/prefabs/deployable/playerioents/gates/rfbroadcaster/rfbroadcaster.prefab	2766,748,117	0.04834,-
+assets/prefabs/deployable/playerioents/gates/rfreceiver/rfreceiver.prefab	1967,894,224	0.01921,-
+assets/prefabs/deployable/playerioents/gates/xorswitch/xorswitch.entity.prefab	2806,1850,389	0.02392,0.01287
+assets/prefabs/deployable/playerioents/generators/fuel generator/small_fuel_generator.deployed.prefab	5341,861,130	0.1527,-
+assets/prefabs/deployable/playerioents/generators/fuel generator/small_fuel_generator.static.prefab	5341,861,130	0.1787,-
+assets/prefabs/deployable/playerioents/generators/generator.small.prefab	168,84,22	0.002288,0.006521
+assets/prefabs/deployable/playerioents/generators/solar_panels_roof/solarpanel.large.deployed.prefab	1507,258,36	0.0166,-
+assets/prefabs/deployable/playerioents/igniter/igniter.deployed.prefab	3025,1045,18	0.01012,-
+assets/prefabs/deployable/playerioents/industrialadaptors/storageadaptor.deployed.prefab	1254,838,152	0.001281,0.01939
+assets/prefabs/deployable/playerioents/industrialcombiner/industrialcombiner.deployed.prefab	3746,678,118,90	0.00526,0.04208,-
+assets/prefabs/deployable/playerioents/industrialconveyor/industrialconveyor.deployed.prefab	3508,1052,238	0.002373,0.04851
+assets/prefabs/deployable/playerioents/industrialcrafter/industrialcrafter.deployed.prefab	800,272,147	0.002,0.02003
+assets/prefabs/deployable/playerioents/industrialsplitter/industrialsplitter.deployed.prefab	760,60	0.02159
+assets/prefabs/deployable/playerioents/lights/cozypack/electrictablelamp/electric.tablelamp.deployed.prefab	5205,2195,438	0.002968,0.04908
+assets/prefabs/deployable/playerioents/lights/cozypack/fairylights/electric.fairylights.deployed.prefab	481,250,51	0.00131,0.0152
+assets/prefabs/deployable/playerioents/lights/cozypack/fluorescentlights/ceiling/electric.fluorescentlight.ceiling.deployed.prefab	714,330	0.005721
+assets/prefabs/deployable/playerioents/lights/cozypack/fluorescentlights/electric.fluorescentlight.deployed.prefab	2374,402	0.0413
+assets/prefabs/deployable/playerioents/lights/cozypack/hangingbulbs/electric.bulbstringlights.deployed.prefab	481,250,51	0.00131,0.0152
+assets/prefabs/deployable/playerioents/lights/cozypack/orientablespotlight/electric.spotlight.deployed.prefab	2455,818,484	0.00677,0.02049
+assets/prefabs/deployable/playerioents/lights/cozypack/orientablespotlight/electric.spotlight.guide.prefab	2786,1049,517,396	0.004704,0.05795,-
+assets/prefabs/deployable/playerioents/lights/cozypack/orientablespotlight/tripod/electric.spotlight.tripod.deployed.prefab	3955,2318,894,615	0.004787,0.01464,0.2048
+assets/prefabs/deployable/playerioents/lights/flasherlight/electric.flasherlight.deployed.prefab	570,247,42	0.02362,-
+assets/prefabs/deployable/playerioents/lights/sirenlight/electric.sirenlight.deployed.prefab	930,465,208,52	0.002577,0.05161,-
+assets/prefabs/deployable/playerioents/poweredwaterpurifier/poweredwaterpurifier.deployed.prefab	7459,3758,1178,292	0.003606,0.09882,-
+assets/prefabs/deployable/playerioents/seismicsensor/electric.seismicsensor.deployed.prefab	3542,368	-
+assets/prefabs/deployable/playerioents/simpleswitch/switch.prefab	1718,412	-
+assets/prefabs/deployable/playerioents/splitter/splitter.prefab	540,170,85	0.003616,0.0335
+assets/prefabs/deployable/playerioents/sprinkler/electric.sprinkler.deployed.prefab	3944,1661,510	0.01444,0.04846
+assets/prefabs/deployable/playerioents/teslacoil/teslacoil.deployed.prefab	1815,974,82	0.01198,0.0756
+assets/prefabs/deployable/playerioents/timers/timer.prefab	3336,2110,537	0.0248,0.03248
+assets/prefabs/deployable/playerioents/tunnel/cabletunnel.prefab	188,60,30	0.0021,-
+assets/prefabs/deployable/pooltable/pooltable.deployed.prefab	6588,2076,1100	0.004016,0.05479
+assets/prefabs/deployable/ptz security camera/ptz_cctv.static.prefab	3575,1174,614	0.00453,0.03302
+assets/prefabs/deployable/ptz security camera/ptz_cctv_deployed.prefab	3575,1174,614	0.00453,0.03302
+assets/prefabs/deployable/quarry/mining_quarry.prefab	83148,55800,23998,3459	0.01552,0.6121,-
+assets/prefabs/deployable/reactive target/reactivetarget_deployed.prefab	1756,756,123,58	0.002146,0.06984,0.1017
+assets/prefabs/deployable/repair bench/repairbench_deployed.prefab	5856,1759,305	0.05317,-
+assets/prefabs/deployable/research table/researchtable_deployed.prefab	4260,304	0.1031
+assets/prefabs/deployable/rug/rug.bear.deployed.prefab	1622,630,105	0.0016,0.01643
+assets/prefabs/deployable/rug/rug.deployed.prefab	1141,34	0.009622
+assets/prefabs/deployable/scientistplushie/scientistplushie_deployed.prefab	2564,1238,170,85	0.003949,-,-
+assets/prefabs/deployable/sculptures/icesculpture/sculpture.ice.deployed.prefab	8403,4348,954,199	0.006886,0.1377,0.2675
+assets/prefabs/deployable/sculptures/rocksculpture/sculpture.rock.deployed.prefab	7548,2657,342,171	0.003412,0.02412,0.2265
+assets/prefabs/deployable/search light/searchlight.deployed.prefab	4122,1046,336,170	0.1077,0.2106,-
+assets/prefabs/deployable/secretlab chair/secretlabchair.deployed.prefab	6613,599,417	0.123,0.1177
+assets/prefabs/deployable/shelves/shelves.prefab	1172,586,132	0.007502,0.02172
+assets/prefabs/deployable/shelves/skins/salvaged_bamboo_shelves/salvaged_bamboo_shelves.prefab	6872,618,158	-,-
+assets/prefabs/deployable/shelves/skins/salvaged_industrial_shelves/salvaged_industrial_shelves.deployed.prefab	5749,288	-
+assets/prefabs/deployable/signs/sign.hanging.banner.large.prefab	2202,436	0.01357
+assets/prefabs/deployable/signs/sign.hanging.ornate.prefab	1782,174	0.1434
+assets/prefabs/deployable/signs/sign.hanging.prefab	696,188	0.006492
+assets/prefabs/deployable/signs/sign.huge.wood.prefab	5252,204	0.01593
+assets/prefabs/deployable/signs/sign.large.wood.prefab	1276,101	0.01639
+assets/prefabs/deployable/signs/sign.medium.wood.prefab	918,480,72	0.003432,0.007348
+assets/prefabs/deployable/signs/sign.pictureframe.portrait.prefab	332,84	0.007451
+assets/prefabs/deployable/signs/sign.pictureframe.tall.prefab	172,108	0.002488
+assets/prefabs/deployable/signs/sign.pictureframe.xl.prefab	348,90	0.00756
+assets/prefabs/deployable/signs/sign.pole.banner.large.prefab	3900,1018,302	0.008286,0.1699
+assets/prefabs/deployable/signs/sign.post.double.prefab	372,142	0.007325
+assets/prefabs/deployable/signs/sign.post.single.prefab	224,72	0.01304
+assets/prefabs/deployable/signs/sign.post.town.prefab	2672,1234,196	0.008362,0.07281
+assets/prefabs/deployable/signs/sign.post.town.roof.prefab	2568,800,191	0.01694,0.04379
+assets/prefabs/deployable/signs/sign.small.wood.prefab	480,102,62	0.004873,0.005512
+assets/prefabs/deployable/single shot trap/guntrap.deployed.prefab	3125,882,204,118	0.008838,0.02651,0.1208
+assets/prefabs/deployable/single shot trap/skins/gamesroom_shotgun_trap/gamesroom.shotgun.trap.deployed.prefab	4475,1170,406	0.02654,0.09798
+assets/prefabs/deployable/sleeping bag/sleepingbag.corpse.prefab	3330,397	0.06836
+assets/prefabs/deployable/sleeping bag/sleepingbag_leather_deployed.prefab	3330,397	0.06837
+assets/prefabs/deployable/small stash/small_stash_deployed.prefab	1541,878,32	0.002996,-
+assets/prefabs/deployable/sofa/sofa.deployed.prefab	1122,544,100	0.007217,0.1268
+assets/prefabs/deployable/sofa/sofa.pattern.deployed.prefab	1122,544,100	0.01569,0.1268
+assets/prefabs/deployable/sofa/twitch_rivals/twitch_rivals_sofa.deployed.prefab	953,271,119	0.1262,-
+assets/prefabs/deployable/spike trap/spikes.trap.prefab	3648,551,210	0.0483,-
+assets/prefabs/deployable/spinner_wheel/spinner.wheel.deployed.prefab	454,270	0.002311
+assets/prefabs/deployable/survivalfishtrap/survivalfishtrap.deployed.prefab	5052,840,146	-,-
+assets/prefabs/deployable/table/table.deployed.prefab	2252,806,44	0.003668,-
+assets/prefabs/deployable/tier 1 workbench/workbench1.deployed.prefab	5973,2296,226,96	0.03867,-,-
+assets/prefabs/deployable/tier 2 workbench/workbench2.deployed.prefab	10706,4592,2056,237	0.004418,0.01215,-
+assets/prefabs/deployable/tier 3 workbench/workbench3.deployed.corpse.prefab	3039,1554,462,315	0.002977,0.09324,0.1718
+assets/prefabs/deployable/tier 3 workbench/workbench3.deployed.prefab	6704,3577,642	0.004817,-
+assets/prefabs/deployable/tool cupboard/cupboard.tool.corpse.prefab	2108,1053,418	0.005168,0.1085
+assets/prefabs/deployable/tool cupboard/cupboard.tool.deployed.prefab	2337,77	0.04419
+assets/prefabs/deployable/tool cupboard/retro/cupboard.tool.retro.deployed.prefab	9003,292	0.01021
+assets/prefabs/deployable/tool cupboard/shockbyte/cupboard.tool.shockbyte.deployed.corpse.prefab	22274,2277,694	0.002251,0.2098
+assets/prefabs/deployable/tool cupboard/shockbyte/cupboard.tool.shockbyte.deployed.prefab	13861,5111,229	0.02803,-
+assets/prefabs/deployable/tuna can wall lamp/tunalight.deployed.prefab	952,97,24	0.0492,0.139
+assets/prefabs/deployable/vendingmachine/npcvendingmachine.prefab	6500,1663,253	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_attire.prefab	7714,3353,1943	0.006577,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_building.prefab	7714,3353,1943	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_components.prefab	7714,3353,1943	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_extra.prefab	7714,3353,1943	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_farming.prefab	7714,3353,1943	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_fishexchange.prefab	7714,3353,1943	0.006577,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_hapisexchange.prefab	7714,3353,1943	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_resources.prefab	7714,3397,2013	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_tools.prefab	7714,3353,1943	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_vehicles.prefab	7714,3353,1943	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_vehicleshigh.prefab	7714,3353,1943	0.006578,-
+assets/prefabs/deployable/vendingmachine/npcvendingmachines/npcvendingmachine_weapons.prefab	7714,3353,1943	0.006578,-
+assets/prefabs/deployable/vendingmachine/vendingmachine.deployed.corpse.prefab	4059,2028,698	0.003944,0.3534
+assets/prefabs/deployable/vendingmachine/vendingmachine.deployed.prefab	6500,1663,253	0.006578,-
+assets/prefabs/deployable/wall cabinet/electric.wallcabinet.corpse.prefab	920,432	0.03357
+assets/prefabs/deployable/wall cabinet/electric.wallcabinet.deployed.prefab	968,416	0.1833
+assets/prefabs/deployable/wall_single_shallow_shelves/skins/wall_shallow_industrial_shelf/wall_shallow_industrial_shelves.deployed.prefab	3586,514,218	-,0.1954
+assets/prefabs/deployable/wall_single_shallow_shelves/wall_single_shallow_shelf.prefab	1534,210,104	0.08812,0.2014
+assets/prefabs/deployable/water catcher/water_catcher_large.prefab	5258,576	-
+assets/prefabs/deployable/water catcher/water_catcher_small.prefab	2558,1202,457	0.3293,0.3632
+assets/prefabs/deployable/water well/waterwellstatic.prefab	12780,6646,2189	0.004618,0.09804
+assets/prefabs/deployable/water wheel/electric.waterwheel.prefab	12563,4048,1503,257	0.00328,0.2388,-
+assets/prefabs/deployable/waterpurifier/waterpurifier.deployed.prefab	6633,2259,368	0.02506,0.1989
+assets/prefabs/deployable/weaponracks/weaponrack_horizontal.deployed.prefab	1180,294,113,87	0.003718,0.008798,0.0279
+assets/prefabs/deployable/weaponracks/weaponrack_single1.deployed.prefab	1086,100,56	0.0178,0.03454
+assets/prefabs/deployable/weaponracks/weaponrack_single2.deployed.prefab	2191,356,44	0.01278,0.07865
+assets/prefabs/deployable/weaponracks/weaponrack_single3.deployed.prefab	1701,295,86	0.00644,-
+assets/prefabs/deployable/weaponracks/weaponrack_stand.deployed.prefab	2176,1137,847,272	0.003695,0.008068,0.1227
+assets/prefabs/deployable/weaponracks/weaponrack_tall.deployed.prefab	880,219,85,41	0.004615,0.01076,0.02033
+assets/prefabs/deployable/weaponracks/weaponrack_wide.deployed.prefab	1246,360,158	0.003832,0.006123
+assets/prefabs/deployable/windmill/electric.windmill.small.prefab	20838,8144,384	0.04442,-
+assets/prefabs/deployable/windmill/generator.wind.scrap.prefab	13130,254	-
+assets/prefabs/deployable/woodenbox/skins/pilot_hazmat_wooden_box/pilot_hazmat_woodbox_deployed.corpse.prefab	1882,1133,755	0.01714,0.05675
+assets/prefabs/deployable/woodenbox/skins/pilot_hazmat_wooden_box/pilot_hazmat_woodbox_deployed.prefab	5259,1200,98	0.0177,-
+assets/prefabs/deployable/woodenbox/woodbox_deployed.prefab	1680,381,175,87,42	0.004255,0.03414,-,-
+assets/prefabs/deployable/youtooz_figurines/hazmat_youtooz.deployed.prefab	2009,436	0.01155
+assets/prefabs/deployable/youtooz_figurines/heavyscientist_youtooz.deployed.prefab	4468,1893,791,215	0.003035,0.01243,0.02111
+assets/prefabs/locks/keylock/lock.key.prefab	968,188,56	0.01476,-
+assets/prefabs/locks/keypad/lock.code.prefab	1208,256	0.004612
+assets/prefabs/locks/keypad/skins/codelock_a_pilot/lock.code.a.pilot.prefab	7758,2906,428	0.001533,0.01387
+assets/prefabs/misc/artist_dlc/artistscanvases/sign.artistcanvas.l.prefab	2296,106	0.01293
+assets/prefabs/misc/artist_dlc/artistscanvases/sign.artistcanvas.m.prefab	2308,526	0.01231
+assets/prefabs/misc/artist_dlc/artistscanvases/sign.artistcanvas.s.prefab	1970,406	0.00808
+assets/prefabs/misc/artist_dlc/artistscanvases/sign.artistcanvas.xl.prefab	2338,126	0.01366
+assets/prefabs/misc/artist_dlc/artistscanvases/sign.artistcanvas.xs.prefab	1543,326	0.02496
+assets/prefabs/misc/artist_dlc/artistscanvases/sign.artistcanvas.xxl.prefab	3838,1420,338	0.004222,0.01442
+assets/prefabs/misc/artist_dlc/light-up frame/lightupframe.large.prefab	5514,3304,1164	0.00127,0.01298
+assets/prefabs/misc/artist_dlc/light-up frame/lightupframe.medium.prefab	6752,3072,1097	0.002907,0.02119
+assets/prefabs/misc/artist_dlc/light-up frame/lightupframe.small.prefab	5446,2534,782	0.003179,0.03512
+assets/prefabs/misc/artist_dlc/light-up frame/lightupframe.standing.prefab	6906,3318,1176	0.003247,0.1039
+assets/prefabs/misc/artist_dlc/light-up frame/lightupframe.xl.prefab	9914,5670,1546	0.002901,0.01732
+assets/prefabs/misc/artist_dlc/light-up frame/lightupframe.xxl.prefab	14610,8014,4910,2338	0.001383,0.006748,0.02124
+assets/prefabs/misc/artist_dlc/ornate frame/goldframe.large.prefab	4692,1968,88	0.003689,0.03402
+assets/prefabs/misc/artist_dlc/ornate frame/goldframe.medium.prefab	2892,1308,88	0.002013,0.05108
+assets/prefabs/misc/artist_dlc/ornate frame/goldframe.small.prefab	2900,1314,88	0.002336,0.07469
+assets/prefabs/misc/artist_dlc/ornate frame/goldframe.standing.prefab	3804,1632,88	0.002093,0.1442
+assets/prefabs/misc/artist_dlc/ornate frame/goldframe.xl.prefab	9980,3844,246	0.002451,0.01647
+assets/prefabs/misc/artist_dlc/ornate frame/goldframe.xxl.prefab	14600,2366,392	0.004612,0.01505
+assets/prefabs/misc/artist_dlc/paintable window/window.paintable.prefab	1833,263,189	0.006766,-
+assets/prefabs/misc/artist_dlc/scrap frame/scrapframe.large.prefab	666,445,96	0.002072,0.01161
+assets/prefabs/misc/artist_dlc/scrap frame/scrapframe.medium.prefab	654,408,96	0.002908,0.01242
+assets/prefabs/misc/artist_dlc/scrap frame/scrapframe.small.prefab	642,399,96	0.003951,0.01483
+assets/prefabs/misc/artist_dlc/scrap frame/scrapframe.standing.prefab	666,423,96	0.003811,0.01852
+assets/prefabs/misc/artist_dlc/scrap frame/scrapframe.xl.prefab	1050,636,193	0.01955,0.02356
+assets/prefabs/misc/artist_dlc/scrap frame/scrapframe.xxl.prefab	1424,754,155	0.003572,0.03231
+assets/prefabs/misc/artist_dlc/wood frame (unused)/woodframe.large.prefab	244,92,52	0.003005,0.0211
+assets/prefabs/misc/artist_dlc/wood frame (unused)/woodframe.medium.prefab	244,76,52	0.003392,0.0195
+assets/prefabs/misc/artist_dlc/wood frame (unused)/woodframe.small.prefab	244,68,28	0.003903,0.01876
+assets/prefabs/misc/artist_dlc/wood frame (unused)/woodframe.standing.prefab	440,176,28	0.002099,0.01974
+assets/prefabs/misc/birthday_balloons_2025/circle_balloon.deployed.prefab	1145,570,145,70	0.003496,-,-
+assets/prefabs/misc/birthday_balloons_2025/heart_balloon.deployed.prefab	1196,597,90	0.003495,-
+assets/prefabs/misc/birthday_balloons_2025/latex_balloon.deployed.prefab	986,292,145	0.01373,0.1051
+assets/prefabs/misc/birthday_balloons_2025/latexclump_balloon.deployed.prefab	4384,2191,1460,729,80	0.005976,0.1881,-,-
+assets/prefabs/misc/birthday_balloons_2025/mixedclump_balloon.deployed.prefab	4930,2464,1584,288,144	0.006159,0.209,-,-
+assets/prefabs/misc/birthday_balloons_2025/speechbubble_balloon.deployed.prefab	1046,522,296,90	0.004353,0.1863,-
+assets/prefabs/misc/birthday_balloons_2025/star_balloon.deployed.prefab	1282,640,143,94	0.003525,-,-
+assets/prefabs/misc/burlap sack/burlapsack.prefab	1677,838,90,44	0.001032,-,-
+assets/prefabs/misc/burlap sack/burlapsackbloody.prefab	838,90,44	-,-
+assets/prefabs/misc/casino/bigwheel/big_wheel.prefab	454,206	0.01524
+assets/prefabs/misc/casino/bigwheel/bigwheelbettingterminal.prefab	723,276,66	0.004049,0.02615
+assets/prefabs/misc/casino/slotmachine/slotmachine.prefab	10189,6021,1733,767,241	0.004085,0.08348,0.08158,-
+assets/prefabs/misc/chinesenewyear/chinese_door_decoration/chinese_door_decoration.prefab	88,44,34,4	0.001152,-,-
+assets/prefabs/misc/chinesenewyear/chinese_door_frame_decoration/chinese_door_frame_decoration.prefab	236,53,7	-,-
+assets/prefabs/misc/chinesenewyear/chineselantern/chineselantern.deployed.prefab	2347,100	0.1172
+assets/prefabs/misc/chinesenewyear/chineselantern/chineselantern_white.deployed.prefab	2347,843,100	0.04901,-
+assets/prefabs/misc/chinesenewyear/dragonmask/hat.dragonmask.world.prefab	2066,590,48	0.05045,-
+assets/prefabs/misc/chinesenewyear/horsemask/hat.horsemask.world.prefab	6620,2016,102	0.002147,-
+assets/prefabs/misc/chinesenewyear/oxmask/bullmask.world.prefab	5316,1033,158	0.07906,-
+assets/prefabs/misc/chinesenewyear/rabbitmask/rabbitmask.world.prefab	10658,1208,132	0.04429,-
+assets/prefabs/misc/chinesenewyear/ratmask/hat.ratmask.world.prefab	4820,723,46	0.05758,-
+assets/prefabs/misc/chinesenewyear/sky_lantern/skylantern.deployed.prefab	3386,1384,458,26	0.001993,0.01683,-
+assets/prefabs/misc/chinesenewyear/sky_lantern/skylantern.skylantern.green.prefab	3386,1384,458,26	0.001993,0.01683,-
+assets/prefabs/misc/chinesenewyear/sky_lantern/skylantern.skylantern.orange.prefab	3386,1384,458,26	0.001993,0.0238,-
+assets/prefabs/misc/chinesenewyear/sky_lantern/skylantern.skylantern.purple.prefab	3386,1384,458,26	0.001993,0.01683,-
+assets/prefabs/misc/chinesenewyear/sky_lantern/skylantern.skylantern.red.prefab	3386,1384,458,26	0.001993,0.01683,-
+assets/prefabs/misc/chinesenewyear/snakemask/snakemask.world.prefab	4774,1375,88	-,-
+assets/prefabs/misc/chinesenewyear/tigermask/tigermask.world.prefab	3463,1704,632,64	0.01196,-,-
+assets/prefabs/misc/confetticannon/confetticannon.deployed.prefab	478,222,138,96	0.03828,0.0322,-
+assets/prefabs/misc/decor_dlc/bardoors/door.double.hinged.bardoors.prefab	3015,1592,272,132	0.003995,0.08914,0.09218
+assets/prefabs/misc/decor_dlc/bath tub planter/bathtub.planter.deployed.prefab	3492,1452,247,148,110	0.004454,-,0.295,-
+assets/prefabs/misc/decor_dlc/bath tub planter/bathtub.planter.respawning.static.prefab	3492,1452,247,148,110	0.004454,-,0.295,-
+assets/prefabs/misc/decor_dlc/huntingtrophy_fish/fishtrophy.deployed.prefab	554,64,32	0.004141,0.005318
+assets/prefabs/misc/decor_dlc/huntingtrophy_large/huntingtrophylarge.deployed.prefab	840,342,118,40	0.003588,0.06831,-
+assets/prefabs/misc/decor_dlc/huntingtrophy_small/huntingtrophysmall.deployed.prefab	358,88,44	0.00319,0.005006
+assets/prefabs/misc/decor_dlc/minecart planter/minecart.planter.deployed.prefab	9162,2148,574,290,114	0.003966,0.01799,0.07214,-
+assets/prefabs/misc/decor_dlc/minecart planter/minecart.planter.respawning.static.prefab	9162,2148,574,290,114	0.003966,0.01799,0.07214,-
+assets/prefabs/misc/decor_dlc/rail road planter/railroadplanter.deployed.prefab	599,217	0.1295
+assets/prefabs/misc/decor_dlc/rail road planter/railroadplanter.respawning.static.prefab	599,217	0.1295
+assets/prefabs/misc/decor_dlc/rail road planter/triangle_railroad_planter.deployed.prefab	925,409,185	0.07007,0.1938
+assets/prefabs/misc/decor_dlc/rockingchair/rockingchair.deployed.prefab	5501,1506,792,136,48	0.02782,0.05224,-,-
+assets/prefabs/misc/decor_dlc/rockingchair/skins/rockingchair.rockingchair2.deployed.prefab	4401,689,188,48	0.03966,-,-
+assets/prefabs/misc/decor_dlc/rockingchair/skins/rockingchair.rockingchair3.deployed.prefab	3305,868,434,193,48	0.01741,0.1051,-,-
+assets/prefabs/misc/decor_dlc/storagebarrel/storage_barrel_b.corpse.prefab	3647,1936,1458	0.004616,0.006792
+assets/prefabs/misc/decor_dlc/storagebarrel/storage_barrel_b.prefab	8580,3992,1918,124,50	0.002535,0.007438,0.06329,-
+assets/prefabs/misc/decor_dlc/storagebarrel/storage_barrel_c.corpse.prefab	6941,3607,1782	0.002937,0.1879
+assets/prefabs/misc/decor_dlc/storagebarrel/storage_barrel_c.prefab	13152,4995,1159,162,52	0.002787,0.01416,0.1214,-
+assets/prefabs/misc/decor_dlc/storagebarrel/unused_storage_barrel_a.prefab	7956,3192,723,65,50	0.00248,0.01648,-,-
+assets/prefabs/misc/decor_dlc/torchholder/torchholder.deployed.prefab	297,139,52,14	0.001789,0.01511,0.02531
+assets/prefabs/misc/deepseadwellings/bunkercannon.prefab	30741,12768,5075,1690	0.01366,-,-
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_a.prefab	127261,65915,22311,8347	0.01898,-,-
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_docks_boats_a.prefab	12953,4799,1768,943	0.01717,-,-
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_docks_boats_b.prefab	20329,12775,5085,1413,497	0.004551,0.01879,1.102,-
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_docks_large_a.prefab	93131,35389,12884,9098	0.01912,-,-
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_docks_small_a.prefab	25538,13850,1446	0.01912,-
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_docks_small_b.prefab	11078,2843,1397	0.03579,3.347
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_docks_small_c.prefab	11294,3020,1294	0.01455,-
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_ruins_b.prefab	258327,111063,43146,24483,16793	0.113,1.746,4.988,-
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_ruins_c.prefab	290309,135806,29721,21336,13258	0.8927,2.469,2.979,-
+assets/prefabs/misc/deepseadwellings/tropical_island_dwelling_ruins_d.prefab	318756,253232,114760,29629,16047	0.004955,1.272,2.469,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_a.prefab	134696,88753,70890,40663,31362	0.00494,0.01904,0.1577,3.125
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_b.prefab	72595,33999,5125,2697	0.01904,-,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_c.prefab	27422,13078,6859,4699	0.01904,0.06433,0.2762
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_d.prefab	98412,62778,31786,6935	0.0195,3.565,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_e.prefab	62756,21270,4835	1.217,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_f.prefab	308268,201514,77177,39607	0.004774,-,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_g.prefab	88018,56457,21974,17573,12836	0.006686,1.723,1.774,1.187
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_h.prefab	237388,173982,65310,41283	0.004957,3.579,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_double_i.prefab	234806,70066,38844,18467	-,-,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_a.prefab	88098,31533,10092,3687	0.016,1.782,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_b.prefab	68824,30589,14412	0.02693,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_c.prefab	113541,80810,40242,11089,5446	0.004496,0.01904,-,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_d.prefab	70761,48428,17823,8591	0.007019,2.438,2.187
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_e.prefab	71798,53312,27491,13871,4850	0.004068,0.4508,1.069,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_f.prefab	34576,13613,4787	0.01904,0.4236
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_g.prefab	75459,23277,15401	0.01904,0.3482
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_h.prefab	6491,654	0.4236
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_i.prefab	182639,117075,41259,23110	0.004678,-,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_j.prefab	24148,8916,3792	0.03984,0.6777
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_k.prefab	116097,91121,31633,13703,7214	0.004957,2.495,-,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_l.prefab	53557,12517,5729	-,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_m.prefab	89880,65014,27138,16184	0.0118,2.463,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_n.prefab	205483,156524,80176,34082,18281	0.005947,0.01904,1.235,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_o.prefab	30271,18707,9610,5925	0.004728,0.01904,0.2969
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_p.prefab	102939,26349,15952,7436	1.742,-,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_q.prefab	82734,41955,7524	-,-
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_r.prefab	50450,40118,29040,7711,3568	0.004887,0.01898,1.137,2.336
+assets/prefabs/misc/desertbasedwelling/desert_dwelling_single_s.prefab	32205,22836,4642	0.1108,1.169
+assets/prefabs/misc/divesite/divesite_a.prefab	42567,18226	0.04826
+assets/prefabs/misc/divesite/divesite_b.prefab	35320,27610,5501	0.01843,0.292
+assets/prefabs/misc/divesite/divesite_c.prefab	42583,18242	0.04826
+assets/prefabs/misc/divesite/divesite_d.prefab	241635,62310,20100	0.07887,0.2841
+assets/prefabs/misc/divesite/divesite_e.prefab	210099,53767,28282,22518	0.07887,0.305,1.21
+assets/prefabs/misc/divesite/divesite_f.prefab	272294,88101,22233,17087	0.07887,0.3033,1.189
+assets/prefabs/misc/divesite/oceanwreckbuoy.prefab	35429,12022,908	0.004808,0.4147
+assets/prefabs/misc/divesite/oceanwreckbuoy_deepseaportal.prefab	35429,12022,908	0.004808,0.4147
+assets/prefabs/misc/divesite/oceanwreckbuoysmall.prefab	17890,3468,450	0.07205,0.2453
+assets/prefabs/misc/dog_tags/dog_tags_blue_worldmodel.prefab	2188,80	-
+assets/prefabs/misc/dog_tags/dog_tags_plain_worldmodel.prefab	2188,80	-
+assets/prefabs/misc/dog_tags/dog_tags_red_worldmodel.prefab	2188,80	-
+assets/prefabs/misc/easter/bunny_hat/bunnyhat_wm.prefab	2624,1560,115	0.007474,-
+assets/prefabs/misc/easter/door_wreath/easter_door_wreath_deployed.prefab	10540,3248,508	0.0673,-
+assets/prefabs/misc/easter/easter basket/easter_basket.entity.prefab	2803,1400,45	0.001136,-
+assets/prefabs/misc/easter/egg_suit/egg.suit.wm.prefab	3002,201,72	-,-
+assets/prefabs/misc/easter/painted eggs/collectableegg.prefab	352,176,44	0.03107,-
+assets/prefabs/misc/food cache/food_cache_001.prefab	3726,1946,698	0.1069,0.217
+assets/prefabs/misc/food cache/food_cache_002.prefab	4636,1544,425	0.004435,0.1243
+assets/prefabs/misc/food cache/food_cache_003.prefab	9462,2535,1385	0.006272,0.02184
+assets/prefabs/misc/food cache/food_cache_004.prefab	3562,2560,1120,733	0.006272,0.03057,0.2365
+assets/prefabs/misc/food cache/food_cache_005.prefab	4653,685,436,94,52	0.004772,0.005659,0.3035,-
+assets/prefabs/misc/halloween/candies/collectablecandy.prefab	1787,889,590,141	0.002332,0.06232,-
+assets/prefabs/misc/halloween/candles/largecandleset.prefab	3331,1113,213	0.06113,-
+assets/prefabs/misc/halloween/candles/smallcandleset.prefab	1099,327,81,39	0.02048,-,-
+assets/prefabs/misc/halloween/carvablepumpkin/carvable.pumpkin.prefab	2269,1120,424,174	0.004844,0.01597,-
+assets/prefabs/misc/halloween/coffin/coffinstorage.corpse.prefab	444,242,98	0.0041,0.2404
+assets/prefabs/misc/halloween/coffin/coffinstorage.prefab	952,332,214,124	0.01648,0.1278,-
+assets/prefabs/misc/halloween/cursed_cauldron/cursedcauldron.deployed.prefab	17468,7072,3699	0.006464,-
+assets/prefabs/misc/halloween/deployablegravestone/gravestone.wood.deployed.prefab	630,141	0.07523
+assets/prefabs/misc/halloween/frankensteins_monster_01/frankensteins_monster_01_head_wm.prefab	4501,814,94	0.02761,-
+assets/prefabs/misc/halloween/frankensteins_monster_01/frankensteins_monster_01_legs_wm.prefab	3069,1269,198	0.03527,-
+assets/prefabs/misc/halloween/frankensteins_monster_01/frankensteins_monster_01_torso_wm.prefab	4346,1180,132,74	0.006192,0.1047,-
+assets/prefabs/misc/halloween/frankensteins_monster_02/frankensteins_monster_02_head_wm.prefab	4411,537,64	0.01292,-
+assets/prefabs/misc/halloween/frankensteins_monster_02/frankensteins_monster_02_legs_wm.prefab	4336,2509,338	0.004357,-
+assets/prefabs/misc/halloween/frankensteins_monster_02/frankensteins_monster_02_torso_wm.prefab	5374,2870,252,60	0.004533,-,-
+assets/prefabs/misc/halloween/frankensteins_monster_03/frankensteins_monster_03_head_wm.prefab	1290,322,52	0.008954,-
+assets/prefabs/misc/halloween/frankensteins_monster_03/frankensteins_monster_03_legs_wm.prefab	5270,649,168,48	0.05044,0.09364,0.1391
+assets/prefabs/misc/halloween/frankensteins_monster_03/frankensteins_monster_03_torso_wm.prefab	7615,1956,567,124,72	0.06788,0.1527,-,-
+assets/prefabs/misc/halloween/graveyard_fence/graveyardfence.prefab	5146,1294,258	0.007621,0.07492
+assets/prefabs/misc/halloween/pumpkin_bucket/pumpkin_basket.entity.prefab	1804,268,98	-,-
+assets/prefabs/misc/halloween/scarecrow/scarecrow.deployed.prefab	7512,956,316,166	0.02129,0.1987,-
+assets/prefabs/misc/halloween/skull spikes/skins/skullspikes.candles.deployed.prefab	10852,246	-
+assets/prefabs/misc/halloween/skull spikes/skins/skullspikes.pumpkin.deployed.prefab	8327,186	0.06511
+assets/prefabs/misc/halloween/skull spikes/skullspikes.deployed.prefab	8421,172	0.08892
+assets/prefabs/misc/halloween/skull_fire_pit/skull_fire_pit.prefab	6390,4976,1080,490	0.001838,-,-
+assets/prefabs/misc/halloween/trophy skulls/skins/skulltrophy.jar.deployed.prefab	4624,104	-
+assets/prefabs/misc/halloween/trophy skulls/skins/skulltrophy.jar2.deployed.prefab	5576,115	0.06807
+assets/prefabs/misc/halloween/trophy skulls/skins/skulltrophy.table.deployed.prefab	3459,202,101	-,-
+assets/prefabs/misc/halloween/trophy skulls/skulltrophy.deployed.prefab	1906,92	-
+assets/prefabs/misc/id_tags/id_tags_blue.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_gray.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_green.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_lavender.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_mint.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_orange.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_pink.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_purple.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_red.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_white.prefab	1080,36	-
+assets/prefabs/misc/id_tags/id_tags_yellow.prefab	1080,36	-
+assets/prefabs/misc/item drop/item_drop.prefab	1541,878,128,32	0.003839,-,-
+assets/prefabs/misc/item drop/item_drop_backpack.prefab	9062,4886,2708,1534	0.003013,0.06027,-
+assets/prefabs/misc/item drop/item_drop_buoyant.prefab	2394,1650,324,82	0.002525,0.02373,0.08003
+assets/prefabs/misc/junkpile/junkpile_a.prefab	17879,13700,3235,1553	0.01665,0.6026,0.7302
+assets/prefabs/misc/junkpile/junkpile_b.prefab	26170,18176,1632,808	0.01946,1.243,1.062
+assets/prefabs/misc/junkpile/junkpile_c.prefab	9584,2521,1113	0.07109,0.2655
+assets/prefabs/misc/junkpile/junkpile_d.prefab	15097,7175,1045,689	0.01865,1.137,1.137
+assets/prefabs/misc/junkpile/junkpile_e.prefab	22660,15899,1057,701	0.01901,1.137,1.137
+assets/prefabs/misc/junkpile/junkpile_f.prefab	20382,15396,853,497	0.01901,1.608,1.062
+assets/prefabs/misc/junkpile/junkpile_g.prefab	48033,26945,3252	1.264,1.18
+assets/prefabs/misc/junkpile/junkpile_h.prefab	29346,15023,3370,1907	0.01901,0.8935,0.8344
+assets/prefabs/misc/junkpile/junkpile_i.prefab	38925,31132,11888,4355,2049	0.004124,0.01901,0.8936,0.8581
+assets/prefabs/misc/junkpile/junkpile_j.prefab	41285,23424,10035,4473,1942	0.004124,0.01795,0.07898,0.3034
+assets/prefabs/misc/junkpile_water/junkpile_water_a.prefab	18581,13481,6034,4002	0.004927,0.01755,-
+assets/prefabs/misc/junkpile_water/junkpile_water_b.prefab	34017,19810,9020	0.01755,-
+assets/prefabs/misc/junkpile_water/junkpile_water_c.prefab	34040,26940,10149,5096	0.004927,0.01755,-
+assets/prefabs/misc/kick/kick gems/kickgems_worldmodel.prefab	66,34	-
+assets/prefabs/misc/marketplace/drone.delivery.prefab	3079,1000,594,306	0.03823,0.0917,0.1649
+assets/prefabs/misc/marketplace/marketplace.prefab	59928,21849,8633,438	0.0145,-,-
+assets/prefabs/misc/medieval door skin/medieval.door.double.hinged.metal.prefab	11522,2723,517	0.004601,0.3173
+assets/prefabs/misc/medieval door skin/medieval.door.hinged.metal.prefab	4488,1001,188	0.004709,0.1135
+assets/prefabs/misc/mirror/frontiermirror.large.prefab	2501,368,203	0.004174,0.04611
+assets/prefabs/misc/mirror/frontiermirror.medium.prefab	5034,335,121	0.004434,0.09094
+assets/prefabs/misc/mirror/frontiermirror.small.prefab	2430,758,271,135	0.002983,0.008411,0.1122
+assets/prefabs/misc/mirror/frontiermirror.standing.prefab	4972,718,176,112	0.004353,0.03823,-
+assets/prefabs/misc/mirror/goldmirror.large.prefab	4724,2000,120	0.003689,0.03402
+assets/prefabs/misc/mirror/goldmirror.medium.prefab	2924,1340,120	0.002013,0.05108
+assets/prefabs/misc/mirror/goldmirror.small.prefab	2932,1346,120	0.002336,0.07469
+assets/prefabs/misc/mirror/goldmirror.standing.prefab	3836,1664,120	0.002093,-
+assets/prefabs/misc/mirror/lightupmirror.large.prefab	4668,2458,318	0.00127,0.01298
+assets/prefabs/misc/mirror/lightupmirror.medium.prefab	6024,2344,369	0.002907,0.02119
+assets/prefabs/misc/mirror/lightupmirror.small.prefab	4932,2020,268	0.003179,0.03512
+assets/prefabs/misc/mirror/lightupmirror.standing.prefab	6060,2472,330	0.003247,0.07348
+assets/prefabs/misc/mirror/scrapmirror.large.prefab	700,479,130	0.002072,0.01161
+assets/prefabs/misc/mirror/scrapmirror.medium.prefab	688,442,130	0.002908,0.01242
+assets/prefabs/misc/mirror/scrapmirror.small.prefab	676,433,130	0.003951,0.01483
+assets/prefabs/misc/mirror/scrapmirror.standing.prefab	700,457,130	0.003811,0.01309
+assets/prefabs/misc/mirror/woodmirror.large.prefab	244,92,52	0.003005,0.0211
+assets/prefabs/misc/mirror/woodmirror.medium.prefab	244,76,52	0.003392,0.0195
+assets/prefabs/misc/mirror/woodmirror.small.prefab	276,100,60	0.003903,0.01876
+assets/prefabs/misc/mirror/woodmirror.standing.prefab	472,208,60	0.002099,0.01974
+assets/prefabs/misc/parachute/parachuteunpacked.prefab	7560,3591,1346,170	0.05096,-,-
+assets/prefabs/misc/permstore/factorydoor/door.hinged.industrial.d.prefab	248,192	0.001271
+assets/prefabs/misc/permstore/industriallight/industrial.wall.lamp.blue.deployed.prefab	1242,402,198	0.004314,0.0317
+assets/prefabs/misc/permstore/industriallight/industrial.wall.lamp.deployed.prefab	1242,402,198	0.004314,0.0317
+assets/prefabs/misc/permstore/industriallight/industrial.wall.lamp.green.deployed.prefab	1242,402,198	0.004314,0.0317
+assets/prefabs/misc/permstore/industriallight/industrial.wall.lamp.red.deployed.prefab	1242,402,198	0.004314,0.0317
+assets/prefabs/misc/respawningplanters/planter.small.respawning.static.prefab	802,468,72	0.004738,-
+assets/prefabs/misc/simplelootbox.prefab	2998,70	0.03123
+assets/prefabs/misc/skull/skull.prefab	4140,358,48	0.02726,-
+assets/prefabs/misc/summer_dlc/abovegroundpool/abovegroundpool.deployed.prefab	5835,2261	1.62
+assets/prefabs/misc/summer_dlc/beach_chair/beachchair.deployed.prefab	3416,368,98	-,-
+assets/prefabs/misc/summer_dlc/beach_chair/beachparasol.deployed.prefab	2112,760,42	0.007863,0.1893
+assets/prefabs/misc/summer_dlc/beach_chair/beachtable.deployed.prefab	1065,70	0.01217
+assets/prefabs/misc/summer_dlc/beach_towel/beachtowel.deployed.corpse.prefab	1148,398,62	0.00576,0.1975
+assets/prefabs/misc/summer_dlc/beach_towel/beachtowel.deployed.prefab	1148,398,62	0.00576,0.1975
+assets/prefabs/misc/summer_dlc/boogie_board/boogieboard.deployed.prefab	324,162,24	0.003029,-
+assets/prefabs/misc/summer_dlc/inner_tube/innertube.deployed.prefab	2586,1292,308,62	0.003385,0.1279,-
+assets/prefabs/misc/summer_dlc/inner_tube/skins/innertube.horse.deployed.prefab	3935,1579,211,117	0.01038,-,-
+assets/prefabs/misc/summer_dlc/inner_tube/skins/innertube.unicorn.deployed.prefab	3935,1579,211,117	0.01055,-,-
+assets/prefabs/misc/summer_dlc/instantcamera/instant_camera.entity.prefab	1090,297,217	0.01542,0.0147
+assets/prefabs/misc/summer_dlc/paddling_pool/paddlingpool.deployed.prefab	2753,1063,147,53	0.1373,-,-
+assets/prefabs/misc/supply drop/supply_drop.prefab	25879,14016,6327	0.003154,0.04259
+assets/prefabs/misc/trophy/trophy.deployed.prefab	1726,603,87,31	0.003895,0.07678,-
+assets/prefabs/misc/trophy_2023/trophy_2023.deployed.prefab	1387,267,91	0.04525,-
+assets/prefabs/misc/tunneldwelling/tunnel_dwelling_a.prefab	18986,10674,4216,3282	0.004057,0.02561,0.07767
+assets/prefabs/misc/tunneldwelling/tunnel_dwelling_b.prefab	5979,2893,1195	0.07338,0.7077
+assets/prefabs/misc/tunneldwelling/tunnel_dwelling_c.prefab	7199,2212,1738	0.008093,0.3906
+assets/prefabs/misc/tunneldwelling/tunnel_dwelling_d.prefab	11254,8464,4282,3350,1729	0.004663,0.01651,0.04187,0.2023
+assets/prefabs/misc/tunneldwelling/tunnel_dwelling_e.prefab	34646,26985,8104,5305	0.004606,0.01847,-
+assets/prefabs/misc/tunneldwelling/tunnel_dwelling_f.prefab	16567,12306,6374,3504,2410	0.004154,0.01955,0.4737,0.3588
+assets/prefabs/misc/tunneldwelling/tunnel_dwelling_g.prefab	30349,17260,9509,7595	0.004832,0.0391,0.3539
+assets/prefabs/misc/tunneldwelling/tunnel_dwelling_h.prefab	10223,7300,3996,1730	0.004706,0.01982,0.06081
+assets/prefabs/misc/tunneldwelling/tunnellootstrip_a.prefab	4707,2955,1874,866	0.00494,0.006588,0.7812
+assets/prefabs/misc/twitch/hex-a-gone/hexagontile_blue.entity.prefab	1668,966,182	-,-
+assets/prefabs/misc/twitch/hex-a-gone/hexagontile_green.entity.prefab	1668,482,182	-,-
+assets/prefabs/misc/twitch/hex-a-gone/hexagontile_purple.entity.prefab	1668,966,182	-,-
+assets/prefabs/misc/twitch/hex-a-gone/hexagontile_red.entity.prefab	1668,482,182	-,-
+assets/prefabs/misc/twitch/hex-a-gone/hexagontile_yellow.entity.prefab	1668,966,182	-,-
+assets/prefabs/misc/twitch/hobobarrel/hobobarrel.deployed.prefab	8264,1670,340,148	0.004229,0.03622,-
+assets/prefabs/misc/twitch/industrialdoora/door.hinged.industrial.a.prefab	268,212	0.001271
+assets/prefabs/misc/twitch/twitch_rivals_2023_desk/twitchrivals2023_desk.prefab	20195,6340,863	0.01267,0.2018
+assets/prefabs/misc/twitch_rivals_flag/wm_twitch_rivals_flag.prefab	1824,646,89	0.004195,0.1672
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_a.prefab	6562,1285,492	0.1641,0.2219
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_b.prefab	6084,4663,594	0.01496,0.05824
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_c.prefab	4851,3602,1075,847	0.004703,0.01784,0.03561
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_d.prefab	5993,4384,432	0.07437,0.1427
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_a.prefab	3890,837,232	0.1487,0.2219
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_b.prefab	7815,4909,840	0.009296,0.1647
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_c.prefab	3461,1931,839,611	0.004703,0.01784,0.03561
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_d.prefab	963,419	0.009296
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_e.prefab	3454,2662,1035	0.003496,0.00889
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_f.prefab	1486,926,382	0.04761,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_g.prefab	660,308,154,92	0.003188,0.05334,0.1528
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_h.prefab	7870,1969,1049	0.01674,0.0932
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_i.prefab	5528,3394,1234	0.002524,0.01766
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_j.prefab	4976,2836,406	0.001554,0.1842
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_k.prefab	11676,9054,5940,1983,851	0.004775,0.0162,0.1482,0.2087
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_deep_l.prefab	19201,5911,2931,715	0.003432,0.009296,0.3154
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_e.prefab	2295,1326,782	0.003496,0.009296
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_f.prefab	8899,4524,1908,1072	0.005084,0.05058,0.1711
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_g.prefab	3102,1926,972,682	0.004092,0.01334,0.03098
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_h.prefab	6828,5150,3583,758	0.003281,0.06694,0.1845
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_i.prefab	1247,513	0.009296
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_j.prefab	5283,2626,485	0.002661,0.2605
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_k.prefab	12668,9891,5978,2021,889	0.004775,0.0162,0.1482,0.4175
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corner_l.prefab	24461,14248,4280,689	0.003432,0.1575,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corridor_a.prefab	36229,26239,8751,3219	0.004916,0.3124,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_corridor_b.prefab	18941,12947,3982,2884	0.004276,0.525,0.5621
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_a.prefab	9787,6366,3831,1146	0.004879,0.03061,0.1845
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_b.prefab	10158,6845,2183,1512	0.003281,0.4217,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_c.prefab	17234,8788,2196,1210	0.004809,0.2838,0.3189
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_d.prefab	9083,1622,784	0.2004,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_a.prefab	9268,6153,1603,1213	0.003957,0.01641,0.1186
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_b.prefab	8341,6388,1815,1284	0.001708,-,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_c.prefab	18415,9494,2243,1050	0.006801,0.3693,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_d.prefab	9083,1622,784	0.2004,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_e.prefab	7556,3909,2821,862	0.006952,0.04226,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_f.prefab	8884,5006,2139,471	0.004494,0.02256,0.3092
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_deep_g.prefab	13009,8843,4245,719,551	0.004494,0.1276,0.4439,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_e.prefab	7877,3818,3012,732	0.007065,0.04226,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_f.prefab	7971,4549,559	0.08181,0.1546
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_300_edge_g.prefab	8244,4319,1053	0.009296,0.05549
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corner_a.prefab	59972,17439,8627,1428	0.004522,0.01229,0.6307
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corner_b.prefab	16074,3958,1702	0.01969,0.2014
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corner_c.prefab	12347,7804,2443,1423	0.004328,0.05522,0.2898
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corner_d.prefab	5543,3632,1944,1088	0.004166,0.01641,0.3536
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corner_e.prefab	21589,15145,5660,2469	0.004983,0.03758,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corner_f.prefab	19235,13116,7335,3700,2677	0.004051,0.01879,0.3506,0.6144
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corridor_a.prefab	55627,44077,16705,3902	0.006801,0.3124,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corridor_b.prefab	50378,12175,3479	0.3124,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corridor_double_a.prefab	4695,2258,905,473	0.004522,0.05839,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corridor_double_b.prefab	6192,3351,1566	0.01809,0.0253
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corridor_double_c.prefab	12787,7038,3120,2255,1779	0.008682,0.01911,0.1968,0.25
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_corridor_double_d.prefab	5802,2513,1561	0.009296,0.1768
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_edge_a.prefab	21387,12297,5391,2758	0.004996,0.3088,-
+assets/prefabs/misc/underwaterlabsdwelling/underwaterlab_dwelling_600_edge_b.prefab	23320,7438,2348	0.5285,-
+assets/prefabs/misc/xmas/advent_calendar/advendcalendar.deployed.prefab	5593,2283	0.01955
+assets/prefabs/misc/xmas/candy cane club/candy_cane.projectile.prefab	2688,100,49	0.03233,-
+assets/prefabs/misc/xmas/christmas_lights/xmas.lightstring.deployed.prefab	494,62	0.07029
+assets/prefabs/misc/xmas/doorgarland/doorgarland.deployed.prefab	4594,2180,404	0.2719,-
+assets/prefabs/misc/xmas/double_doorgarland/double_doorgarland.deployed.prefab	4676,2028,100	0.2496,-
+assets/prefabs/misc/xmas/giant_candy_cane/giantcandycane.deployed.prefab	2868,1434,258,63	0.02306,0.2743,-
+assets/prefabs/misc/xmas/giftbox/giftbox_loot.prefab	656,327,163,88,54	0.003377,0.1049,0.1441,-
+assets/prefabs/misc/xmas/icewalls/icewall.prefab	1189,592,266,146,92	0.1565,0.3285,-,-
+assets/prefabs/misc/xmas/icewalls/wall.external.high.ice.prefab	1189,267,145	0.5356,-
+assets/prefabs/misc/xmas/lollipop_bundle/giantlollipops.deployed.prefab	1312,656,116,70	0.006984,-,-
+assets/prefabs/misc/xmas/neon_sign/sign.neon.125x125.prefab	2392,408,54	0.009917,0.262
+assets/prefabs/misc/xmas/neon_sign/sign.neon.125x215.animated.prefab	2718,110	-
+assets/prefabs/misc/xmas/neon_sign/sign.neon.125x215.prefab	2464,55	-
+assets/prefabs/misc/xmas/neon_sign/sign.neon.xl.animated.prefab	3397,805,119	0.01561,0.4042
+assets/prefabs/misc/xmas/neon_sign/sign.neon.xl.prefab	2908,746,60	0.01561,0.4042
+assets/prefabs/misc/xmas/pookie/pookie_deployed.prefab	668,334	0.02978
+assets/prefabs/misc/xmas/poweredlights/xmas.advanced.lights.deployed.prefab	481,250,51	0.00131,0.0152
+assets/prefabs/misc/xmas/poweredlights/xmas_bulb.prefab	134,66	0.005315
+assets/prefabs/misc/xmas/sled/skins/sled.deployed.xmas.prefab	6532,3612,865,638	0.01842,0.1278,-
+assets/prefabs/misc/xmas/sled/sled.deployed.prefab	2572,1491,336	0.01624,0.1807
+assets/prefabs/misc/xmas/sleigh/presentdrop.prefab	736,364,182	0.1175,0.225
+assets/prefabs/misc/xmas/sleigh/santasleigh.prefab	14740,9332,3959	0.01715,0.2122
+assets/prefabs/misc/xmas/snow_machine/models/snowmachine.prefab	782,390,176,116	0.003557,0.09005,-
+assets/prefabs/misc/xmas/snowball/snowball.projectile.prefab	768,192,48	0.006618,-
+assets/prefabs/misc/xmas/snowballgun/snowballgunbullet.prefab	768,192,48	0.01059,-
+assets/prefabs/misc/xmas/snowman/snowman.deployed.prefab	6671,4593,1627,510	0.003404,0.006788,0.1161
+assets/prefabs/misc/xmas/stockings/stocking_large_deployed.prefab	692,356,188,148	0.008238,0.07246,-
+assets/prefabs/misc/xmas/stockings/stocking_small_deployed.prefab	600,310,92	0.006561,-
+assets/prefabs/misc/xmas/wearable/gingerbreadman/gibs.gingerbreadman.prefab	8896,3706,2162	0.00488,0.04617
+assets/prefabs/misc/xmas/wearable/gingerbreadman/gibs.gingerbreadwoman.prefab	10798,4732,2047	0.004703,0.07383
+assets/prefabs/misc/xmas/wearable/santahat/santahat_worldmodel.prefab	1851,123	-
+assets/prefabs/misc/xmas/wearable/snowman_helmet/snowman_helmet_wm.prefab	5590,2847,253	0.002706,-
+assets/prefabs/misc/xmas/windowgarland/windowgarland.deployed.prefab	3854,1838,440	0.2359,-
+assets/prefabs/misc/xmas/wreath/christmas_door_wreath_deployed.prefab	3172,1396,230,154	0.02456,-,-
+assets/prefabs/misc/xmas/xmastree/xmas_tree.deployed.prefab	9941,5067,3520,1237	0.009701,0.09324,-
+assets/prefabs/misc/xmas/xmastree/xmas_tree_a.deployed.prefab	1441,498	0.395
+assets/prefabs/npc/autoturret/autoturret_deployed.prefab	6313,3172,1231	0.003673,0.02458
+assets/prefabs/npc/autoturret/autoturret_workshop.prefab	8719,3554,1893,1110	0.03709,0.04916,-
+assets/prefabs/npc/cargo plane/cargo_plane.prefab	3222,1634,901	0.05182,0.1685
+assets/prefabs/npc/patrol helicopter/patrolhelicopter.prefab	32058,22049,8243,4678,3044	0.002714,0.01475,0.2088,-
+assets/prefabs/npc/sam_site_turret/rocket_sam.prefab	4353,1136,470	0.01188,0.06538
+assets/prefabs/npc/sam_site_turret/sam_ammo.prefab	6528,2133,1410	0.01845,0.06538
+assets/prefabs/npc/sam_site_turret/sam_site_turret_deployed.prefab	4800,3267,2294,805,314	0.004301,0.01593,0.05133,0.2314
+assets/prefabs/npc/sam_site_turret/sam_static.prefab	4688,3155,2182,693,202	0.004301,0.01593,0.05133,0.2314
+assets/prefabs/tools/lumberjack_tools/concrete_hatchet.projectile.prefab	2983,104,78	0.03318,-
+assets/prefabs/tools/lumberjack_tools/concrete_pickaxe.projectile.prefab	2212,87,19	0.05637,-
+assets/prefabs/tools/lumberjack_tools/lumberjack_axe.projectile.prefab	1467,220,138	0.01629,-
+assets/prefabs/tools/lumberjack_tools/lumberjack_pick.projectile.prefab	529,57,30	0.01965,-
+assets/prefabs/tools/shovel/shovel.projectile.prefab	494,132,65	0.01118,0.03933
+assets/prefabs/tools/smoke grenade/grenade.smoke.deployed.prefab	1312,502,72	0.002085,-
+assets/prefabs/tools/supply signal/grenade.supplysignal.deployed.prefab	1312,502,72	0.002085,-
+assets/prefabs/weapons/beancan grenade/grenade.beancan.deployed.prefab	1000,200,64	0.01243,-
+assets/prefabs/weapons/bone club/boneclub.projectile.prefab	1490,500,50	0.01353,-
+assets/prefabs/weapons/bone knife/boneknife.projectile.prefab	944,100,50	-,0.03263
+assets/prefabs/weapons/bone knife/skins/obsidian knife/bone.knife.obsidian.projectile.prefab	504,90,24	0.02148,-
+assets/prefabs/weapons/cleaver big/salvaged_cleaver.projectile.prefab	4586,334,171,104,38	0.02287,-,-,-
+assets/prefabs/weapons/diverhatchet/diver_hatchet.projectile.prefab	5397,191	0.03151
+assets/prefabs/weapons/f1 grenade/grenade.f1.deployed.prefab	592,296,74	0.002265,-
+assets/prefabs/weapons/frontier hatchet/frontier_hatchet.projectile.prefab	27767,3312,308	0.007491,0.04746
+assets/prefabs/weapons/halloween/baseballbat/mace.baseballbat.projectile.prefab	14792,7557,50	0.01072,0.08296
+assets/prefabs/weapons/halloween/butcher knife/butcherknife.projectile.prefab	372,50	-
+assets/prefabs/weapons/halloween/pitchfork/pitchfork.projectile.prefab	694,172,50	0.01868,0.1802
+assets/prefabs/weapons/halloween/sickle/sickle.projectile.prefab	404,80,46	0.02303,0.0546
+assets/prefabs/weapons/halloween/skull_halloween/skull.projectile.prefab	4140,358,48	0.01371,-
+assets/prefabs/weapons/halloween/vampirestake/vampirestake.projectile.prefab	326,54	-
+assets/prefabs/weapons/hatchet/hatchet.projectile.prefab	478,50	0.02248
+assets/prefabs/weapons/knife/knife.combat.projectile.prefab	1180,44	-
+assets/prefabs/weapons/knife/skins/sunkenknife/sunkenknife.projectile.prefab	428,168,84	0.01185,-
+assets/prefabs/weapons/mace/mace.projectile.prefab	1208,337,108,79,35	0.02515,0.04731,0.06725,-
+assets/prefabs/weapons/machete/machete.projectile.prefab	2490,1266,62,22	0.003942,0.006854,0.05472
+assets/prefabs/weapons/paddle/paddle.projectile.prefab	3870,2140,63	0.08975,-
+assets/prefabs/weapons/pickaxe/pickaxe.projectile.prefab	342,162,42	0.001919,0.06981
+assets/prefabs/weapons/rock/rock.projectile.prefab	1914,122,50	-,-
+assets/prefabs/weapons/rock/skins/rock_a_jungle/rock.a.jungle.projectile.prefab	3393,1695,204	0.008645,-
+assets/prefabs/weapons/salvaged_axe/axe_salvaged.projectile.prefab	4843,2421,10	0.001088,-
+assets/prefabs/weapons/salvaged_hammer/hammer_salvaged.projectile.prefab	6615,2530	0.004469
+assets/prefabs/weapons/salvaged_icepick/icepick_salvaged.projectile.prefab	1401,98,72	-,0.02946
+assets/prefabs/weapons/satchelcharge/explosive.satchel.deployed.prefab	3949,1972,24	0.002238,-
+assets/prefabs/weapons/stone hatchet/hatchet_stone.projectile.prefab	3055,99	0.0361
+assets/prefabs/weapons/stone pickaxe/stone_pickaxe.projectile.prefab	1326,100,44	0.01833,-
+assets/prefabs/weapons/stone spear/stone_spear.projectile.prefab	1894,64,36	0.04255,0.06888
+assets/prefabs/weapons/sword big/longsword.projectile.prefab	999,481,20	0.00465,-
+assets/prefabs/weapons/sword/salvaged_sword.projectile.prefab	1279,100,2	0.004172,-
+assets/prefabs/weapons/wooden spear/wooden_spear.projectile.prefab	328,62	0.03775

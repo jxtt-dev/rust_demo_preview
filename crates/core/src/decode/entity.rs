@@ -207,11 +207,11 @@ pub(super) fn decode_entities(
                 components.inventory = output.inventory;
                 components.metabolism = output.metabolism;
                 components.model_state = output.model_state;
-                components.player = Some(output.player);
-                components.affiliation = Some(output.affiliation);
+                components.player = Some(Box::new(output.player));
+                components.affiliation = Some(Box::new(output.affiliation));
                 components.held_item = Some(output.held_item);
-                components.equipment = Some(output.equipment);
-                components.progression = Some(output.progression);
+                components.equipment = Some(Box::new(output.equipment));
+                components.progression = Some(Box::new(output.progression));
                 components.misc = Some(output.misc);
             }
             4 => {
@@ -252,7 +252,8 @@ pub(super) fn decode_entities(
             }
             17 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.base_projectile = Some(decode_base_projectile(session, &mut child)?);
+                components.base_projectile =
+                    Some(Box::new(decode_base_projectile(session, &mut child)?));
             }
             22 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
@@ -268,15 +269,15 @@ pub(super) fn decode_entities(
             }
             29 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.base_vehicle = Some(decode_base_vehicle(session, &mut child)?);
+                components.base_vehicle = Some(Box::new(decode_base_vehicle(session, &mut child)?));
             }
             30 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.helicopter = Some(decode_helicopter(session, &mut child)?);
+                components.helicopter = Some(Box::new(decode_helicopter(session, &mut child)?));
             }
             44 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.motor_boat = Some(decode_motor_boat(session, &mut child)?);
+                components.motor_boat = Some(Box::new(decode_motor_boat(session, &mut child)?));
             }
             45 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
@@ -284,15 +285,16 @@ pub(super) fn decode_entities(
             }
             48 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.hot_air_balloon = Some(decode_hot_air_balloon(session, &mut child)?);
+                components.hot_air_balloon =
+                    Some(Box::new(decode_hot_air_balloon(session, &mut child)?));
             }
             49 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.sam_site = Some(decode_sam_site(session, &mut child)?);
+                components.sam_site = Some(Box::new(decode_sam_site(session, &mut child)?));
             }
             52 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.mini_copter = Some(decode_mini_copter(session, &mut child)?);
+                components.mini_copter = Some(Box::new(decode_mini_copter(session, &mut child)?));
             }
             53 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
@@ -306,7 +308,7 @@ pub(super) fn decode_entities(
             }
             62 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.modular_car = Some(decode_modular_car(session, &mut child)?);
+                components.modular_car = Some(Box::new(decode_modular_car(session, &mut child)?));
             }
             64 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
@@ -314,7 +316,8 @@ pub(super) fn decode_entities(
             }
             65 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.engine_storage = Some(decode_engine_storage(session, &mut child)?);
+                components.engine_storage =
+                    Some(Box::new(decode_engine_storage(session, &mut child)?));
             }
             70 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
@@ -322,54 +325,56 @@ pub(super) fn decode_entities(
             }
             84 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.train_engine = Some(decode_train_engine(session, &mut child)?);
+                components.train_engine = Some(Box::new(decode_train_engine(session, &mut child)?));
             }
             90 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.submarine = Some(decode_submarine(session, &mut child)?);
+                components.submarine = Some(Box::new(decode_submarine(session, &mut child)?));
             }
             91 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
                 components.sleeping_bag_camper =
-                    Some(decode_sleeping_bag_camper(session, &mut child)?);
+                    Some(Box::new(decode_sleeping_bag_camper(session, &mut child)?));
             }
             92 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.camper_module = Some(decode_camper_module(session, &mut child)?);
+                components.camper_module =
+                    Some(Box::new(decode_camper_module(session, &mut child)?));
             }
             96 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.mlrs = Some(decode_mlrs(session, &mut child)?);
+                components.mlrs = Some(Box::new(decode_mlrs(session, &mut child)?));
             }
             99 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.snowmobile = Some(decode_snowmobile(session, &mut child)?);
+                components.snowmobile = Some(Box::new(decode_snowmobile(session, &mut child)?));
             }
             102 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.cargo_plane = Some(decode_cargo_plane(session, &mut child)?);
+                components.cargo_plane = Some(Box::new(decode_cargo_plane(session, &mut child)?));
             }
             106 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.base_train = Some(decode_base_train(session, &mut child)?);
+                components.base_train = Some(Box::new(decode_base_train(session, &mut child)?));
             }
             119 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.timed_explosive = Some(decode_timed_explosive(session, &mut child)?);
+                components.timed_explosive =
+                    Some(Box::new(decode_timed_explosive(session, &mut child)?));
             }
             122 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.attack_heli = Some(decode_attack_heli(session, &mut child)?);
+                components.attack_heli = Some(Box::new(decode_attack_heli(session, &mut child)?));
             }
             123 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
                 components.attack_heli_turret =
-                    Some(decode_attack_heli_turret(session, &mut child)?);
+                    Some(Box::new(decode_attack_heli_turret(session, &mut child)?));
             }
             124 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
                 components.attack_heli_rockets =
-                    Some(decode_attack_heli_rockets(session, &mut child)?);
+                    Some(Box::new(decode_attack_heli_rockets(session, &mut child)?));
             }
             125 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
@@ -377,16 +382,18 @@ pub(super) fn decode_entities(
             }
             127 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.diesel_engine = Some(decode_diesel_engine(session, &mut child)?);
+                components.diesel_engine =
+                    Some(Box::new(decode_diesel_engine(session, &mut child)?));
             }
             168 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.bike = Some(decode_bike(session, &mut child)?);
+                components.bike = Some(Box::new(decode_bike(session, &mut child)?));
             }
             169 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.diver_propulsion_vehicle =
-                    Some(decode_diver_propulsion_vehicle(session, &mut child)?);
+                components.diver_propulsion_vehicle = Some(Box::new(
+                    decode_diver_propulsion_vehicle(session, &mut child)?,
+                ));
             }
             181 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
@@ -394,19 +401,20 @@ pub(super) fn decode_entities(
             }
             184 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.catapult = Some(decode_catapult(session, &mut child)?);
+                components.catapult = Some(Box::new(decode_catapult(session, &mut child)?));
             }
             186 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.ballista = Some(decode_ballista(session, &mut child)?);
+                components.ballista = Some(Box::new(decode_ballista(session, &mut child)?));
             }
             187 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.ballista_gun = Some(decode_ballista_gun(session, &mut child)?);
+                components.ballista_gun = Some(Box::new(decode_ballista_gun(session, &mut child)?));
             }
             188 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.battering_ram = Some(decode_battering_ram(session, &mut child)?);
+                components.battering_ram =
+                    Some(Box::new(decode_battering_ram(session, &mut child)?));
             }
             194 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
@@ -418,19 +426,21 @@ pub(super) fn decode_entities(
             }
             211 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.base_mountable = Some(decode_base_mountable(session, &mut child)?);
+                components.base_mountable =
+                    Some(Box::new(decode_base_mountable(session, &mut child)?));
             }
             212 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.small_engine = Some(decode_small_engine(session, &mut child)?);
+                components.small_engine = Some(Box::new(decode_small_engine(session, &mut child)?));
             }
             213 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.player_boat = Some(decode_player_boat(session, &mut child)?);
+                components.player_boat = Some(Box::new(decode_player_boat(session, &mut child)?));
             }
             214 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;
-                components.steering_wheel = Some(decode_steering_wheel(session, &mut child)?);
+                components.steering_wheel =
+                    Some(Box::new(decode_steering_wheel(session, &mut child)?));
             }
             220 => {
                 let mut child = component_child(reader, &mut seen, field, wire)?;

@@ -26,6 +26,8 @@ pub(crate) struct ShardBuilder {
     pub(crate) index: Vec<TimelineEntry>,
     /// Pending bytes.
     buffer: Vec<u8>,
+    /// Empty allocation that takes over from `buffer` at the next seal.
+    spare: Vec<u8>,
     /// Pending record count.
     count: u64,
     /// First pending record time in milliseconds.
@@ -48,6 +50,7 @@ impl ShardBuilder {
             label,
             index: Vec::new(),
             buffer: Vec::new(),
+            spare: Vec::new(),
             count: 0,
             first_t_ms: 0,
             first_seq: 0,
@@ -55,6 +58,12 @@ impl ShardBuilder {
             last_seq: 0,
             has_first: false,
         }
+    }
+
+    /// The buffer that the next seal switches to, so that the writer can give
+    /// it an allocation to fill.
+    pub(crate) fn spare_mut(&mut self) -> &mut Vec<u8> {
+        &mut self.spare
     }
 
     /// Append one pre-terminated JSONL line (`encoded` already ends with `\n`).
@@ -159,7 +168,7 @@ impl ShardBuilder {
             return Ok(None);
         }
         let path = format!("{}/{:06}.jsonl", self.prefix, self.index.len());
-        let bytes = std::mem::take(&mut self.buffer);
+        let bytes = std::mem::replace(&mut self.buffer, std::mem::take(&mut self.spare));
         let item = TimelineEntry {
             path: path.clone(),
             bytes: bytes.len() as u64,

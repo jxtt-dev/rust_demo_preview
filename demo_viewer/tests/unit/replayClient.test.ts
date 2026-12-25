@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { ReplayClient, type ReplayClientEvent } from '../../src/replay/replayClient.ts';
-import type { Manifest, PlayerCatalog, Snapshot, WorkerReply, WorkerRequest } from '../../src/replay/types.ts';
+import type { AdvanceDelta, EntityState, Manifest, PlayerCatalog, Snapshot, WorkerReply, WorkerRequest } from '../../src/replay/types.ts';
 
 class FakeWorker {
   static instances: FakeWorker[] = [];
@@ -41,6 +41,7 @@ const manifestStub: Manifest = {
 };
 const playerStub: PlayerCatalog = { players: [] };
 const snapshotStub: Snapshot = { tMs: 0, afterSeq: 0, entities: [], chat: [], endpoints: [], activity: [] };
+const seekReply = (tMs: number, changed: EntityState[] = [], removed: string[] = []): AdvanceDelta => ({ tMs, afterSeq: 0, changed, removed, chat: [], endpoints: [], activity: [] });
 const readyReply = (generation: number): WorkerReply => ({ type: 'ready', generation, manifest: manifestStub, terrain: null, snapshot: snapshotStub, players: playerStub });
 
 const ORIGINAL_WORKER = (globalThis as { Worker?: unknown }).Worker;
@@ -133,10 +134,58 @@ test('only the latest seek snapshot is delivered', t => {
   assert.equal(second.tMs, 200);
   assert.equal(second.generation > first.generation, true);
 
-  a.emit({ type: 'snapshot', generation: first.generation, snapshot: snapshotStub });
+  a.emit({ type: 'snapshot', generation: first.generation, delta: seekReply(0) });
   assert.deepEqual(events, [], 'the superseded seek snapshot must be dropped');
-  a.emit({ type: 'snapshot', generation: second.generation, snapshot: { ...snapshotStub, tMs: 200 } });
+  a.emit({ type: 'snapshot', generation: second.generation, delta: seekReply(200) });
   assert.deepEqual(events, [{ type: 'snapshot', snapshot: { ...snapshotStub, tMs: 200 } }], 'only the latest seek snapshot is delivered');
+});
+
+test('a dropped reply still updates the rows of the next snapshot', t => {
+  installWorker(t);
+  const client = new ReplayClient();
+  const events: ReplayClientEvent[] = [];
+  client.subscribe(event => events.push(event));
+  client.open(blob);
+  const a = FakeWorker.instances[0];
+  const row = (entity: string, group: number): EntityState => ({ entity, components: { network: { prefabId: null, group } } });
+  const one = row('1:0', 1);
+  a.emit({ ...readyReply(client.gate.generation), snapshot: { ...snapshotStub, entities: [one, row('2:0', 1)] } } as WorkerReply);
+
+  client.seek(100);
+  const stale = client.gate.generation;
+  client.seek(200);
+  a.emit({ type: 'snapshot', generation: stale, delta: seekReply(100, [row('3:0', 1)], ['2:0']) });
+  a.emit({ type: 'advance', generation: stale, delta: seekReply(110, [row('3:0', 2)]) });
+  a.emit({ type: 'snapshot', generation: client.gate.generation, delta: seekReply(200, [row('4:0', 1)]) });
+  const last = events.at(-1);
+  assert.ok(last?.type === 'snapshot' && events.length === 2);
+  assert.deepEqual(last.snapshot.entities, [one, row('3:0', 2), row('4:0', 1)]);
+  assert.equal(last.snapshot.entities[0], one, 'an unchanged row keeps its object');
+});
+
+test('rows that come ahead belong to the next state', t => {
+  installWorker(t);
+  const client = new ReplayClient();
+  const events: ReplayClientEvent[] = [];
+  client.subscribe(event => events.push(event));
+  client.open(blob);
+  const a = FakeWorker.instances[0], generation = client.gate.generation;
+  const row = (entity: string, group = 0): EntityState => ({ entity, components: { network: { prefabId: null, group } } });
+  const ahead = (...rows: EntityState[]): void => a.emit({ type: 'rows', rows });
+  ahead(row('1:0'), row('2:0'));
+  ahead(row('3:0'));
+  a.emit({ ...readyReply(generation), snapshot: { ...snapshotStub, entities: [row('4:0')] } } as WorkerReply);
+  ahead(row('1:0', 1));
+  a.emit({ type: 'advance', generation, delta: seekReply(5, [row('5:0')], ['2:0']) });
+  a.emit({ type: 'advance', generation, delta: seekReply(6) });
+  ahead(row('6:0'));
+  a.emit({ type: 'snapshot', generation, delta: seekReply(7, [row('7:0')]) });
+  assert.deepEqual(events.map(event => event.type === 'advance' ? event.delta.changed : event.type === 'ready' || event.type === 'snapshot' ? event.snapshot.entities : null), [
+    [row('1:0'), row('2:0'), row('3:0'), row('4:0')],
+    [row('1:0', 1), row('5:0')],
+    [],
+    [row('1:0', 1), row('3:0'), row('4:0'), row('5:0'), row('6:0'), row('7:0')],
+  ]);
 });
 
 test('worker replies map to client events and carry optional timing', t => {
@@ -152,7 +201,7 @@ test('worker replies map to client events and carry optional timing', t => {
   assert.deepEqual(events.map(event => event.type), ['ready']);
 
   const timing = { engine: { reduceMs: 1, chatMs: 2, endpointsMs: 3, checkpointMs: 4, activityMs: 6 }, archive: { coldDecodes: 1, decodeMs: 5 } };
-  a.emit({ type: 'snapshot', generation: open.generation, snapshot: { ...snapshotStub, tMs: 10 }, timing });
+  a.emit({ type: 'snapshot', generation: open.generation, delta: seekReply(10), timing });
   a.emit({ type: 'advance', generation: open.generation, delta: { tMs: 20, afterSeq: 4, changed: [], removed: [], chat: [], endpoints: [], activity: [] } });
   a.emit({ type: 'error', generation: open.generation, message: 'bad' });
   assert.deepEqual(events.slice(1), [
@@ -200,7 +249,7 @@ test('cancelPending sends a cancel control message and advances the gate', t => 
   assert.deepEqual(a.posted.at(-1), { type: 'cancel' });
   const afterCancel = client.gate.generation;
   assert.equal(client.gate.accept(open.generation), false, 'the open reply is now stale');
-  a.emit({ type: 'snapshot', generation: open.generation, snapshot: snapshotStub });
+  a.emit({ type: 'snapshot', generation: open.generation, delta: seekReply(0) });
 
   client.seek(100);
   assert.equal(client.gate.generation, afterCancel + 1);

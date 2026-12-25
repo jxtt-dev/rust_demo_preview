@@ -51,6 +51,64 @@ pub(crate) fn scan_demo_bytes(data: &[u8]) -> Result<(Header, Vec<RecordSlice>),
     Ok((header, slices))
 }
 
+/// Record scan that a caller can stop and continue.
+///
+/// Applies the same checks as [`scan_demo_bytes`], but reports a broken record
+/// only when the scan reaches it.
+pub(crate) struct DemoScanner<'a> {
+    data: &'a [u8],
+    header: Header,
+    file_size: u64,
+    pos: u64,
+    ordinal: u64,
+    last_t_ms: u64,
+}
+
+impl<'a> DemoScanner<'a> {
+    /// Check the container prefix and the header.
+    pub(crate) fn new(data: &'a [u8]) -> Result<Self, DemoError> {
+        let file_size = u64::try_from(data.len()).expect("buffer length fits in u64");
+        check_file_size(file_size)?;
+        let (_, record_start) = validate_prefix(data, file_size)?;
+        Ok(Self {
+            data,
+            header: read_container_header(data, record_start)?,
+            file_size,
+            pos: record_start,
+            ordinal: 0,
+            last_t_ms: 0,
+        })
+    }
+
+    /// Parsed demo header.
+    pub(crate) fn header(&self) -> &Header {
+        &self.header
+    }
+
+    /// Buffer offset of the next record.
+    pub(crate) fn position(&self) -> usize {
+        usize::try_from(self.pos).expect("buffer offsets fit in usize")
+    }
+
+    /// Scan the next record; `None` at the validated final boundary.
+    pub(crate) fn next_slice(&mut self) -> Result<Option<RecordSlice>, DemoError> {
+        let next = scan_next_slice(
+            self.data,
+            self.pos,
+            self.file_size,
+            self.header.duration_ms,
+            self.last_t_ms,
+            self.ordinal,
+        )?;
+        Ok(next.map(|next| {
+            self.last_t_ms = next.slice.t_ms;
+            self.ordinal = self.ordinal.saturating_add(1);
+            self.pos = next.next_pos;
+            next.slice
+        }))
+    }
+}
+
 /// Parse the header payload that starts after the container prefix.
 fn read_container_header(data: &[u8], record_start: u64) -> Result<Header, DemoError> {
     let end = usize::try_from(record_start).expect("buffer offsets fit in usize");

@@ -50,11 +50,29 @@ fn prepare_sets_origin_surface_and_png_signature() {
     assert!(prepared.decor.is_empty());
     assert_eq!(
         prepared.terrain.warnings,
-        vec![
-            "Map seed and prefab identity cannot be verified from the decoded map fields."
-                .to_owned()
-        ]
+        vec!["The demo has no map checksum, so the map file could not be verified.".to_owned()]
     );
+}
+
+#[test]
+fn a_map_warns_only_without_a_matching_checksum() {
+    let mut body = world(1000);
+    body.extend(blob(3, &placed(84_019_840, [1.0, 2.0, 3.0])));
+    let (_guard, path) = temp_map(&map_bytes(&body, true));
+    let warnings = |checksum: String| {
+        let mut header = test_header(Some(1000));
+        header.checksum = Some(checksum);
+        prepare(&header, &path)
+            .expect("bake")
+            .terrain
+            .warnings
+            .clone()
+    };
+    let right = read_map_identity(&path).expect("identity").checksum;
+    assert_eq!(warnings(right).len(), 0);
+    let wrong = warnings("0".repeat(32));
+    assert_eq!(wrong.len(), 1);
+    assert!(wrong[0].contains("does not match"), "{}", wrong[0]);
 }
 
 #[test]

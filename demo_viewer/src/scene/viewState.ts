@@ -3,6 +3,9 @@ import type { LabelSettings } from './labels.ts';
 import type { PlayerLabelToggles, ViewToggles } from '../viewTypes.ts';
 import type { TerrainOptions } from './terrainLayer.ts';
 
+/** Largest deviation of a simplified far-away model from the full one, in pixels. */
+const DETAIL_LIMIT = 0.25;
+
 type ViewFields = Omit<ViewToggles, 'terrainMesh' | 'terrainWireframe' | 'terrainTexture'>;
 
 function defaultView(): ViewFields {
@@ -16,7 +19,10 @@ function defaultView(): ViewFields {
     showDoors: true,
     showDeployables: true,
     showPrefabs: true,
+    earlyBases: true,
     overlayPlayers: false,
+    simplifyFar: true,
+    smoothMovement: true,
   };
 }
 
@@ -36,6 +42,9 @@ export class ViewState {
     playerFullLabelDistance: PLAYER_FULL_LABEL_DISTANCE, playerLabelDistance: PLAYER_LABEL_DISTANCE,
     playerGearVisible: false, playerBeltVisible: false,
   };
+
+  /** The detail limit of the view in pixels. Zero always draws full detail. */
+  get detailLimit(): number { return this.view.simplifyFar ? DETAIL_LIMIT : 0; }
 
   viewToggles(terrain: TerrainOptions): ViewToggles {
     return {
@@ -82,7 +91,13 @@ export class ViewState {
 
   setPrefabsVisible(show: boolean): void { this.view.showPrefabs = show; }
 
+  setEarlyBases(show: boolean): void { this.view.earlyBases = show; }
+
   setPlayerOverlay(enable: boolean): void { this.view.overlayPlayers = enable; }
+
+  setSmoothMovement(enable: boolean): void { this.view.smoothMovement = enable; }
+
+  setSimplifyFar(enable: boolean): void { this.view.simplifyFar = enable; }
 
   setPlayerLabelsVisible(show: boolean): void { this.playerLabels.showPlayerLabels = show; }
 

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
-import type { AssetHandle, Bounds } from './assets.ts';
+import type { Bounds } from './assets.ts';
+import { LOAD_PRIORITY } from './loadQueue.ts';
 import { InstanceBatch } from './instanceBatch.ts';
-import { ModelGroup } from './modelGroup.ts';
+import { ModelGroup, type ModelSource } from './modelGroup.ts';
+import type { CullView } from './cullView.ts';
 
 const PLAYER_RADIUS = 0.35;      // body capsule radius
 const PLAYER_BODY_LENGTH = 0.6;  // body capsule cylinder length -> body total height 2*0.35+0.6 = 1.3
@@ -9,27 +11,27 @@ const PLAYER_BODY_Y = 0.65;      // body capsule center height (body spans 0..1.
 export const PLAYER_HEAD_RADIUS = 0.25; // head sphere radius
 export const PLAYER_HEAD_Y = 1.55;      // head sphere center height (head spans 1.3..1.8)
 
-export interface AssetProvider { acquire(key: string): Promise<AssetHandle>; dispose(): void; readonly usage: { models: number; encodedBytes: number; decodedBytes: number } }
+export interface AssetProvider extends ModelSource { readonly usage: { models: number; encodedBytes: number; decodedBytes: number } }
 export interface Desired { model: string; matrix: THREE.Matrix4; color: THREE.Color }
 
 /** Instanced draw batches: the built-in player and proxy figures, and one batch
- * per model. The caller decides which render keys are shown. `onGroupReady`
- * receives the entity keys of a model group once its asset settles, so the
- * caller can re-evaluate them. */
+ * per model. The caller decides which render keys are shown. `onGroupSettled`
+ * receives a model and the render keys of its group once its asset has loaded or
+ * failed, so the caller can place or re-evaluate them. */
 export class ModelBatches {
   private readonly parent: THREE.Group;
   private readonly assets: AssetProvider;
-  private readonly onGroupReady: (entities: string[]) => void;
+  private readonly onGroupSettled: (model: string, renderKeys: readonly string[]) => void;
   private readonly builtin = new Map<string, InstanceBatch>();
   private readonly groups = new Map<string, ModelGroup>();
   private readonly ownedGeometry = [new THREE.CapsuleGeometry(PLAYER_RADIUS, PLAYER_BODY_LENGTH, 4, 8), new THREE.SphereGeometry(PLAYER_HEAD_RADIUS, 16, 12), new THREE.BoxGeometry(1, 1, 1)];
   private readonly ownedMaterial = [new THREE.MeshStandardMaterial({ color: 0xffffff }), new THREE.MeshBasicMaterial({ color: 0xff66ce, wireframe: true })];
   private disposed = false;
 
-  constructor(parent: THREE.Group, assets: AssetProvider, onGroupReady: (entities: string[]) => void) {
+  constructor(parent: THREE.Group, assets: AssetProvider, onGroupSettled: (model: string, renderKeys: readonly string[]) => void) {
     this.parent = parent;
     this.assets = assets;
-    this.onGroupReady = onGroupReady;
+    this.onGroupSettled = onGroupSettled;
     {
       const root = new THREE.Group();
       const body = new THREE.Mesh(this.ownedGeometry[0], this.ownedMaterial[0]); body.position.y = PLAYER_BODY_Y;
@@ -84,14 +86,14 @@ export class ModelBatches {
   }
 
   /** Drop every render key and instance. Groups and their assets stay until
-   * `retainModels` or `disposeEmpty` frees them, so a full snapshot can rebuild
+   * `disposeEmpty` frees them, so a full snapshot can rebuild
    * the key sets without a model reload. */
   reset(): void {
     for (const group of this.groups.values()) {
-      for (const key of [...group.keys]) group.batch?.remove(key);
+      group.batch?.clear();
       group.keys.clear();
     }
-    for (const batch of this.builtin.values()) for (const key of [...batch.keys]) batch.remove(key);
+    for (const batch of this.builtin.values()) batch.clear();
   }
 
   /** Add a render key to its model group without an instance, for a hidden row
@@ -107,9 +109,10 @@ export class ModelBatches {
     group.keys.add(renderKey);
   }
 
-  /** True when the model group exists and its batch is built. */
+  /** True when an instance of the model can draw at once. */
   isReady(model: string): boolean {
-    return this.groups.get(model)?.batch !== undefined;
+    const group = this.groups.get(model);
+    return group ? group.batch !== undefined : this.assets.loadedBounds?.(model) !== undefined;
   }
 
   /** Load error of a model group, when its load failed. */
@@ -119,7 +122,8 @@ export class ModelBatches {
 
   /** Bounds of a loaded model, or undefined while it loads. */
   bounds(model: string): Bounds | undefined {
-    return this.groups.get(model)?.bounds;
+    const group = this.groups.get(model);
+    return group ? group.bounds : this.assets.loadedBounds?.(model);
   }
 
   flush(): void {
@@ -127,17 +131,18 @@ export class ModelBatches {
     for (const group of this.groups.values()) group.batch?.flush();
   }
 
+  /** Select the instances that draw in this view. Returns true when any batch changed. */
+  cull(view: CullView): boolean {
+    let changed = false;
+    for (const batch of this.builtin.values()) if (batch.cull(view)) changed = true;
+    for (const group of this.groups.values()) if (group.batch?.cull(view)) changed = true;
+    return changed;
+  }
+
   /** Dispose model groups that no instance uses any more. */
   disposeEmpty(): void {
     for (const [model, group] of this.groups) {
       if (group.keys.size === 0) { group.dispose(); this.groups.delete(model); }
-    }
-  }
-
-  /** Dispose every model group whose model is not in `models`. */
-  retainModels(models: ReadonlySet<string>): void {
-    for (const [model, group] of this.groups) {
-      if (!models.has(model)) { group.dispose(); this.groups.delete(model); }
     }
   }
 
@@ -180,13 +185,14 @@ export class ModelBatches {
 
   // Load one model group; late callbacks are discarded.
   private startLoad(model: string, group: ModelGroup): void {
-    group.load(model, key => this.assets.acquire(key), () => !this.disposed && this.groups.get(model) === group, () => this.refresh(model));
+    group.load(model, this.assets, LOAD_PRIORITY.shown, () => !this.disposed && this.groups.get(model) === group, () => this.refresh(model));
   }
 
   private refresh(model: string): void {
     const group = this.groups.get(model);
     if (!group) return;
     if (group.keys.size === 0) { group.dispose(); this.groups.delete(model); return; }
-    this.onGroupReady([...group.keys].map(renderKey => renderKey.split('/')[0]));
+    group.batch?.reserve(group.keys.size);
+    this.onGroupSettled(model, [...group.keys]);
   }
 }

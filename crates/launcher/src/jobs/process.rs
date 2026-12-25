@@ -2,11 +2,13 @@
 
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader, Read};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
+
+use demo_parser_core::fsutil::remove_temporary_files;
 
 use super::event::parse_stderr_event;
 use super::{JobEvent, JobHandle};
@@ -23,11 +25,26 @@ pub(crate) struct ProcessJob {
     events: Receiver<JobEvent>,
     readers_done: Arc<AtomicUsize>,
     exit_code: Option<i32>,
+    outputs: Vec<OutputFolder>,
+}
+
+/// Folder that a child writes to.
+///
+/// A killed child cannot delete its temporary files, so `kill` deletes them.
+#[derive(Debug, Clone)]
+pub(crate) struct OutputFolder {
+    pub(crate) path: PathBuf,
+    /// True when the child also writes to the folders below `path`.
+    pub(crate) nested: bool,
 }
 
 impl ProcessJob {
-    /// Spawn a child process in `cwd`.
-    pub(crate) fn spawn(args: &[OsString], cwd: &Path) -> std::io::Result<Self> {
+    /// Spawn a child process in `cwd` that writes to `outputs`.
+    pub(crate) fn spawn(
+        args: &[OsString],
+        cwd: &Path,
+        outputs: Vec<OutputFolder>,
+    ) -> std::io::Result<Self> {
         let Some(program) = args.first() else {
             return Err(std::io::Error::other("empty command line"));
         };
@@ -71,6 +88,7 @@ impl ProcessJob {
             events,
             readers_done,
             exit_code: None,
+            outputs,
         })
     }
 
@@ -109,6 +127,9 @@ impl JobHandle for ProcessJob {
             // A wait failure only means that the child is already reaped.
             let _ = self.child.wait();
             self.exit_code = Some(-1);
+            for folder in &self.outputs {
+                remove_temporary_files(&folder.path, self.child.id(), folder.nested);
+            }
         }
     }
 }
@@ -207,8 +228,12 @@ impl JobHandle for SpawnFailure {
 }
 
 /// Spawn a real process, or a failed job when the process cannot start.
-pub(crate) fn spawn_job(args: &[OsString], cwd: &Path) -> Box<dyn JobHandle> {
-    match ProcessJob::spawn(args, cwd) {
+pub(crate) fn spawn_job(
+    args: &[OsString],
+    cwd: &Path,
+    outputs: Vec<OutputFolder>,
+) -> Box<dyn JobHandle> {
+    match ProcessJob::spawn(args, cwd, outputs) {
         Ok(job) => Box::new(job),
         Err(error) => {
             let program = args
@@ -302,7 +327,7 @@ mod tests {
     use std::ffi::OsString;
     use std::time::{Duration, Instant};
 
-    use super::{JobEvent, JobHandle, ProcessJob};
+    use super::{JobEvent, JobHandle, OutputFolder, ProcessJob};
 
     #[test]
     fn process_job_reads_stdout_and_reports_success() {
@@ -310,7 +335,8 @@ mod tests {
             .into_iter()
             .map(OsString::from)
             .collect();
-        let mut job = ProcessJob::spawn(&args, &std::env::temp_dir()).expect("spawn cmd /c echo");
+        let mut job =
+            ProcessJob::spawn(&args, &std::env::temp_dir(), Vec::new()).expect("spawn cmd /c echo");
         let mut lines = Vec::new();
         let deadline = Instant::now() + Duration::from_secs(30);
         while !job.is_done() {
@@ -321,6 +347,34 @@ mod tests {
         collect_output(job.drain_events(), &mut lines);
         assert_eq!(job.exit_code(), Some(0));
         assert!(lines.iter().any(|line| line == "hello"), "{lines:?}");
+    }
+
+    #[test]
+    fn kill_removes_the_temporary_files_of_the_child() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let nested = dir.path().join("models");
+        std::fs::create_dir(&nested).expect("nested folder");
+        let args: Vec<OsString> = ["cmd", "/c", "ping -n 60 127.0.0.1 >nul"]
+            .into_iter()
+            .map(OsString::from)
+            .collect();
+        let outputs = vec![OutputFolder {
+            path: dir.path().to_path_buf(),
+            nested: true,
+        }];
+        let mut job = ProcessJob::spawn(&args, &std::env::temp_dir(), outputs).expect("spawn cmd");
+        let pid = job.child.id();
+        let leftovers = [
+            dir.path().join(format!(".rdp-{pid}-a.tmp")),
+            nested.join(format!(".rdp-{pid}-b.tmp")),
+        ];
+        let finished = dir.path().join("a.rustreplay");
+        for path in leftovers.iter().chain([&finished]) {
+            std::fs::write(path, b"x").expect("write");
+        }
+        job.kill();
+        assert!(leftovers.iter().all(|path| !path.exists()));
+        assert!(finished.exists());
     }
 
     fn collect_output(events: Vec<JobEvent>, lines: &mut Vec<String>) {

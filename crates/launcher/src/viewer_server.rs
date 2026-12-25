@@ -1,40 +1,43 @@
 //! Local HTTP server for the replay viewer.
 //!
 //! Serves the downloaded viewer assets first, then the built viewer files.
-//! Accepts only a loopback `Host`, `Origin`, and `Sec-Fetch-Site` and the GET
-//! and HEAD methods. Each socket read and write has a short timeout, so a
-//! stalled client delays a worker by at most one write timeout.
+//! Requests below `/api/` play demos from memory; see [`api`]. Requests below
+//! `/local/` read models of an installed game; see [`local`]. Accepts only a
+//! loopback `Host`, `Origin`, and `Sec-Fetch-Site`, and only GET and HEAD for
+//! files. Every connection has its own thread, so a slow client
+//! cannot hold up another one, and every wait on a client ends at `stop`.
+
+mod api;
+mod connections;
+mod http;
+mod local;
 
 use std::borrow::Cow;
 use std::fs::File;
-use std::io::{self, BufReader, ErrorKind, Read, Write};
+use std::io::{self, Read};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant, UNIX_EPOCH};
+use std::time::{Duration, UNIX_EPOCH};
 
-/// Number of threads that answer viewer requests.
-const WORKER_COUNT: usize = 8;
+use demo_parser_assets::LocalSource;
 
-/// Largest accepted request header block.
-const MAX_HEADER_BYTES: usize = 16 * 1024;
-
-/// Read timeout for one header read. Short so `stop` is quick.
-const READ_TIMEOUT: Duration = Duration::from_millis(500);
-
-/// Total time that one client has to send its request headers.
-const HEADER_TIMEOUT: Duration = Duration::from_secs(5);
-
-/// Write timeout for one response chunk.
-const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
+use crate::live::LiveSessions;
+use connections::{Connection, Connections};
+use http::{Method, Outcome, Received, Request, read_request, write_head, write_status};
 
 /// Wait before an accept retry after a transient socket error.
 const ACCEPT_RETRY: Duration = Duration::from_millis(50);
 
-/// Wait for the wake connection that ends one worker loop.
+/// Wait for the wake connection that ends the accept loop.
 const WAKE_TIMEOUT: Duration = Duration::from_millis(500);
+
+/// Wait for the request threads after `stop`.
+const STOP_TIMEOUT: Duration = Duration::from_secs(2);
+
+/// Longest read of a request body that no one wanted.
+const DRAIN_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// Size of one file chunk.
 const CHUNK_BYTES: usize = 64 * 1024;
@@ -50,13 +53,6 @@ const FILE_CACHE: &str = "no-cache";
 
 /// Longest request target that the viewer log keeps.
 const MAX_LOG_TARGET: usize = 120;
-
-/// Headers that keep the response a plain local document.
-const SAFETY_HEADERS: &[(&str, &str)] = &[
-    ("X-Content-Type-Options", "nosniff"),
-    ("X-Frame-Options", "DENY"),
-    ("Content-Security-Policy", "frame-ancestors 'none'"),
-];
 
 /// Headers allowed on one request path.
 const ALLOWED_METHODS: &[(&str, &str)] = &[("Allow", "GET, HEAD")];
@@ -87,89 +83,101 @@ pub(crate) struct ViewerServer {
     dist_dir: PathBuf,
     port: u16,
     log: ViewerLog,
-    stopped: Arc<AtomicBool>,
-    workers: Vec<JoinHandle<()>>,
-    running: bool,
+    live: Arc<LiveSessions>,
+    local: Arc<LocalSource>,
+    running: Option<Running>,
+}
+
+/// Threads and sockets of a started server.
+struct Running {
+    connections: Arc<Connections>,
+    accept: JoinHandle<()>,
+}
+
+/// What every request thread needs.
+struct Site {
+    roots: ViewerRoots,
+    hosts: AllowedHosts,
+    log: ViewerLog,
+    live: Arc<LiveSessions>,
+    local: Arc<LocalSource>,
 }
 
 impl ViewerServer {
     /// Build a server. `port` may be zero to bind a free port.
-    pub(crate) fn new(public_dir: PathBuf, dist_dir: PathBuf, port: u16, log: ViewerLog) -> Self {
+    pub(crate) fn new(
+        public_dir: PathBuf,
+        dist_dir: PathBuf,
+        port: u16,
+        log: ViewerLog,
+        live: Arc<LiveSessions>,
+    ) -> Self {
         Self {
             public_dir,
             dist_dir,
             port,
             log,
-            stopped: Arc::new(AtomicBool::new(true)),
-            workers: Vec::new(),
-            running: false,
+            live,
+            local: Arc::default(),
+            running: None,
         }
     }
 
-    /// Bind the port and start the request threads.
+    /// Serve the models of this game folder too.
+    pub(crate) fn with_local(mut self, local: Arc<LocalSource>) -> Self {
+        self.local = local;
+        self
+    }
+
+    /// Bind the port and start to accept requests.
     pub(crate) fn start(&mut self) -> io::Result<()> {
-        if self.running {
+        if self.running.is_some() {
             return Err(io::Error::other("viewer server is already running"));
         }
         let listener = TcpListener::bind(("127.0.0.1", self.port))?;
         self.port = listener.local_addr()?.port();
-        let listener = Arc::new(listener);
-        let roots = Arc::new(ViewerRoots::new(
-            self.public_dir.clone(),
-            self.dist_dir.clone(),
-        ));
-        let hosts = Arc::new(AllowedHosts { port: self.port });
-        let stopped = Arc::new(AtomicBool::new(false));
-        for _ in 0..WORKER_COUNT {
-            let listener = Arc::clone(&listener);
-            let roots = Arc::clone(&roots);
-            let hosts = Arc::clone(&hosts);
-            let stopped = Arc::clone(&stopped);
-            let log = self.log.clone();
-            self.workers.push(std::thread::spawn(move || {
-                while !stopped.load(Ordering::Acquire) {
-                    match listener.accept() {
-                        Ok((stream, _)) => {
-                            // The wake connection that ends `stop` sends no
-                            // request, so leave before reading one.
-                            if stopped.load(Ordering::Acquire) {
-                                break;
-                            }
-                            serve_connection(&stream, &roots, &hosts, &log, &stopped);
-                        }
-                        // A reset connection is not a reason to stop the server.
-                        Err(_) => std::thread::sleep(ACCEPT_RETRY),
-                    }
-                }
-            }));
-        }
-        self.stopped = stopped;
-        self.running = true;
+        let site = Arc::new(Site {
+            roots: ViewerRoots::new(self.public_dir.clone(), self.dist_dir.clone()),
+            hosts: AllowedHosts { port: self.port },
+            log: self.log.clone(),
+            live: Arc::clone(&self.live),
+            local: Arc::clone(&self.local),
+        });
+        // The page asks for this first. It takes a moment to make.
+        let local = Arc::clone(&self.local);
+        std::thread::spawn(move || local.catalog().map(drop));
+        let connections = Arc::new(Connections::default());
+        let accepted = Arc::clone(&connections);
+        let accept = std::thread::spawn(move || accept_loop(&listener, &site, &accepted));
+        self.running = Some(Running {
+            connections,
+            accept,
+        });
         self.log.push(format!("Viewer started at {}", self.url()));
         Ok(())
     }
 
-    /// Stop the request threads. Safe to call when the server is stopped.
+    /// Stop the server. Safe to call when the server is stopped.
     ///
-    /// One connect per worker wakes the `accept` calls. A worker that reads
-    /// checks the stop flag before every short socket timeout, so a silent
-    /// client cannot hold the Stop action. A worker that writes can hold it
-    /// for at most one write timeout.
+    /// Neither a silent client nor a paused download can hold the Stop action.
     pub(crate) fn stop(&mut self) {
-        if !self.running {
+        let Some(Running {
+            connections,
+            accept,
+        }) = self.running.take()
+        else {
             return;
-        }
-        self.stopped.store(true, Ordering::Release);
+        };
+        connections.stop();
+        // This connection wakes the `accept` call. A failure only means that
+        // the loop already left it.
         let addr = SocketAddr::from(([127, 0, 0, 1], self.port));
-        for _ in 0..self.workers.len() {
-            // A failed wake only means that a worker already left `accept`.
-            let _ = TcpStream::connect_timeout(&addr, WAKE_TIMEOUT);
-        }
-        for worker in self.workers.drain(..) {
-            // A worker thread panic does not stop the shutdown.
-            let _ = worker.join();
-        }
-        self.running = false;
+        let _ = TcpStream::connect_timeout(&addr, WAKE_TIMEOUT);
+        // A panic in the accept thread does not stop the shutdown.
+        let _ = accept.join();
+        connections.wait_until_empty(STOP_TIMEOUT);
+        self.live.clear();
+        self.local.close();
     }
 
     /// Base URL of the server.
@@ -185,10 +193,10 @@ impl ViewerServer {
         self.port
     }
 
-    /// True while the request threads run.
+    /// True while the server accepts requests.
     #[must_use]
     pub(crate) fn is_running(&self) -> bool {
-        self.running
+        self.running.is_some()
     }
 }
 
@@ -198,31 +206,26 @@ impl Drop for ViewerServer {
     }
 }
 
-/// One request line and the headers that the server uses.
-struct Request {
-    method: Method,
-    target: String,
-    host: Option<String>,
-    origin: Option<String>,
-    fetch_site: Option<String>,
-    if_none_match: Option<String>,
-}
-
-/// Request methods that the server answers.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Method {
-    Get,
-    Head,
-    Other,
-}
-
-impl Method {
-    /// Method text for the request log.
-    fn as_str(self) -> &'static str {
-        match self {
-            Self::Get => "GET",
-            Self::Head => "HEAD",
-            Self::Other => "?",
+/// Accept connections until the server stops, each on its own thread.
+fn accept_loop(listener: &TcpListener, site: &Arc<Site>, connections: &Arc<Connections>) {
+    while connections.wait_for_slot() {
+        match listener.accept() {
+            Ok((stream, _)) => {
+                let connection = match connections.register(stream) {
+                    Ok(Some(connection)) => connection,
+                    // This is the wake connection of `stop`.
+                    Ok(None) => return,
+                    // The client is gone already.
+                    Err(_) => continue,
+                };
+                let site = Arc::clone(site);
+                // A refused thread drops the connection, which closes it.
+                let _ = std::thread::Builder::new()
+                    .name("viewer request".to_owned())
+                    .spawn(move || serve_connection(&connection, &site));
+            }
+            // A reset connection is not a reason to stop the server.
+            Err(_) => std::thread::sleep(ACCEPT_RETRY),
         }
     }
 }
@@ -344,27 +347,26 @@ impl ViewerRoots {
 }
 
 /// Answer one connection: read the request, respond, log, and close.
-fn serve_connection(
-    stream: &TcpStream,
-    roots: &ViewerRoots,
-    hosts: &AllowedHosts,
-    log: &ViewerLog,
-    stopped: &AtomicBool,
-) {
-    // A timeout only bounds a stalled client; a write failure is handled below.
-    let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
-    // Latency only; the response is correct without it.
-    let _ = stream.set_nodelay(true);
-    let Some(request) = read_request(stream, stopped) else {
-        write_status(stream, 400, &[]);
-        log.push("malformed request 400".to_owned());
-        return;
+fn serve_connection(connection: &Connection, site: &Site) {
+    let request = match read_request(connection) {
+        Received::Request(request) => request,
+        // Browsers open spare connections and close them unused.
+        Received::Nothing => return,
+        Received::Malformed => {
+            write_status(connection, 400, &[]);
+            site.log.push("malformed request 400".to_owned());
+            return;
+        }
     };
-    let status = respond(stream, &request, roots, hosts, stopped);
-    log.push(format!(
-        "{} {} {status}",
+    let Outcome { status, complete } = respond(connection, &request, site);
+    if status != 200 && request.content_length.is_some_and(|length| length > 0) {
+        connection.drain(DRAIN_TIMEOUT);
+    }
+    site.log.push(format!(
+        "{} {} {status}{}",
         request.method.as_str(),
-        log_target(&request.target)
+        log_target(&request.target),
+        if complete { "" } else { " aborted" }
     ));
 }
 
@@ -376,31 +378,32 @@ fn log_target(target: &str) -> &str {
     }
 }
 
-/// Answer one parsed request and return its status.
-fn respond(
-    stream: &TcpStream,
-    request: &Request,
-    roots: &ViewerRoots,
-    hosts: &AllowedHosts,
-    stopped: &AtomicBool,
-) -> u16 {
+/// Answer one parsed request and return the result for the log.
+fn respond(connection: &Connection, request: &Request, site: &Site) -> Outcome {
+    let Site { roots, hosts, .. } = site;
     if !hosts.allows(request.host.as_deref())
         || !hosts.allows_origin(request.origin.as_deref())
         || !AllowedHosts::allows_fetch_site(request.fetch_site.as_deref())
     {
-        return write_status(stream, 403, &[]);
+        return write_status(connection, 403, &[]);
     }
-    if request.method == Method::Other {
-        return write_status(stream, 405, ALLOWED_METHODS);
+    if request.target.starts_with(api::PREFIX) {
+        return api::respond(connection, request, &site.live);
+    }
+    if !matches!(request.method, Method::Get | Method::Head) {
+        return write_status(connection, 405, ALLOWED_METHODS);
+    }
+    if request.target.starts_with(local::PREFIX) {
+        return local::respond(connection, request, &site.local);
     }
     let Some(path) = roots.resolve(&request.target) else {
-        return write_status(stream, 404, &[]);
+        return write_status(connection, 404, &[]);
     };
     let Ok(file) = File::open(&path) else {
-        return write_status(stream, 404, &[]);
+        return write_status(connection, 404, &[]);
     };
     let Ok(metadata) = file.metadata() else {
-        return write_status(stream, 404, &[]);
+        return write_status(connection, 404, &[]);
     };
     let etag = etag(&metadata);
     if request
@@ -408,169 +411,47 @@ fn respond(
         .as_deref()
         .is_some_and(|value| matches_etag(value, &etag))
     {
-        return write_status(stream, 304, &[("ETag", etag.as_str())]);
+        return write_status(connection, 304, &[("ETag", etag.as_str())]);
     }
-    write_file(stream, file, metadata.len(), &path, request, &etag, stopped)
+    write_file(connection, file, metadata.len(), &path, request, &etag)
 }
 
-/// Read one request header block. `None` when the request is unreadable.
-///
-/// Each socket read has a short timeout, and the loop checks the stop flag,
-/// so a client that sends nothing cannot delay `stop`.
-fn read_request(stream: &TcpStream, stopped: &AtomicBool) -> Option<Request> {
-    // A timeout only bounds a silent client; a failed read ends the request.
-    let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
-    let mut reader = BufReader::new(stream);
-    let deadline = Instant::now() + HEADER_TIMEOUT;
-    let mut head = Vec::new();
-    let mut chunk = [0_u8; 1024];
-    while !head.windows(4).any(|window| window == b"\r\n\r\n")
-        && !head.windows(2).any(|window| window == b"\n\n")
-    {
-        if stopped.load(Ordering::Acquire) || Instant::now() >= deadline {
-            return None;
-        }
-        match reader.read(&mut chunk) {
-            Ok(0) => return None,
-            Ok(read) => {
-                if head.len() + read > MAX_HEADER_BYTES {
-                    return None;
-                }
-                head.extend_from_slice(&chunk[..read]);
-            }
-            // A short read timeout only ends the wait, not the request.
-            Err(error) if matches!(error.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {}
-            Err(_) => return None,
-        }
-    }
-    parse_request(&String::from_utf8(head).ok()?)
-}
-
-/// Parse a request line and the headers that matter.
-///
-/// Only the header block is read; a request body is not part of the request.
-/// Two `Host` headers are ambiguous, so they are rejected.
-fn parse_request(head: &str) -> Option<Request> {
-    let end = [head.find("\r\n\r\n"), head.find("\n\n")]
-        .into_iter()
-        .flatten()
-        .min()
-        .unwrap_or(head.len());
-    let mut lines = head[..end].lines();
-    let mut parts = lines.next()?.split_whitespace();
-    let method = match parts.next()? {
-        "GET" => Method::Get,
-        "HEAD" => Method::Head,
-        _ => Method::Other,
-    };
-    let target = parts.next()?.to_owned();
-    let mut host = None;
-    let mut origin = None;
-    let mut fetch_site = None;
-    let mut if_none_match = None;
-    for line in lines {
-        let Some((name, value)) = line.split_once(':') else {
-            continue;
-        };
-        let value = value.trim().to_owned();
-        if name.eq_ignore_ascii_case("host") {
-            if host.is_some() {
-                return None;
-            }
-            host = Some(value);
-        } else if name.eq_ignore_ascii_case("origin") {
-            origin = Some(value);
-        } else if name.eq_ignore_ascii_case("sec-fetch-site") {
-            fetch_site = Some(value);
-        } else if name.eq_ignore_ascii_case("if-none-match") {
-            if_none_match = Some(value);
-        }
-    }
-    Some(Request {
-        method,
-        target,
-        host,
-        origin,
-        fetch_site,
-        if_none_match,
-    })
-}
-
-/// Write a response with no body and return its status.
-fn write_status(stream: &TcpStream, status: u16, headers: &[(&str, &str)]) -> u16 {
-    let length = if status == 304 { None } else { Some(0) };
-    write_head(stream, status, headers, length);
-    status
-}
-
-/// Write one header block.
-fn write_head(stream: &TcpStream, status: u16, headers: &[(&str, &str)], length: Option<u64>) {
-    use std::fmt::Write as _;
-
-    let mut text = String::new();
-    write!(text, "HTTP/1.1 {status} {}\r\n", reason(status))
-        .expect("writing to a String cannot fail");
-    if let Some(length) = length {
-        write!(text, "Content-Length: {length}\r\n").expect("writing to a String cannot fail");
-    }
-    for (name, value) in headers.iter().chain(SAFETY_HEADERS) {
-        write!(text, "{name}: {value}\r\n").expect("writing to a String cannot fail");
-    }
-    text.push_str("Connection: close\r\n\r\n");
-    let mut writer = stream;
-    let _ = writer.write_all(text.as_bytes());
-}
-
-/// Stream one file and return the status for the log.
+/// Stream one file and return the result for the log.
 fn write_file(
-    stream: &TcpStream,
+    connection: &Connection,
     file: File,
     length: u64,
     path: &Path,
     request: &Request,
     etag: &str,
-    stopped: &AtomicBool,
-) -> u16 {
+) -> Outcome {
     let headers = [
         ("Content-Type", mime_type(path)),
         ("Cache-Control", cache_control(&request.target)),
         ("ETag", etag),
     ];
-    write_head(stream, 200, &headers, Some(length));
-    if request.method == Method::Head {
-        return 200;
-    }
-    let mut writer = stream;
-    // Keep the body within the announced length even if the file grows.
-    let mut reader = file.take(length);
-    let mut buffer = vec![0_u8; CHUNK_BYTES];
-    loop {
-        if stopped.load(Ordering::Acquire) {
-            return 200;
+    let sent = write_head(connection, 200, &headers, Some(length)).and_then(|()| {
+        if request.method == Method::Head {
+            return Ok(());
         }
-        match reader.read(&mut buffer) {
-            // A read error or the end of the file ends the response.
-            Ok(0) | Err(_) => return 200,
-            // A write failure means that the client disconnected.
-            Ok(read) => {
-                if writer.write_all(&buffer[..read]).is_err() {
-                    return 200;
-                }
+        // Keep the body within the announced length even if the file grows.
+        let mut reader = file.take(length);
+        let mut buffer = vec![0_u8; CHUNK_BYTES];
+        let mut left = length;
+        while left > 0 {
+            let read = reader.read(&mut buffer)?;
+            if read == 0 {
+                // The file shrank, so the body is short of its length.
+                return Err(io::ErrorKind::UnexpectedEof.into());
             }
+            connection.write_all(&buffer[..read])?;
+            left -= read as u64;
         }
-    }
-}
-
-/// Status text for the response line.
-fn reason(status: u16) -> &'static str {
-    match status {
-        200 => "OK",
-        304 => "Not Modified",
-        400 => "Bad Request",
-        403 => "Forbidden",
-        404 => "Not Found",
-        405 => "Method Not Allowed",
-        _ => "Error",
+        Ok(())
+    });
+    Outcome {
+        status: 200,
+        complete: sent.is_ok(),
     }
 }
 
@@ -661,8 +542,12 @@ fn mime_type(path: &Path) -> &'static str {
 mod tests {
     use std::io::{Read, Write};
     use std::net::TcpStream;
+    use std::sync::{Arc, Mutex};
+    use std::time::{Duration, Instant};
 
-    use super::{ViewerLog, ViewerServer, cache_control, is_content_hashed, log_target};
+    use super::{
+        LiveSessions, ViewerLog, ViewerServer, cache_control, is_content_hashed, log_target,
+    };
 
     /// Send one raw HTTP request and return the response text.
     fn http_request(port: u16, method: &str, target: &str, headers: &[(&str, &str)]) -> String {
@@ -692,6 +577,10 @@ mod tests {
 
     /// Server over a folder with a page, a nested file, and a secret outside.
     fn test_server() -> (tempfile::TempDir, ViewerServer) {
+        logged_server(ViewerLog::new(|_| {}))
+    }
+
+    fn logged_server(log: ViewerLog) -> (tempfile::TempDir, ViewerServer) {
         let root = tempfile::tempdir().expect("root dir");
         let public = root.path().join("public");
         let dist = root.path().join("dist");
@@ -700,7 +589,13 @@ mod tests {
         std::fs::write(public.join("index.html"), b"<html>page</html>").expect("page");
         std::fs::write(public.join("sub").join("model.glb"), b"model").expect("model");
         std::fs::write(root.path().join("secret.txt"), b"secret").expect("secret file");
-        let mut server = ViewerServer::new(public, dist, 0, ViewerLog::new(|_| {}));
+        std::fs::create_dir(root.path().join("demos")).expect("demo folder");
+        let live = LiveSessions::new(
+            root.path().join("demos"),
+            demo_parser_assets::map::MapSettings::default(),
+        );
+        let live = Arc::new(live);
+        let mut server = ViewerServer::new(public, dist, 0, log, live);
         server.start().expect("start viewer");
         (root, server)
     }
@@ -731,6 +626,26 @@ mod tests {
         ] {
             let response = http_get(port, target);
             assert!(response.starts_with("HTTP/1.1 404"), "{target}: {response}");
+        }
+        server.stop();
+    }
+
+    #[test]
+    fn local_models_are_absent_without_a_game_folder() {
+        let (_root, mut server) = test_server();
+        let port = server.port();
+        for target in [
+            "/local/catalog.json",
+            "/local/model/assets/box?level=1",
+            "/local/texture/00s?limit=256",
+            "/local/%2e%2e/secret.txt",
+        ] {
+            let response = http_get(port, target);
+            assert!(response.starts_with("HTTP/1.1 404"), "{target}: {response}");
+            assert!(
+                response.contains("Cache-Control: no-store"),
+                "{target}: {response}"
+            );
         }
         server.stop();
     }
@@ -837,21 +752,94 @@ mod tests {
         server.stop();
     }
 
+    /// Log sink that a test can read, and its lines.
+    fn log_lines() -> (ViewerLog, Arc<Mutex<Vec<String>>>) {
+        let lines = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&lines);
+        let log = ViewerLog::new(move |line| sink.lock().expect("log lock").push(line));
+        (log, lines)
+    }
+
+    /// Open a request and leave its response unread.
+    fn paused_download(port: u16, target: &str) -> TcpStream {
+        let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("connect");
+        write!(
+            stream,
+            "GET {target} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n"
+        )
+        .expect("request");
+        stream
+    }
+
+    /// File that is larger than the socket buffers of both sides.
+    fn write_large_file(root: &tempfile::TempDir) -> Vec<u8> {
+        let bytes: Vec<u8> = (0..16 * 1024 * 1024_u32)
+            .map(|n| n.to_le_bytes()[1])
+            .collect();
+        std::fs::write(root.path().join("public").join("large.glb"), &bytes).expect("large file");
+        bytes
+    }
+
     #[test]
-    fn stop_does_not_wait_for_a_silent_client() {
-        let (_root, mut server) = test_server();
-        let port = server.port();
-        // A client that sends no request holds one worker in the read.
-        let silent = TcpStream::connect(("127.0.0.1", port)).expect("connect");
-        std::thread::sleep(std::time::Duration::from_millis(50));
-        let started = std::time::Instant::now();
+    fn a_download_survives_a_paused_receiver() {
+        let (log, lines) = log_lines();
+        let (root, mut server) = logged_server(log);
+        let bytes = write_large_file(&root);
+        let mut stream = paused_download(server.port(), "/large.glb");
+        std::thread::sleep(Duration::from_secs(3));
+        let mut response = Vec::new();
+        stream.read_to_end(&mut response).expect("whole response");
+        let body = response.len() - bytes.len();
+        assert!(response[body..] == bytes, "the body is complete");
+        server.stop();
+        let lines = lines.lock().expect("log lock");
+        assert_eq!(lines.last().expect("line"), "GET /large.glb 200");
+    }
+
+    #[test]
+    fn stop_does_not_wait_for_a_paused_download() {
+        let (log, lines) = log_lines();
+        let (root, mut server) = logged_server(log);
+        write_large_file(&root);
+        let paused = paused_download(server.port(), "/large.glb");
+        std::thread::sleep(Duration::from_millis(300));
+        let started = Instant::now();
         server.stop();
         assert!(
-            started.elapsed() < std::time::Duration::from_secs(2),
+            started.elapsed() < Duration::from_secs(1),
+            "{:?}",
+            started.elapsed()
+        );
+        let lines = lines.lock().expect("log lock");
+        assert_eq!(lines.last().expect("line"), "GET /large.glb 200 aborted");
+        drop(paused);
+    }
+
+    #[test]
+    fn silent_connections_block_nothing_and_leave_no_log() {
+        let (log, lines) = log_lines();
+        let (_root, mut server) = logged_server(log);
+        let silent: Vec<TcpStream> = (0..20)
+            .map(|_| TcpStream::connect(("127.0.0.1", server.port())).expect("connect"))
+            .collect();
+        std::thread::sleep(Duration::from_millis(100));
+        let started = Instant::now();
+        assert!(http_get(server.port(), "/").starts_with("HTTP/1.1 200"));
+        assert!(
+            started.elapsed() < Duration::from_secs(1),
+            "{:?}",
+            started.elapsed()
+        );
+        let started = Instant::now();
+        server.stop();
+        assert!(
+            started.elapsed() < Duration::from_secs(1),
             "{:?}",
             started.elapsed()
         );
         drop(silent);
+        let lines = lines.lock().expect("log lock");
+        assert_eq!(lines[1..], ["GET / 200"]);
     }
 
     #[test]
@@ -896,24 +884,5 @@ mod tests {
         assert_eq!(log_target("/index.html"), "/index.html");
         let multibyte = "é".repeat(200);
         assert_eq!(log_target(&multibyte).chars().count(), 120);
-    }
-
-    #[test]
-    fn parse_request_stops_at_the_end_of_the_headers() {
-        let request = super::parse_request(
-            "GET / HTTP/1.1\r\nHost: 127.0.0.1:1\r\n\r\nIf-None-Match: \"body\"\r\nHost: rebind.example\r\n",
-        )
-        .expect("parse request");
-        assert_eq!(request.host.as_deref(), Some("127.0.0.1:1"));
-        assert!(request.if_none_match.is_none(), "the body is not a header");
-    }
-
-    #[test]
-    fn parse_request_rejects_duplicate_host_headers() {
-        assert!(
-            super::parse_request("GET / HTTP/1.1\r\nHost: a\r\nHost: b\r\n\r\n").is_none(),
-            "two Host headers are ambiguous"
-        );
-        assert!(super::parse_request("GET / HTTP/1.1\r\nHost: a\r\n\r\n").is_some());
     }
 }

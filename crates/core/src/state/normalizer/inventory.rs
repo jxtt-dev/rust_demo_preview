@@ -271,10 +271,10 @@ mod tests {
     }
 
     fn player_with_inventory(parts: &mut PartialComponents) {
-        parts.player = Some(PlayerComponent {
+        parts.player = Some(Box::new(PlayerComponent {
             steam_id: Req(Some(SteamId(7))),
             name: Req(Some("Rec".to_owned())),
-        });
+        }));
     }
 
     #[test]

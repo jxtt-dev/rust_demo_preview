@@ -228,9 +228,10 @@ test('export errors surface and the next export recovers', () => {
   assert.equal(chat.terminated, true);
 });
 
-test('exportBase removes only the replay extension and keeps a fallback', () => {
+test('exportBase removes only the replay or demo extension and keeps a fallback', () => {
   assert.equal(exportBase('my Replay File.rustreplay'), 'my_Replay_File');
-  assert.equal(exportBase('name.dem'), 'name.dem');
+  assert.equal(exportBase('name.dem'), 'name');
+  assert.equal(exportBase('name.zip'), 'name.zip');
   assert.equal(exportBase(''), 'replay');
 });
 

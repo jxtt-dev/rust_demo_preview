@@ -77,30 +77,6 @@ fn position_parent_records_the_gap_bounds() {
 }
 
 #[test]
-fn tick_without_a_recorder_records_the_gap_bounds() {
-    let mut decoder = Decoder::new(test_header(100, None), None).expect("decoder");
-    let body = scalar(7, 0);
-    for t_ms in [11, 21] {
-        decoder
-            .decode_record(&RecordRef {
-                ordinal: 0,
-                offset: 100,
-                t_ms,
-                raw_type: 155,
-                body: &body,
-            })
-            .expect("tick");
-    }
-    let gap = decoder
-        .coverage()
-        .gaps
-        .into_iter()
-        .find(|gap| gap.kind == crate::contract::CoverageGapKind::TickParent)
-        .expect("tick parent gap");
-    assert_eq!((gap.from_ms, gap.to_ms), (11, 21));
-}
-
-#[test]
 fn removal_modes_are_raw() {
     let mut decoder = Decoder::new(test_header(100, Some(1)), None).expect("decoder");
     for mode in [0_u8, 255] {

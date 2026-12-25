@@ -22,7 +22,9 @@ pub use crate::args::Cli;
 ///
 /// The launcher parses these lines, and its test uses these builders.
 #[doc(hidden)]
-pub use crate::progress::{error_json_line, export_json_line, log_json_line, progress_json_line};
+pub use crate::progress::{
+    PackLine, error_json_line, export_json_line, log_json_line, pack_json_line, progress_json_line,
+};
 
 /// Parse the arguments, run the command, and return the exit code.
 ///

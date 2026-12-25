@@ -252,6 +252,45 @@ pub fn export_json_line(
     .to_string()
 }
 
+/// Facts of one converted demo, for its standard-output line.
+#[doc(hidden)]
+#[derive(Debug, Clone, Default)]
+pub struct PackLine {
+    /// Size of the demo.
+    pub input_bytes: u64,
+    /// Size of the pack file.
+    pub output_bytes: u64,
+    /// Duration of the replay, when the file has one.
+    pub duration_ms: Option<u64>,
+    /// Timeline events of the replay.
+    pub events: u64,
+    /// True when an earlier file was kept.
+    pub skipped: bool,
+    /// Reason why the file has no replay.
+    pub no_replay: Option<String>,
+}
+
+/// JSON result line of one converted demo.
+///
+/// The launcher parses these lines. The launcher test calls this function, so a
+/// field rename here breaks that test.
+#[doc(hidden)]
+#[must_use]
+pub fn pack_json_line(input: &str, output: &str, index: usize, facts: &PackLine) -> String {
+    serde_json::json!({
+        "input": input,
+        "output": output,
+        "index": index,
+        "durationMs": facts.duration_ms,
+        "eventCount": facts.events,
+        "inputBytes": facts.input_bytes,
+        "outputBytes": facts.output_bytes,
+        "skipped": facts.skipped,
+        "noReplay": facts.no_replay,
+    })
+    .to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

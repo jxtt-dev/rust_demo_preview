@@ -154,7 +154,8 @@ test('snapshots restore models and remove ghosts', async () => {
   assert.equal(world.diagnostics.connections.length, 0);
   world.dispose();
   assert.equal(scene.children.length, 0);
-  assert.equal(assets.disposed, true);
+  assert.equal(assets.usage.models, 0, 'every model is released');
+  assert.equal(assets.disposed, false, 'the scene owns the library');
 });
 
 test('late asset loads cannot resurrect removed entities', async () => {
@@ -169,7 +170,7 @@ test('late asset loads cannot resurrect removed entities', async () => {
   world.setSnapshot(snapshot([entity('2:0')]));
   await tick();
   let releases = 0;
-  const handle = (): AssetHandle => ({ scene: root(), model, bounds, release: () => releases++ });
+  const handle = (): AssetHandle => ({ scene: root(), model, bounds, levels: [{ error: 0, triangles: 1 }], release: () => releases++ });
   pending[0](handle());
   await tick();
   assert.equal(releases, 1);
@@ -587,5 +588,93 @@ test('an empty parent index entry is dropped when the child leaves', async () =>
   await tick();
   const children = (world as unknown as { diff: { childrenIndex: Map<string, Set<string>> } }).diff.childrenIndex;
   assert.equal(children.has('1:0'), false);
+  world.dispose();
+});
+
+test('a model or selection refresh ends in the same state as a full pass', async () => {
+  const host = entity('1:0', wall, [10, 0, 0]);
+  const lockRow = entity('2:0', lock);
+  lockRow.components.transform = { ...lockRow.components.transform!, position: null, rotation: null, positionSource: null, rotationSource: null };
+  lockRow.components.lock = { hasAuth: null, hasCode: null, hasGuestAuth: null, hasGuestCode: null };
+  lockRow.components.parent = { networkId: '1', entity: '1:0', bone: 0 };
+  lockRow.components.io = { inputs: [], outputs: [slot(0, '1:0', 1)] };
+  const lost = entity('3:0', wall);
+  lost.components.transform = { ...lost.components.transform!, position: null };
+  lost.components.io = { inputs: [], outputs: [{ ...slot(0, '1:0', 1), connectedToSlot: null }] };
+  const person = entity('4:0', player, [5, 0, 5]);
+  person.components.player = { steamId: '76561190000000001', name: 'A' } as EntityState['components']['player'];
+  const rows = [lockRow, host, lost, person];
+
+  const refreshed = new WorldObjects(new THREE.Group(), catalog, new Assets());
+  refreshed.setSnapshot(snapshot(rows));
+  const before = refreshed.getVisual('2:0')!.position;
+  await tick();
+  assert.notDeepEqual(refreshed.getVisual('2:0')!.position, before, 'the lock follows the bounds of the loaded host model');
+  refreshed.setClanColors(true);
+  for (const key of ['1:0', '4:0', '3:0', 'gone', '3:0']) refreshed.setSelection(key);
+
+  const full = new WorldObjects(new THREE.Group(), catalog, new Assets());
+  full.setSnapshot(snapshot(rows));
+  await tick();
+  full.setClanColors(true);
+  full.setSelection('3:0');
+  full.setSnapshot(snapshot(rows));
+  assertWorlds(refreshed, full);
+  refreshed.dispose();
+  full.dispose();
+});
+
+test('a snapshot over an existing world equals a fresh world', async () => {
+  const pipe = (key: string, target: string): EntityState => {
+    const row = entity(key, wall, [Number(key.split(':')[0]), 2, 3]);
+    row.components.io = { inputs: [], outputs: [slot(0, target, 1)] };
+    return row;
+  };
+  const child = entity('5:0', wall, [1, 0, 0]);
+  child.components.transform = tform([1, 0, 0], [0, 30, 0], 'parent-local');
+  child.components.parent = { networkId: '2', entity: '2:0', bone: 0 };
+  const rows = [entity('1:0', wall), entity('2:0', wall, [9, 0, 0]), pipe('3:0', '1:0'), pipe('4:0', '2:0'), child, entity('6:0', player, [5, 0, 5]), entity('7:0', npc)];
+  const visible = structuredClone(rows[6]);
+  visible.components.network.prefabId = wall;
+  const cases: [string, EntityState[]][] = [
+    ['nothing changed', rows],
+    ['one parent moved', [rows[0], moved(rows[1], [20, 0, 0]), ...rows.slice(2)]],
+    ['rows left', rows.filter((_, i) => i !== 1 && i !== 3)],
+    ['a row came first', [entity('9:0', wall, [7, 7, 7]), ...rows]],
+    ['the order changed', [...rows].reverse()],
+    ['an excluded row became visible', [...rows.slice(0, 6), visible]],
+    ['everything changed', rows.map(row => moved(row, [50, 1, 1]))],
+    ['nothing is left', []],
+  ];
+  for (const [name, next] of cases) {
+    const reused = new WorldObjects(new THREE.Group(), catalog, new Assets());
+    reused.setSnapshot(snapshot(rows));
+    await tick();
+    reused.setSnapshot({ ...snapshot(structuredClone(next)), tMs: 5000 });
+    const fresh = new WorldObjects(new THREE.Group(), catalog, new Assets());
+    fresh.setSnapshot({ ...snapshot(structuredClone(next)), tMs: 5000 });
+    await tick();
+    assert.doesNotThrow(() => assertWorlds(reused, fresh), name);
+    // Later deltas must build on the same rows and order.
+    const delta = advance(6000, { changed: [entity('8:0', wall, [4, 4, 4])], removed: ['3:0'] });
+    reused.applyDelta(structuredClone(delta));
+    fresh.applyDelta(structuredClone(delta));
+    await tick();
+    assert.doesNotThrow(() => assertWorlds(reused, fresh), `${name}, then a delta`);
+    reused.dispose();
+    fresh.dispose();
+  }
+});
+
+test('a model that arrives while its rows are hidden shows without a proxy later', async () => {
+  const parent = new THREE.Group();
+  const world = new WorldObjects(parent, catalog, new Assets());
+  world.setSnapshot(snapshot([entity('1:0'), entity('2:0', wall, [4, 0, 0])]));
+  world.setBuildingsVisible(false);
+  await tick();
+  assert.equal(world.diagnostics.usage.instances, 0);
+  assert.ok(!world.warnings.some(warning => warning.code === 'asset-loading'));
+  world.setBuildingsVisible(true);
+  assert.equal(world.diagnostics.usage.instances, 2, 'two walls and no proxy box');
   world.dispose();
 });

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import {
   CLAN_PALETTE, DISTANCE_DEFAULTS, NO_CLAN_COLOR, NO_CLAN_ID, NO_CLAN_KEY, ROSTER_FOCUS_NONE,
   clanColorCss, clanColorHex, containerKey, formatMs, formatVec3, itemImageUrl, itemKey,
-  orderedItems, parseCoordinate, realClanId, timeLabel,
+  orderedItems, parseCoordinate, realClanId, sameValue, timeLabel,
 } from '../../src/utils.ts';
 import type { InventoryContainer, InventoryItem } from '../../src/replay/types.ts';
 
@@ -69,4 +69,14 @@ test('item and container keys are content-derived and cannot collide on text', (
 test('item image URLs are encoded', () => {
   assert.equal(itemImageUrl('ammo.rifle'), 'https://cdn.carbonmod.gg/items/ammo.rifle.png');
   assert.equal(itemImageUrl('a/b'), 'https://cdn.carbonmod.gg/items/a%2Fb.png');
+});
+
+test('sameValue compares plain data by content', () => {
+  const row = { a: [1, null, { b: 'x' }], c: undefined };
+  assert.ok(sameValue(row, structuredClone(row)));
+  for (const other of [{ a: [1, null, { b: 'y' }], c: undefined }, { a: [1, null], c: undefined }, { a: row.a }, { ...row, d: 1 }, { a: row.a, d: undefined }, { a: { 0: 1 }, c: undefined }, null, 1]) {
+    assert.equal(sameValue(row, other), false);
+    assert.equal(sameValue(other, row), false);
+  }
+  assert.equal(sameValue([], {}), false);
 });

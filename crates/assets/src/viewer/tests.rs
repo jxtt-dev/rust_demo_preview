@@ -8,7 +8,7 @@ use super::check::check_assets;
 use super::classify::{
     HELD_ITEMS, PROJECTILES, PrefabKind, VEHICLES, prefab_kind, render_category,
 };
-use super::select::{select_models, select_path};
+use super::select::{ModelPaths, select_models, select_path};
 use super::*;
 use crate::http::sha256_hex;
 use crate::pins::{ASSET_COMMIT, ASSET_REVISION};
@@ -429,7 +429,7 @@ fn selection_binds_deployable_and_decor() {
             &["Thing"],
         ),
     ]);
-    let selection = select_models(&metadata, &paths).expect("selection");
+    let selection = select_models(&metadata, &ModelPaths::new(&paths)).expect("selection");
     assert_eq!(
         selection.bindings.get("1:default").expect("box").model,
         "assets/prefabs/Deployable/Box/box.glb"
@@ -482,7 +482,7 @@ fn selection_binds_alias_boat_building_and_vehicle() {
             &["MotorRowboat", "Model"],
         ),
     ]);
-    let selection = select_models(&metadata, &paths).expect("selection");
+    let selection = select_models(&metadata, &ModelPaths::new(&paths)).expect("selection");
     let alias = selection.bindings.get("1:default").expect("alias");
     assert_eq!(
         alias.model,
@@ -532,7 +532,7 @@ fn unbound_prefabs_have_no_bindings() {
             &["BoatBuildingBlock"],
         ),
     ]);
-    let selection = select_models(&metadata, &paths).expect("selection");
+    let selection = select_models(&metadata, &ModelPaths::new(&paths)).expect("selection");
     assert!(selection.bindings.is_empty(), "{:?}", selection.bindings);
 }
 
@@ -542,8 +542,20 @@ fn selection_rejects_conflicting_corrections() {
     let path = "assets/prefabs/Building Core/wall/wall.wood.full.glb";
     paths.insert(path.to_lowercase(), path.to_owned());
     let mut selected = BTreeMap::new();
-    select_path(&mut selected, &paths, path, Correction::MeshZNegate).expect("first");
-    let error = select_path(&mut selected, &paths, path, Correction::None).expect_err("conflict");
+    select_path(
+        &mut selected,
+        &ModelPaths::new(&paths),
+        path,
+        Correction::MeshZNegate,
+    )
+    .expect("first");
+    let error = select_path(
+        &mut selected,
+        &ModelPaths::new(&paths),
+        path,
+        Correction::None,
+    )
+    .expect_err("conflict");
     assert!(error.to_string().contains("conflicting"), "{error}");
 }
 

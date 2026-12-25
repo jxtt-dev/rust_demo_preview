@@ -66,6 +66,17 @@ export class EntryCache {
     return task.finally(() => { this.urgentKeys.delete(key); });
   }
 
+  /** Run a read while background decodes pause. */
+  async first<T>(key: string, read: () => Promise<T>): Promise<T> {
+    this.urgentKeys.add(key);
+    try { return await read(); } finally { this.urgentKeys.delete(key); }
+  }
+
+  /** Cached rows of `index`, without a decode. */
+  peek<T>(index: EntryIndex): T[] | undefined {
+    return this.rows.get(index.path)?.rows as T[] | undefined;
+  }
+
   /** Start a background decode without waiting; false when it was skipped. */
   prefetch<T>(index: EntryIndex, decode: () => Promise<T[]>): boolean {
     if (this.rows.has(index.path) || this.pending.has(index.path) || this.pending.size >= MAX_PENDING_DECODES) return false;

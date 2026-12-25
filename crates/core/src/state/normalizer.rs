@@ -45,6 +45,8 @@ pub(super) enum GapKind {
     InventoryBinding,
     /// A stale duplicate item UID was removed from an unsupplied role.
     InventoryConflict,
+    /// A tick arrived before anything named the recorder.
+    TickParent,
 }
 
 impl GapKind {
@@ -53,6 +55,7 @@ impl GapKind {
             Self::RecorderBinding => crate::contract::CoverageGapKind::RecorderBinding,
             Self::InventoryBinding => crate::contract::CoverageGapKind::InventoryBinding,
             Self::InventoryConflict => crate::contract::CoverageGapKind::InventoryConflict,
+            Self::TickParent => crate::contract::CoverageGapKind::TickParent,
         }
     }
 
@@ -66,6 +69,9 @@ impl GapKind {
             }
             Self::InventoryConflict => {
                 "Inventory item UID present in a supplied container was still in an unsupplied role; stale duplicate removed to keep unique item placement"
+            }
+            Self::TickParent => {
+                "Unbound PlayerTick: neither the header nor an inventory has named the recorder"
             }
         }
     }
@@ -136,6 +142,8 @@ impl SourceCursor {
 pub(super) struct RecorderBinding {
     local_client_id: Option<u64>,
     recorder_network: Option<u64>,
+    /// The header gave a usable ID, so nothing else may name the recorder.
+    named_by_header: bool,
 }
 
 impl RecorderBinding {
@@ -143,7 +151,18 @@ impl RecorderBinding {
         Self {
             local_client_id,
             recorder_network: None,
+            named_by_header: local_client_id.is_some_and(|id| id != 0),
         }
+    }
+
+    pub(super) fn named_by_header(&self) -> bool {
+        self.named_by_header
+    }
+
+    /// Take `id` as the recorder, for a header that names none. The first
+    /// identity stays; the player catalog reports a later, different one.
+    pub(super) fn adopt(&mut self, id: u64) {
+        self.local_client_id = Some(id);
     }
 
     pub(super) fn bound(&self) -> Option<u64> {
@@ -334,6 +353,9 @@ impl Normalizer {
     ) -> Result<(), ContractError> {
         let Some(network) = self.recorder.bound() else {
             self.unbound_ticks = self.unbound_ticks.saturating_add(1);
+            if !self.recorder.named_by_header() {
+                self.gaps.log(ctx.t_ms, GapKind::TickParent);
+            }
             return Ok(());
         };
         if let Some(key) = self.world.networks().get(&network).copied() {

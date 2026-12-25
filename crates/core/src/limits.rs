@@ -14,7 +14,7 @@
 /// `inputBytes` value that claims more.
 /// The largest demo in `demos/` measures 383,868,645 bytes, so this bound keeps
 /// about 6.5 times headroom over the measured input.
-pub(crate) const MAX_INPUT_BYTES: u64 = 2_500_000_000;
+pub const MAX_INPUT_BYTES: u64 = 2_500_000_000;
 
 /// Largest accepted replay duration in milliseconds, inclusive.
 ///
@@ -39,7 +39,7 @@ pub(crate) const MAX_RECORD_BYTES: usize = 16 * 1024 * 1024;
 /// Bounds any decoded entry (64 MiB). Rejects larger entry bytes during
 /// archive reads. Source: `docs/replay-format.md` ("Limits"); code choice, not
 /// measured.
-pub(crate) const MAX_ENTRY_BYTES: usize = 64 * 1024 * 1024;
+pub const MAX_ENTRY_BYTES: usize = 64 * 1024 * 1024;
 
 /// Largest accepted terrain surface side in pixels.
 ///
@@ -247,16 +247,59 @@ pub(crate) const MAX_UNKNOWN_PREFABS: usize = 4096;
 
 /// Largest live entities held at once.
 ///
-/// Bounds the live entity table (136,000). Rejects a spawn that would exceed
-/// this many live entities. The measured peak across the test demos is 81,250
-/// live entities, so this bound keeps about 1.7 times headroom. Source: code
-/// choice, measured on those demos.
-pub(crate) const MAX_ACTIVE_ENTITIES: usize = 136_000;
+/// Bounds the live entity table (300,000). Rejects a spawn that would exceed
+/// this many live entities. The measured peak across 21 demos is 132,742 live
+/// entities, so this bound keeps about 2.2 times headroom. Source: code choice,
+/// measured on those demos.
+pub(crate) const MAX_ACTIVE_ENTITIES: usize = 300_000;
 
 /// Largest distinct network identities ever seen in one stream.
 ///
-/// Bounds the network identity table (141,000). Rejects a new network ID past
-/// this many identities. The measured maximum on the same demos is 92,660
-/// identities, so this bound keeps about 1.5 times headroom. Source: code
-/// choice, measured on those demos.
-pub(crate) const MAX_NETWORK_IDENTITIES: usize = 141_000;
+/// Bounds the network identity table (2,000,000). Rejects a new network ID past
+/// this many identities. Every entity that appears during the recording adds
+/// one, so the count grows with the recording length and with every shot and
+/// drop. The measured maximum on the same demos is 149,024 identities in 32
+/// minutes. One identity needs about 20 bytes, so the full table stays near
+/// 70 MB. Source: code choice, measured on those demos.
+pub(crate) const MAX_NETWORK_IDENTITIES: usize = 2_000_000;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::contract::{ComponentMap, EntityKey, Event, NetworkComponent, Req, SpawnEvent};
+    use crate::state::World;
+
+    /// Peak counts of a large 32 minute raid
+    /// recording that the former limit of 141,000 identities rejected.
+    const MEASURED_LIVE: u64 = 132_742;
+    const MEASURED_IDENTITIES: u64 = 149_024;
+
+    fn spawn(world: &mut World, seq: u64) {
+        let event = Event::Spawn(SpawnEvent {
+            t_ms: 0,
+            seq,
+            source: None,
+            entity: EntityKey::new(seq + 1, 0).expect("key"),
+            components: ComponentMap {
+                network: Some(NetworkComponent {
+                    prefab_id: Req(Some(1)),
+                    group: Req(Some(0)),
+                }),
+                ..ComponentMap::default()
+            },
+        });
+        world
+            .apply(&event, MAX_DURATION_MS)
+            .unwrap_or_else(|error| panic!("spawn {seq}: {error}"));
+    }
+
+    #[test]
+    fn world_holds_the_largest_measured_recording() {
+        assert!(MEASURED_LIVE < MAX_ACTIVE_ENTITIES as u64);
+        let mut world = World::new();
+        for seq in 0..MEASURED_IDENTITIES {
+            spawn(&mut world, seq);
+        }
+        assert_eq!(world.generations().len() as u64, MEASURED_IDENTITIES);
+    }
+}

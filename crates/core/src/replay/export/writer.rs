@@ -7,6 +7,8 @@
 //! step that builds the manifest lives in `finish`.
 
 mod assets;
+mod checkpoint;
+mod compress;
 mod entries;
 mod finish;
 #[cfg(test)]
@@ -18,11 +20,11 @@ pub(crate) use entries::{TerrainBlobs, players_entry, terrain_entries};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use zip::CompressionMethod;
-
+use self::checkpoint::CheckpointCache;
+use self::compress::ShardCompressor;
 use super::super::error::{ArchiveError, ReplayError};
-use super::super::zip::{FAST_DEFLATE_LEVEL, PreparedEntry, RawZipWriter, compress_entry};
-use super::encode::{AuxKind, ExportItem, encode_checkpoint_parallel, encode_events_parallel};
+use super::super::zip::{PreparedEntry, RawZipWriter};
+use super::encode::{AuxKind, ByteRange, ExportItem, encode_events_parallel};
 use super::pipeline::WriterMessage;
 use super::shard::{ShardBuilder, ShardEntry, pack_shard_bulk};
 use crate::contract::PlayerCatalogEntry;
@@ -30,12 +32,10 @@ use crate::contract::{
     ArchiveEntry, Checkpoint, ComponentMap, Coverage, DecorPlacement, EntityKey, Manifest,
 };
 use crate::demo::Header;
+use crate::fsutil::{persist_temporary, temporary_file_in};
 use crate::limits::{MAX_ARCHIVE_BYTES, MAX_ENTRIES};
 use crate::replay::paths;
 use crate::state::World;
-
-/// Shards compressed per parallel batch.
-const COMPRESS_BATCH_SHARDS: usize = 16;
 
 /// One activity log line with its endpoints.
 #[derive(Debug, Clone)]
@@ -100,10 +100,12 @@ pub(crate) struct ArchiveWriter {
     activity: ShardBuilder,
     /// Checkpoint index entries, starting with the empty root checkpoint.
     checkpoints: Vec<Checkpoint>,
+    /// Encoded lines of the previous checkpoint, reused for unchanged entities.
+    checkpoint_cache: CheckpointCache,
     /// Compressed entries staged for the sorted write.
     staged: Vec<PreparedEntry>,
-    /// Sealed shards awaiting compression.
-    pending: Vec<ShardEntry>,
+    /// Sealed shards being compressed on the thread pool.
+    compressor: ShardCompressor,
 }
 
 impl ArchiveWriter {
@@ -121,7 +123,8 @@ impl ArchiveWriter {
                 entries: Vec::new(),
             }],
             staged: Vec::new(),
-            pending: Vec::new(),
+            compressor: ShardCompressor::default(),
+            checkpoint_cache: CheckpointCache::default(),
         }
     }
 
@@ -147,6 +150,7 @@ impl ArchiveWriter {
     /// Shard encoded event items into timeline and auxiliary chunks.
     fn push_events(&mut self, items: &[ExportItem]) -> Result<(), ReplayError> {
         for chunk in encode_events_parallel(items)? {
+            self.compressor.refill(self.timeline.spare_mut());
             if !chunk.has_aux && self.timeline.append_bulk_if_fits(&chunk) {
                 continue;
             }
@@ -194,12 +198,14 @@ impl ArchiveWriter {
         }
         let mut records = request.records;
         World::sort_snapshot_arcs(&mut records);
-        let chunks = encode_checkpoint_parallel(&records, request.checkpoint_index)?;
-        drop(records);
+        let lines = self
+            .checkpoint_cache
+            .encode(records, request.checkpoint_index)?;
         let prefix = format!("{}/{:06}", paths::CHECKPOINTS, request.checkpoint_index);
         let mut shard_index: Vec<ArchiveEntry> = Vec::new();
         let mut stage_pending: Vec<ShardEntry> = Vec::new();
-        let mut buffer: Vec<u8> = Vec::new();
+        let mut spares = self.compressor.take_spares();
+        let mut buffer: Vec<u8> = spares.pop().unwrap_or_default();
         let mut count: u64 = 0;
         let mut shard_no: usize = 0;
         let mut flush = |buffer: &mut Vec<u8>, count: &mut u64| {
@@ -211,24 +217,30 @@ impl ArchiveWriter {
             });
             stage_pending.push(ShardEntry {
                 path,
-                bytes: std::mem::take(buffer),
+                bytes: std::mem::replace(buffer, spares.pop().unwrap_or_default()),
             });
             shard_no += 1;
             *count = 0;
         };
-        for chunk in &chunks {
+        for line in &lines {
+            let range = ByteRange {
+                start: 0,
+                end: line.bytes.len(),
+            };
             pack_shard_bulk(
                 &mut buffer,
                 &mut count,
-                &chunk.buffer,
-                chunk.ranges.len() as u64,
-                &chunk.ranges,
+                &line.bytes,
+                1,
+                &[range],
                 &mut flush,
             );
         }
         if count > 0 {
             flush(&mut buffer, &mut count);
         }
+        spares.push(buffer);
+        self.compressor.give_back(spares);
         for entry in stage_pending {
             self.stage(entry)?;
         }
@@ -238,17 +250,16 @@ impl ArchiveWriter {
             entities: request.entity_count,
             entries: shard_index,
         });
+        self.checkpoint_cache.store(lines);
         Ok(())
     }
 
-    /// Queue one sealed shard, compressing once [`COMPRESS_BATCH_SHARDS`] are pending.
+    /// Hand one sealed shard to the compressor and collect finished entries.
     fn stage(&mut self, entry: ShardEntry) -> Result<(), ReplayError> {
-        self.pending.push(entry);
-        self.check_entry_count()?;
-        if self.pending.len() >= COMPRESS_BATCH_SHARDS {
-            self.flush_compressed()?;
+        if let Some(prepared) = self.compressor.push(entry)? {
+            self.staged.push(prepared);
         }
-        Ok(())
+        self.check_entry_count()
     }
 
     /// Stage one compressed entry and enforce the global entry cap.
@@ -259,7 +270,7 @@ impl ArchiveWriter {
 
     /// Reject an archive with more than [`MAX_ENTRIES`] listed entries.
     fn check_entry_count(&self) -> Result<(), ReplayError> {
-        let count = self.staged.len() + self.pending.len();
+        let count = self.staged.len() + self.compressor.len();
         if count > MAX_ENTRIES {
             return Err(ArchiveError::new(
                 "ZIP archive",
@@ -272,25 +283,11 @@ impl ArchiveWriter {
         Ok(())
     }
 
-    /// Compress staged shards in parallel and queue them for the write.
+    /// Wait for every shard in compression and queue them for the write.
     fn flush_compressed(&mut self) -> Result<(), ReplayError> {
-        use rayon::prelude::*;
-        let batch = std::mem::take(&mut self.pending);
-        if batch.is_empty() {
-            return Ok(());
+        while let Some(prepared) = self.compressor.pop()? {
+            self.staged.push(prepared);
         }
-        let prepared: Result<Vec<PreparedEntry>, ReplayError> = batch
-            .par_iter()
-            .map(|entry| {
-                compress_entry(
-                    entry.path.clone(),
-                    &entry.bytes,
-                    CompressionMethod::Deflated,
-                    FAST_DEFLATE_LEVEL,
-                )
-            })
-            .collect();
-        self.staged.extend(prepared?);
         self.check_entry_count()
     }
 
@@ -315,19 +312,18 @@ impl ArchiveWriter {
             .filter(|path| !path.as_os_str().is_empty())
             .unwrap_or_else(|| Path::new("."));
         std::fs::create_dir_all(parent).map_err(|source| ReplayError::io(parent, source))?;
-        let temp = tempfile::NamedTempFile::new_in(parent)
+        let temp = temporary_file_in(parent).map_err(|source| ReplayError::io(parent, source))?;
+        let file = temp
+            .as_file()
+            .try_clone()
             .map_err(|source| ReplayError::io(parent, source))?;
-        let (file, temp_path) = temp.into_parts();
         let mut writer = RawZipWriter::create(file, output.to_path_buf());
         for entry in &staged {
             writer.write_prepared(entry)?;
         }
         let file = writer.finish()?;
         drop(file);
-        temp_path
-            .persist(output)
-            .map_err(|error| ReplayError::io(output, error.error))?;
-        Ok(())
+        persist_temporary(temp, output).map_err(|source| ReplayError::io(output, source))
     }
 }
 

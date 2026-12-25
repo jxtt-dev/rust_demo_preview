@@ -1,18 +1,26 @@
 import * as THREE from 'three';
-import { AssetLibrary, loadAssetCatalog } from './assets.ts';
+import { AssetLibrary, loadCatalogs } from './assets.ts';
+import { supportsLocalTextures } from './localMaterial.ts';
+import { compareBlended, compareOpaque } from './drawOrder.ts';
+import { LOAD_PRIORITY } from './loadQueue.ts';
+import { GpuWarmup } from './gpuWarmup.ts';
+import { commonModels, modelsOf } from './modelRequests.ts';
 import type { AssetCatalog } from './assets.ts';
 import { DEFAULT_DECOR_DISTANCE, MAX_DECOR_DISTANCE, MIN_DECOR_DISTANCE, DecorObjects } from './decorObjects.ts';
+import { EarlyBases } from './earlyBases.ts';
 import { FlyCamera } from './camera.ts';
+import { CullView } from './cullView.ts';
 import { WorldObjects } from './worldObjects.ts';
 import type { EntityVisual, SceneWarning } from './worldObjects.ts';
 import { EMPTY } from './worldDiff.ts';
 import { MAX_SCENE_LABELS } from './labels.ts';
 import { LabelRenderer } from './labelRenderer.ts';
+import { LabelRows } from './labelRows.ts';
 import { TerrainLayer } from './terrainLayer.ts';
 import type { TerrainOptions } from './terrainLayer.ts';
 import { ViewState } from './viewState.ts';
 import type { PlayerLabelToggles, ViewToggles } from '../viewTypes.ts';
-import type { AdvanceDelta, DecorPlacement, Snapshot } from '../replay/types.ts';
+import type { AdvanceDelta, DecorPlacement, EarlyEntity, Snapshot, EntityLook } from '../replay/types.ts';
 import type { TerrainData } from '../replay/types.ts';
 
 /** Coordinate scene systems and expose derived render information. The UI and
@@ -34,6 +42,9 @@ const START_CAMERA_OFFSET: readonly [number, number, number] = [8, 6, 8];
 /** Camera offset from the terrain centre when no player positioned the camera. */
 const TERRAIN_CAMERA_OFFSET: readonly [number, number, number] = [35, 25, 35];
 const MAX_PIXEL_RATIO = 2;
+/** Time without a replay after which the common models load anyway. */
+const PRELOAD_DELAY_MS = 1000;
+const TERRAIN_WAIT_MS = 1500;
 
 export class ReplayScene {
   readonly controls: FlyCamera;
@@ -44,10 +55,21 @@ export class ReplayScene {
   private readonly observer: ResizeObserver;
   private readonly catalogRequest = new AbortController();
   private catalog?: AssetCatalog;
+  /** World and decor share the loaded models. They stay in memory when another
+   * replay opens. */
+  private assets?: AssetLibrary;
+  /** The common models wait until they cannot delay a first picture. */
+  private preload: 'waiting' | 'started' = 'waiting';
+  private preloadTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Looks announced before the catalog or the first picture. */
+  private pendingLooks: EntityLook[] = [];
   /** Settles when the one catalog request ends: null on success (or after
    * dispose), or the user-facing failure message. Never rejects. */
   readonly catalogLoad: Promise<string | null>;
   private world?: WorldObjects;
+  private early?: EarlyBases;
+  /** Early objects that arrived before the catalog. */
+  private pendingEarly: EarlyEntity[] = [];
   private decor?: DecorObjects;
   private decorPlacements: readonly DecorPlacement[] = [];
   private decorDistance = DEFAULT_DECOR_DISTANCE;
@@ -61,12 +83,25 @@ export class ReplayScene {
   private readonly terrain: TerrainLayer;
   private readonly views = new ViewState();
   private readonly labels: LabelRenderer;
+  private readonly playerLabels = new LabelRows();
+  private readonly view = new CullView();
+  private readonly canvas: HTMLCanvasElement;
+  private readonly warmup: GpuWarmup;
+  /** The first picture of the open replay is on screen. */
+  private opened = false;
+  /** Until this time, the terrain of a live demo may still arrive. */
+  private terrainDue = 0;
+  /** The next update must draw although the view did not change. */
+  private stale = true;
 
   constructor(canvas: HTMLCanvasElement, isEditing: (target: unknown) => boolean, renderer?: THREE.WebGLRenderer) {
+    this.canvas = canvas;
     this.renderer = renderer ?? new THREE.WebGLRenderer({ canvas, antialias: true });
     // Data viewer: show source colors as-is, no cinematic tone mapping wash.
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.setOpaqueSort(compareOpaque);
+    this.renderer.setTransparentSort(compareBlended);
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, MAX_PIXEL_RATIO));
     this.scene.background = new THREE.Color().setHex(BACKGROUND_HEX, THREE.SRGBColorSpace);
     // Light intensities use physical Three.js lighting units.
@@ -77,6 +112,7 @@ export class ReplayScene {
     this.controls = new FlyCamera(canvas, isEditing);
     this.controls.setPosition([...START_CAMERA_OFFSET] as [number, number, number]);
     this.controls.camera.lookAt(0, 0, 0);
+    this.warmup = new GpuWarmup(this.renderer, this.scene, this.controls.camera);
     this.terrain = new TerrainLayer(this.scene, this.renderer, center => {
       if (this.positioned) return;
       this.controls.setPosition([center.x + TERRAIN_CAMERA_OFFSET[0], center.y + TERRAIN_CAMERA_OFFSET[1], center.z + TERRAIN_CAMERA_OFFSET[2]]);
@@ -88,14 +124,20 @@ export class ReplayScene {
       this.renderer.setSize(width, height, false);
       this.controls.camera.aspect = width / height;
       this.controls.camera.updateProjectionMatrix();
+      this.invalidate();
     };
+    // A restored context starts with an empty canvas.
+    canvas.addEventListener('webglcontextrestored', this.invalidate);
     this.observer = new ResizeObserver(resize);
     this.observer.observe(canvas);
     resize();
-    this.catalogLoad = loadAssetCatalog(undefined, this.catalogRequest.signal).then(catalog => {
+    this.catalogLoad = loadCatalogs(supportsLocalTextures(this.renderer), this.catalogRequest.signal).then(catalog => {
       if (this.disposed) return null;
       this.catalog = catalog;
+      this.assets = new AssetLibrary(catalog, undefined, undefined, this.invalidate);
+      this.assets.onLoaded = root => { this.warmup.add(root); };
       this.newWorld();
+      this.preloadTimer = setTimeout(() => this.preloadCommon(), PRELOAD_DELAY_MS);
       return null;
     }, (error: unknown) => {
       if (this.disposed) return null;
@@ -106,29 +148,77 @@ export class ReplayScene {
       scene: this.scene,
       canvas,
       camera: this.controls.camera,
-      entities: () => this.entities,
+      entities: annotations => annotations ? this.annotated() : [this.playerLabels.fill(this.world?.players ?? [])],
       hidden: row => this.rowHidden(row),
       snapshotRow: entity => this.world?.row(entity),
+      invalidate: this.invalidate,
     });
   }
 
-  /** Dispose the current world and decor. The decor goes first: it releases its
-   * handles back into the library that the world owns. */
+  /** Draw on the next update. Every change that the view or a batch does not
+   * report by itself must call this. */
+  private readonly invalidate = (): void => { this.stale = true; };
+
+  /** Load the models of entities that a replay is about to show. The first
+   * picture has few of them, so it does not wait for the others. */
+  prepareModels(looks: readonly EntityLook[]): void {
+    if (this.disposed) return;
+    if (!this.catalog || !this.assets || !this.opened) {
+      if (!this.assetError) this.pendingLooks.push(...looks);
+      return;
+    }
+    for (const model of modelsOf(this.catalog, looks)) this.assets.prepare(model, LOAD_PRIORITY.ahead);
+  }
+
+  /** Add objects that stood in the world before the recording delivers them. */
+  addEarlyBases(rows: readonly EarlyEntity[]): void {
+    if (this.disposed) return;
+    if (this.early) this.early.add(rows);
+    else if (!this.assetError) this.pendingEarly.push(...rows);
+  }
+
+  private annotated(): LabelRows[] {
+    return [this.world?.labelRows, this.early?.labelRows].filter(rows => rows !== undefined);
+  }
+
+  /** Request the models that wait for the first picture. */
+  private loadAhead(): void {
+    if (!this.assets || this.awaitsTerrain()) return;
+    if (this.pendingLooks.length) {
+      const looks = this.pendingLooks;
+      this.pendingLooks = [];
+      this.prepareModels(looks);
+    }
+    if (this.preload === 'waiting' && this.assets.loading === 0) this.preloadCommon();
+  }
+
+  /** Load the models that nearly every base needs. */
+  private preloadCommon(): void {
+    clearTimeout(this.preloadTimer);
+    if (this.disposed || this.preload === 'started' || !this.catalog || !this.assets || this.awaitsTerrain()) return;
+    this.preload = 'started';
+    for (const model of commonModels(this.catalog)) this.assets.prepare(model, LOAD_PRIORITY.common, true);
+  }
+
+  /** Dispose the current world and decor. Their models stay in the library. */
   private clearWorld(): void {
     this.decor?.dispose();
     this.world?.dispose();
+    this.early?.dispose();
+    this.early = undefined;
     this.decor = undefined;
     this.world = undefined;
   }
 
   private newWorld(): void {
+    this.invalidate();
     this.clearWorld();
-    if (!this.catalog) return;
-    // One library per scene: world and decor share the loaded GLB resources.
-    // WorldObjects.dispose releases the shared library.
-    const assets = new AssetLibrary(this.catalog);
-    this.world = new WorldObjects(this.objects, this.catalog, assets);
-    this.decor = new DecorObjects(this.decorRoot, this.catalog, assets);
+    if (!this.catalog || !this.assets) return;
+    this.world = new WorldObjects(this.objects, this.catalog, this.assets);
+    this.early = new EarlyBases(this.objects, this.catalog, this.assets, this.viewToggleState());
+    this.early.add(this.pendingEarly);
+    this.pendingEarly = [];
+    this.decor = new DecorObjects(this.decorRoot, this.catalog, this.assets);
     this.decor.setMaxDistance(this.decorDistance);
     this.decor.setPlacements(this.decorPlacements);
     this.world.setSelection(this.selected);
@@ -136,11 +226,12 @@ export class ReplayScene {
     const pending = this.pendingDeltas;
     this.pendingDeltas = [];
     this.setSnapshot(this.snapshot);
-    for (const delta of pending) this.world.applyDelta(delta);
+    for (const delta of pending) this.applyDelta(delta);
   }
 
   /** Apply UI view/label toggles to the scene systems. */
   applyViewToggles(view: ViewToggles, playerLabels: PlayerLabelToggles): void {
+    this.invalidate();
     this.setClanColors(view.clan);
     this.setLabelAnnotations(view.labels);
     this.setViewLines(view.viewLines);
@@ -151,6 +242,11 @@ export class ReplayScene {
     this.setDeployablesVisible(view.showDeployables);
     this.setPrefabsVisible(view.showPrefabs);
     this.setPlayerOverlay(view.overlayPlayers);
+    this.views.setSimplifyFar(view.simplifyFar);
+    this.views.setSmoothMovement(view.smoothMovement);
+    this.world?.setSmoothMovement(view.smoothMovement);
+    this.views.setEarlyBases(view.earlyBases);
+    this.early?.setView(view);
     this.setTerrainOptions({ visible: view.terrainMesh, wireframe: view.terrainWireframe, material: view.terrainTexture ? 'surface' : 'gray' });
     this.setPlayerLabelsVisible(playerLabels.showPlayerLabels);
     this.setPlayerGearVisible(playerLabels.playerGear);
@@ -169,7 +265,10 @@ export class ReplayScene {
     if (this.disposed) return;
     this.snapshot = snapshot;
     this.pendingDeltas = [];
+    this.invalidate();
     this.world?.setSnapshot(snapshot);
+    if (snapshot !== EMPTY) this.early?.setCursor(snapshot.afterSeq);
+    this.assets?.agePrepared();
     if (!this.positioned) {
       const player = this.world?.entities.find(row => row.category === 'player' && row.position);
       if (player?.position) {
@@ -182,25 +281,46 @@ export class ReplayScene {
   }
 
   // Incremental playback: recompute only changed entities + pose dependants.
-  applyDelta(delta: AdvanceDelta): void {
+  /** Draw the moving entities at `poseMs`, a time not later than the state. */
+  movePoses(poseMs: number): void {
+    if (!this.disposed && this.world?.movePoses(poseMs)) this.invalidate();
+  }
+
+  applyDelta(delta: AdvanceDelta, poseMs?: number): void {
     if (this.disposed) return;
     if (!this.world) {
       // A failed catalog never creates a world; do not queue without bound.
       if (!this.assetError) this.pendingDeltas.push(delta);
       return;
     }
-    this.world.applyDelta(delta);
+    this.invalidate();
+    this.world.applyDelta(delta, poseMs);
+    this.early?.setCursor(delta.afterSeq);
   }
 
+  /** A live demo sends its terrain after the first picture. Models that are only
+   * loaded ahead wait for it, but no longer than TERRAIN_WAIT_MS. */
+  expectTerrain(): void { this.terrainDue = performance.now() + TERRAIN_WAIT_MS; }
+
+  private awaitsTerrain(): boolean { return performance.now() < this.terrainDue; }
+
   async setTerrain(data: TerrainData | null): Promise<void> {
-    return this.terrain.set(data);
+    this.invalidate();
+    try {
+      await this.terrain.set(data);
+    } finally {
+      this.terrainDue = 0;
+    }
+    this.invalidate();
   }
 
   setTerrainOptions(options: Partial<TerrainOptions>): void {
+    this.invalidate();
     this.terrain.setOptions(options);
   }
 
   setDecor(placements: readonly DecorPlacement[] | null): void {
+    this.invalidate();
     this.decorPlacements = placements ?? [];
     this.decor?.setPlacements(this.decorPlacements);
   }
@@ -209,6 +329,7 @@ export class ReplayScene {
    * A non-finite value is ignored, like DecorObjects.setMaxDistance. */
   setDecorDistance(value: number): void {
     if (!Number.isFinite(value)) return;
+    this.invalidate();
     this.decorDistance = Math.max(MIN_DECOR_DISTANCE, Math.min(value, MAX_DECOR_DISTANCE));
     this.decor?.setMaxDistance(this.decorDistance);
   }
@@ -219,6 +340,7 @@ export class ReplayScene {
 
   setSelection(entity: string | null): void {
     this.selected = entity;
+    this.invalidate();
     this.world?.setSelection(entity);
   }
 
@@ -227,11 +349,17 @@ export class ReplayScene {
     this.world?.setClanColors(enabled);
   }
 
-  setLabelAnnotations(show: boolean): void { this.views.setLabelAnnotations(show); }
+  setLabelAnnotations(show: boolean): void {
+    this.views.setLabelAnnotations(show);
+    if (show) return;
+    this.world?.dropLabelRows();
+    this.early?.dropLabelRows();
+  }
 
   setPlayerLabelsVisible(show: boolean): void { this.views.setPlayerLabelsVisible(show); }
 
   setPlayerLabelDistances(full: number, max: number): void {
+    this.invalidate();
     this.views.setPlayerLabelDistances(full, max);
   }
 
@@ -316,6 +444,9 @@ export class ReplayScene {
 
   reset(): void {
     if (this.disposed) return;
+    // A replay opens now. Its own first picture comes before the common models.
+    clearTimeout(this.preloadTimer);
+    this.opened = false;
     this.snapshot = EMPTY;
     this.pendingDeltas = [];
     this.selected = null;
@@ -325,24 +456,41 @@ export class ReplayScene {
     this.views.reset();
     this.decorPlacements = [];
     this.decorDistance = DEFAULT_DECOR_DISTANCE;
+    this.pendingLooks = [];
+    this.pendingEarly = [];
     this.newWorld();
+    this.assets?.releasePrepared();
   }
 
   update(dtSeconds: number): void {
     if (this.disposed) return;
+    this.warmup.step();
+    if (this.opened) this.loadAhead();
     this.controls.update(dtSeconds);
+    const { camera } = this.controls;
+    const moved = this.view.update(camera, this.canvas.height, this.views.detailLimit);
+    this.decor?.update(camera.position);
+    let changed = (this.opened && this.early?.step(camera.position)) ?? false;
+    if (this.world?.cull(this.view)) changed = true;
+    if (this.early?.cull(this.view)) changed = true;
+    if (this.decor?.cull(this.view)) changed = true;
+    // An unchanged picture stays on the canvas, so a paused replay costs no GPU time.
+    if (!moved && !changed && !this.stale) return;
+    this.stale = false;
     this.labels.draw(this.views.labelSettings());
-    this.decor?.update(this.controls.camera.position);
-    this.renderer.render(this.scene, this.controls.camera);
+    this.renderer.render(this.scene, camera);
+    if (this.snapshot !== EMPTY) this.opened = true;
   }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    clearTimeout(this.preloadTimer);
     this.catalogRequest.abort();
     this.terrain.dispose();
     this.labels.remove();
     this.clearWorld();
+    this.assets?.dispose();
     this.pendingDeltas = [];
     this.observer.disconnect();
     this.controls.dispose();

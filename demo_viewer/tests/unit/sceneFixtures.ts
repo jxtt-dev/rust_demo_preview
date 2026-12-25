@@ -79,6 +79,7 @@ export class Assets {
       scene: root(),
       model,
       bounds,
+      levels: [{ error: 0, triangles: 1 }],
       release: () => {
         if (released) return;
         released = true;

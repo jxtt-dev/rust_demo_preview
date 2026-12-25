@@ -10,12 +10,14 @@ mod catalog;
 mod check;
 mod classify;
 mod fetch;
+mod local;
 mod select;
 #[cfg(test)]
 mod tests;
 
 pub use check::check_assets;
 pub use fetch::fetch_assets;
+pub(crate) use local::local_catalog;
 
 /// Summary of one `fetch_assets` run.
 #[derive(Debug, Clone, PartialEq, Eq)]

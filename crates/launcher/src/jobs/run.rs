@@ -5,10 +5,12 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use super::poll::{poll_export_batch, poll_tasks};
-use super::process::spawn_job;
+use super::process::{OutputFolder, spawn_job};
 use super::{DemoTask, JobHandle, PerTaskJob, TaskKind, TaskState};
-use crate::args::{chat_args, cli_command, export_batch_args, players_args, trim_args};
-use crate::wire::ExtractKind;
+use crate::args::{
+    chat_args, cli_command, export_batch_args, players_args, restore_args, trim_args,
+};
+use crate::wire::{ExtractKind, PackKind};
 
 /// One active export run.
 pub(crate) struct ExportRun {
@@ -46,19 +48,31 @@ pub(super) struct TaskJob {
 
 impl ExportRun {
     /// Start one export batch child for replay tasks.
+    ///
+    /// `list` is a file with the demo paths in the order of the tasks.
     pub(crate) fn export_batch(
         tasks: Vec<DemoTask>,
+        (list, contents): (&Path, PackKind),
         output_dir: &Path,
-        maps_dir: &Path,
+        maps_cache: &Path,
+        maps_dirs: &[PathBuf],
+        keep_maps: bool,
         cwd: &Path,
     ) -> Result<Self, String> {
-        let mut tasks = tasks;
-        for task in &mut tasks {
-            task.started = Some(Instant::now());
-        }
-        let demos: Vec<PathBuf> = tasks.iter().map(|task| task.demo.clone()).collect();
-        let args = export_batch_args(&demos, output_dir, maps_dir);
-        let job = spawn_job(&launcher_arguments(&args)?, cwd);
+        let mut args = export_batch_args(&[], output_dir, maps_cache, maps_dirs, keep_maps);
+        args.push("--input-list".into());
+        args.push(list.into());
+        args.push("--contents".into());
+        args.push(contents.flag().into());
+        // The extra maps folder belongs to the user. The job only reads it, so
+        // it is not searched for leftover files.
+        let outputs = [output_dir, maps_cache]
+            .map(|path| OutputFolder {
+                path: path.to_path_buf(),
+                nested: false,
+            })
+            .to_vec();
+        let job = spawn_job(&launcher_arguments(&args)?, cwd, outputs);
         Ok(Self {
             tasks,
             mode: RunMode::ExportBatch(BatchState {
@@ -81,6 +95,7 @@ impl ExportRun {
                 TaskKind::Replay => {
                     return Err("a replay task cannot run in its own child process".to_owned());
                 }
+                TaskKind::Restore => restore_args(&task.demo, &job.output),
                 TaskKind::Extract(ExtractKind::Chat) => chat_args(&task.demo, &job.output),
                 TaskKind::Extract(ExtractKind::Players) => players_args(&task.demo, &job.output),
                 TaskKind::Trim {
@@ -89,9 +104,20 @@ impl ExportRun {
                     style,
                 } => trim_args(&task.demo, &job.output, start_ms, end_ms, style),
             };
+            let folder = match task.kind {
+                TaskKind::Trim { .. } | TaskKind::Restore => Some(job.output.as_path()),
+                TaskKind::Replay | TaskKind::Extract(_) => job.output.parent(),
+            };
+            let outputs = folder
+                .map(|path| OutputFolder {
+                    path: path.to_path_buf(),
+                    nested: false,
+                })
+                .into_iter()
+                .collect();
             records.push(TaskJob {
                 index,
-                job: spawn_job(&launcher_arguments(&args)?, cwd),
+                job: spawn_job(&launcher_arguments(&args)?, cwd, outputs),
                 last_error: None,
                 last_text: None,
             });
@@ -132,6 +158,17 @@ impl ExportRun {
     #[must_use]
     pub(crate) fn is_finished(&self) -> bool {
         self.finished
+    }
+
+    /// True while a child runs, also when no poll saw its exit yet.
+    ///
+    /// Reads the child states only; the next poll still gets every event.
+    pub(crate) fn has_running_child(&mut self) -> bool {
+        !self.finished
+            && match &mut self.mode {
+                RunMode::ExportBatch(batch) => !batch.job.is_done(),
+                RunMode::PerTask(jobs) => jobs.iter_mut().any(|record| !record.job.is_done()),
+            }
     }
 
     /// Kill active children and fail unfinished tasks.

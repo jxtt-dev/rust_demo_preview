@@ -16,7 +16,7 @@ use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 const EXECUTABLES: [&str; 2] = ["RustDemoPreview.exe", "rdp-cli.exe"];
-const DOCUMENTS: [&str; 7] = [
+const DOCUMENTS: [&str; 10] = [
     "README.md",
     "LICENSE",
     "CONTRIBUTING.md",
@@ -24,6 +24,9 @@ const DOCUMENTS: [&str; 7] = [
     "docs/dem-format.md",
     "docs/replay-format.md",
     "docs/map-format.md",
+    "docs/game-files.md",
+    "docs/live-playback.md",
+    "docs/rustpack-format.md",
 ];
 const EMPTY_DIRS: [&str; 3] = ["demos", "output", "maps"];
 const VIEWER_DIST: &str = "demo_viewer/dist";
@@ -298,7 +301,7 @@ mod tests {
 
     use super::{check_layout, encode_rustflags, msvc_trimfile_cflags, remap_pairs};
 
-    const VALID: [&str; 14] = [
+    const VALID: [&str; 17] = [
         "RustDemoPreview.exe",
         "rdp-cli.exe",
         "README.md",
@@ -308,6 +311,9 @@ mod tests {
         "docs/dem-format.md",
         "docs/replay-format.md",
         "docs/map-format.md",
+        "docs/game-files.md",
+        "docs/live-playback.md",
+        "docs/rustpack-format.md",
         "demo_viewer/dist/index.html",
         "demo_viewer/dist/assets/index.js",
         "demos/",

@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import {
-  LabelSlotPool, labelHeight, labelShown, playerLabelMode, visibleLabels,
+  LabelSlotPool, labelShown, playerLabelMode, visibleLabels,
   PLAYER_FULL_LABEL_DISTANCE, PLAYER_LABEL_DISTANCE,
 } from './labels.ts';
 import type { LabelIcon, LabelSettings } from './labels.ts';
 import type { EntityVisual } from './entityVisual.ts';
+import { labelHeight, type LabelRows } from './labelRows.ts';
 import { buildContent, fillLabelInputs, labelContentInputs, labelSignature, sameLabelInputs } from './labelContent.ts';
 import type { ContentMemory, LabelContent } from './labelContent.ts';
 import { clanColorCss, itemImageUrl } from '../utils.ts';
@@ -98,9 +99,10 @@ export class LabelRenderer {
   private readonly scene: THREE.Scene;
   private readonly canvas: HTMLCanvasElement;
   private readonly camera: THREE.PerspectiveCamera;
-  private readonly entities: () => readonly EntityVisual[];
+  private readonly entities: (annotations: boolean) => readonly LabelRows[];
   private readonly hidden: (row: EntityVisual) => boolean;
   private readonly snapshotRow: (entity: string) => EntityState | undefined;
+  private readonly invalidate: () => void;
   private readonly labelSlots: LabelSlot[] = [];
   private readonly labelSlotPool = new LabelSlotPool<LabelSlot>(() => this.createLabelSlot(), slot => this.destroyLabelSlot(slot));
   private readonly activeLabels = new Set<string>();
@@ -122,12 +124,16 @@ export class LabelRenderer {
     scene: THREE.Scene;
     canvas: HTMLCanvasElement;
     camera: THREE.PerspectiveCamera;
-    entities: () => readonly EntityVisual[];
+    /** Label candidates: every entity with annotations, otherwise the players. */
+    entities: (annotations: boolean) => readonly LabelRows[];
     hidden: (row: EntityVisual) => boolean;
     snapshotRow: (entity: string) => EntityState | undefined;
+    /** A label must repaint although neither the view nor the replay changed. */
+    invalidate?: () => void;
   }) {
     this.scene = options.scene; this.canvas = options.canvas; this.camera = options.camera;
     this.entities = options.entities; this.hidden = options.hidden; this.snapshotRow = options.snapshotRow;
+    this.invalidate = options.invalidate ?? (() => {});
   }
 
   // Fresh CanvasTexture; rebuilds need new GPU storage after a resize.
@@ -258,6 +264,7 @@ export class LabelRenderer {
     if (!waiters) return;
     this.iconWaiters.delete(shortname);
     for (const slot of waiters) slot.dirty = true;
+    this.invalidate();
   }
 
   // Drop pending icon waiters for a recycled slot.
@@ -358,7 +365,7 @@ export class LabelRenderer {
       }
       return true;
     };
-    const { labels, overflow } = visibleLabels(this.entities(), camera, keep);
+    const { labels, overflow } = visibleLabels(this.entities(annotations), camera, keep);
     this.overflow = overflow;
     this.activeLabels.clear();
     for (const { row } of labels) this.activeLabels.add(row.entity);

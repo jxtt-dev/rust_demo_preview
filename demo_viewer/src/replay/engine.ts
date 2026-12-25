@@ -1,10 +1,11 @@
-import type { ActivityEvent, AdvanceDelta, ChatEvent, EntityState, EngineTiming, PoseEndpoint, ReplayEvent, ReplayState, Snapshot, TimelineEntryIndex } from './types.ts';
-import type { ReplayArchive } from './archive.ts';
+import type { ActivityEvent, AdvanceDelta, ChatEvent, EntityState, EngineTiming, PoseEndpoint, ReplayEvent, ReplayState, Snapshot, TimelineEntryIndex, Transform } from './types.ts';
+import type { ReplaySource } from './source.ts';
 import { integer, requireValue } from './checks.ts';
 import { CHECKPOINT_INTERVAL_MS } from './limits.ts';
-import { POSE_LOOKAHEAD_MS, compatible } from './pose.ts';
-import { applyEvent, commitState, copyState, emptyState, invalidatesTransform, knownReferences, setsTransform, workingState } from './reducer.ts';
-import { isKnownVec3, sameValue } from '../utils.ts';
+import { POSE_LOOKAHEAD_MS, POSE_NEIGHBOUR_MS } from './pose.ts';
+import { PoseWindow } from './poseWindow.ts';
+import { applyEvent, commitState, copyState, emptyState, knownReferences, recordSample, workingState } from './reducer.ts';
+import { sameValue } from '../utils.ts';
 import { yieldControl } from './yield.ts';
 
 /** Bounded retained chat and activity window. */
@@ -16,6 +17,11 @@ export const PREFETCH_AHEAD_MS = 10_000;
  * or high-speed skips are split across successive advances, so no single worker
  * reply outlives the clock. */
 export const MAX_ADVANCE_EVENTS = 12_000;
+/** Fastest playback that draws movements between samples. Above it, one frame
+ * spans more time than two samples. */
+const SMOOTH_SPEED = 10;
+/** Samples this long before a checkpoint can still shape a movement after it. */
+const SAMPLE_LOOKBACK_MS = POSE_LOOKAHEAD_MS + POSE_NEIGHBOUR_MS;
 /** Events or log rows processed between cooperative yields on a seek. */
 const APPLY_YIELD_EVENTS = 2_048;
 
@@ -24,7 +30,7 @@ const APPLY_YIELD_EVENTS = 2_048;
 // buckets; a non-forward move and a seek across a bucket restore a checkpoint.
 // Long seeks yield to the worker message queue so a cancel can abort them.
 export class ReplayEngine {
-  private archive: ReplayArchive;
+  private archive: ReplaySource;
   private checkpointId = 0;
   private checkpointState = emptyState();
   private current = emptyState();
@@ -34,12 +40,14 @@ export class ReplayEngine {
   private activityCache: ActivityEvent[] = [];
   private activitySeq = -1;
   private readonly advanceCap: number;
+  private readonly poses: PoseWindow;
   private timingEnabled = false;
   private mark = 0;
   private timing: EngineTiming = { reduceMs: 0, chatMs: 0, endpointsMs: 0, checkpointMs: 0, activityMs: 0 };
   /** `advanceCap` bounds one advance; tests lower it to exercise splitting. */
-  constructor(archive: ReplayArchive, advanceCap = MAX_ADVANCE_EVENTS) {
+  constructor(archive: ReplaySource, advanceCap = MAX_ADVANCE_EVENTS) {
     this.archive = archive;
+    this.poses = new PoseWindow(archive);
     this.advanceCap = advanceCap;
   }
   /** True when a forward advance can continue the applied canonical state.
@@ -88,18 +96,19 @@ export class ReplayEngine {
     const eventBudget = speed > 1 ? (speed >= 15 ? 12 : 8) : 6;
     const afterSeq = this.current.afterSeq;
     let scheduled = 0;
-    for (const index of this.archive.manifest.events) {
+    const events = this.archive.manifest.events;
+    for (let position = this.indexAfter(events, afterSeq); position < events.length; position++) {
+      const index = events[position];
       if (index.firstTMs > target + aheadMs) break;
-      if (index.lastSeq <= afterSeq) continue;
       if (this.archive.prefetch(index)) scheduled++;
       if (scheduled >= eventBudget) break;
     }
-    if (!checkpoints) return;
-    const nextCheckpoint = this.archive.manifest.checkpoints[Math.floor(target / CHECKPOINT_INTERVAL_MS) + 1];
-    if (nextCheckpoint) for (const shard of nextCheckpoint.entries) {
-      if (this.archive.prefetchShard(shard)) scheduled++;
-      if (scheduled >= 12) break;
-    }
+    if (checkpoints) this.archive.prefetchCheckpoint(this.bucket(target) + 1);
+  }
+  /** Checkpoint that a move to `target` starts from. A demo that ends early has
+   * no checkpoints after its end. */
+  private bucket(target: number): number {
+    return Math.min(Math.floor(target / CHECKPOINT_INTERVAL_MS), this.archive.manifest.checkpoints.length - 1);
   }
   /** Apply events through `target` (up to `limit`); true when truncated. */
   private async applyEvents(state: ReplayState, target: number, signal: AbortSignal, limit: number, changed?: Set<string>, removed?: Set<string>): Promise<boolean> {
@@ -157,27 +166,46 @@ export class ReplayEngine {
     };
     const previous = await boundary(cp.afterSeq), next = await boundary(cp.afterSeq + 1);
     requireValue((!previous || previous.tMs <= cp.tMs) && (!next || next.tMs > cp.tMs), 'Checkpoint cursor does not include exactly its timestamp');
-    const rows = await this.archive.checkpoint(id, signal);
-    requireValue(rows.length === cp.entities, 'Checkpoint entity count mismatch');
-    const restored = emptyState();
+    const change = await this.archive.checkpoint(id, signal, this.checkpointId);
+    // The state at the held checkpoint is the start of a change from it.
+    const entities = new Map(change.from === 0 ? [] : this.checkpointState.entities);
+    const generations = new Map(change.from === 0 ? [] : this.checkpointState.generations);
+    let restored: ReplayState = { ...emptyState(), entities, generations };
+    const rows = change.changed;
     restored.restored = cp.afterSeq >= 0;
     restored.tMs = cp.tMs;
     restored.afterSeq = cp.afterSeq;
+    for (const key of change.removed) {
+      requireValue(entities.delete(key), 'Checkpoint change removes an unknown entity');
+      generations.delete(key.split(':')[0]);
+    }
     for (const row of rows) {
-      restored.entities.set(row.entity, row);
+      entities.set(row.entity, row);
       const [network, generation] = row.entity.split(':');
-      restored.generations.set(network, Number(generation));
+      generations.set(network, Number(generation));
+    }
+    requireValue(entities.size === cp.entities, 'Checkpoint entity count mismatch');
+    // An archive lists checkpoint rows by key, so every other source does too.
+    let previousKey = '';
+    for (const key of entities.keys()) {
+      if (key < previousKey) {
+        restored = { ...restored, entities: new Map([...entities].sort(([a], [b]) => a < b ? -1 : 1)) };
+        break;
+      }
+      previousKey = key;
     }
     // All active keys must be loaded before references can be checked. Missing
     // pre-checkpoint lifetimes are unknown, not proof of an invalid reference.
     for (const row of rows) knownReferences(restored, row.components);
+    const samples = new Map<string, Transform>();
     for (const index of this.archive.manifest.events) {
-      if (index.lastTMs < cp.tMs - POSE_LOOKAHEAD_MS) continue;
+      if (index.lastTMs < cp.tMs - SAMPLE_LOOKBACK_MS) continue;
       if (index.firstTMs > cp.tMs || index.firstSeq > cp.afterSeq) break;
       for (const event of await this.archive.events(index, signal)) {
-        if (event.tMs < cp.tMs - POSE_LOOKAHEAD_MS || event.seq > cp.afterSeq || !('entity' in event) || !restored.entities.has(event.entity)) continue;
-        if (invalidatesTransform(event)) restored.sampleTimes.delete(event.entity);
-        if (setsTransform(event)) restored.sampleTimes.set(event.entity, event.tMs);
+        if (event.tMs < cp.tMs - SAMPLE_LOOKBACK_MS || event.seq > cp.afterSeq || !('entity' in event) || !restored.entities.has(event.entity)) continue;
+        recordSample(restored, event, samples.get(event.entity));
+        const sample = event.kind === 'entity.spawn' ? event.components.transform : event.kind === 'entity.patch' ? event.set.transform : undefined;
+        if (sample) samples.set(event.entity, sample);
       }
     }
     signal.throwIfAborted();
@@ -245,55 +273,22 @@ export class ReplayEngine {
   private activityForward(target: number, signal: AbortSignal): Promise<{ events: ActivityEvent[]; seq: number }> {
     return this.forwardWindow(this.archive.manifest.aux.activity, this.activityCache, this.activitySeq, target, signal, (index, request) => this.archive.activity(index, request), LOG_WINDOW);
   }
-  private async endpoints(state: ReplayState, target: number, signal: AbortSignal): Promise<PoseEndpoint[]> {
-    // Only keys invalidated inside the pose look-ahead need tracking.
-    const consumed = new Set<string>(), result: PoseEndpoint[] = [];
-    let sinceYield = 0;
-    for (let position = this.indexAfter(this.archive.manifest.events, state.afterSeq); position < this.archive.manifest.events.length; position++) {
-      const index = this.archive.manifest.events[position];
-      if (index.lastSeq <= state.afterSeq) continue;
-      if (index.firstTMs > target + POSE_LOOKAHEAD_MS) break;
-      for (const event of await this.archive.events(index, signal)) {
-        if (++sinceYield >= APPLY_YIELD_EVENTS) {
-          sinceYield = 0;
-          signal.throwIfAborted();
-          await yieldControl();
-          signal.throwIfAborted();
-        }
-        if (event.seq <= state.afterSeq) continue;
-        if (event.tMs > target + POSE_LOOKAHEAD_MS) break;
-        if (event.kind === 'entity.remove') {
-          consumed.add(event.entity);
-          continue;
-        }
-        if (event.kind !== 'entity.patch' || consumed.has(event.entity) || !state.entities.has(event.entity)) continue;
-        if (event.set.parent || event.clear.includes('parent') || event.clear.includes('transform')) {
-          consumed.add(event.entity);
-          continue;
-        }
-        const to = event.set.transform;
-        if (!to) continue;
-        consumed.add(event.entity);
-        const from = state.entities.get(event.entity)?.components.transform, fromMs = state.sampleTimes.get(event.entity);
-        if (from && fromMs !== undefined && isKnownVec3(from.position) && isKnownVec3(to.position) && compatible(from, to, event.tMs - fromMs)) result.push({ entity: event.entity, fromMs, toMs: event.tMs, from, to });
-      }
-    }
-    return result;
-  }
   async seek(target: number, signal = new AbortController().signal): Promise<Snapshot> {
     integer(0, this.archive.manifest.durationMs)(target);
     signal.throwIfAborted();
-    const id = Math.floor(target / CHECKPOINT_INTERVAL_MS);
+    const waiting = this.archive.waitFor(target, signal);
+    if (waiting) await waiting;
+    const id = this.bucket(target);
     this.start();
     let state: ReplayState;
-    if (target >= this.currentTarget && this.currentTarget >= 0 && Math.floor(this.currentTarget / CHECKPOINT_INTERVAL_MS) === id && this.checkpointId === id) state = copyState(this.current);
+    if (target >= this.currentTarget && this.currentTarget >= 0 && this.bucket(this.currentTarget) === id && this.checkpointId === id) state = copyState(this.current);
     else state = await this.restoreCheckpoint(id, signal);
     this.hit('checkpointMs');
     await this.applyEvents(state, target, signal, Number.MAX_SAFE_INTEGER);
     this.hit('reduceMs');
     const chat = await this.chat(target, signal);
     this.hit('chatMs');
-    const endpoints = await this.endpoints(state, target, signal);
+    const endpoints = await this.poses.at(state, target, signal);
     this.hit('endpointsMs');
     const activityRows = await this.activityBackward(target, signal);
     this.hit('activityMs');
@@ -311,9 +306,11 @@ export class ReplayEngine {
     integer(0, this.archive.manifest.durationMs)(target);
     signal.throwIfAborted();
     requireValue(this.canAdvance(target), 'Advance requires a forward time from the applied state');
+    const waiting = this.archive.waitFor(target, signal);
+    if (waiting) await waiting;
     if (speed >= 15 && target - this.currentTarget >= 90_000) {
-      const targetId = Math.floor(target / CHECKPOINT_INTERVAL_MS);
-      const currentId = Math.floor(this.currentTarget / CHECKPOINT_INTERVAL_MS);
+      const targetId = this.bucket(target);
+      const currentId = this.bucket(this.currentTarget);
       if (targetId > currentId && targetId > 0) {
         this.start();
         const state = await this.restoreCheckpoint(targetId, signal);
@@ -352,7 +349,7 @@ export class ReplayEngine {
     const reached = truncated ? next.view.tMs : target;
     const chat = await this.chatForward(reached, signal);
     this.hit('chatMs');
-    const endpoints: PoseEndpoint[] = speed >= 8 ? [] : await this.endpoints(next.view, reached, signal);
+    const endpoints: PoseEndpoint[] = speed > SMOOTH_SPEED ? [] : await this.poses.at(next.view, reached, signal);
     this.hit('endpointsMs');
     const act = await this.activityForward(reached, signal);
     this.hit('activityMs');

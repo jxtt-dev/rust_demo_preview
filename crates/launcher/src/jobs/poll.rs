@@ -5,7 +5,7 @@ use std::time::Instant;
 use serde_json::Value;
 
 use super::run::{BatchState, TaskJob};
-use super::{DemoTask, JobEvent, TaskState};
+use super::{DemoTask, JobEvent, PackResult, TaskState};
 
 /// Route batch events and finish the tasks that the child left open.
 ///
@@ -17,6 +17,12 @@ pub(super) fn poll_export_batch(
 ) -> bool {
     let done = batch.job.is_done();
     for event in batch.job.drain_events() {
+        // The first message about a demo shows that its work has begun.
+        if let JobEvent::Progress { index, .. } | JobEvent::Log { index, .. } = &event
+            && let Some(task) = index.and_then(|index| tasks.get_mut(index))
+        {
+            task.started.get_or_insert_with(Instant::now);
+        }
         match event {
             JobEvent::Progress {
                 fraction,
@@ -45,6 +51,7 @@ pub(super) fn poll_export_batch(
                     && let Some(task) = tasks.get_mut(index)
                 {
                     if matches!(task.state, TaskState::Running) {
+                        task.pack = pack_result(&line);
                         task.state = TaskState::Done;
                         task.fraction = Some(1.0);
                         task.ended = Some(Instant::now());
@@ -198,6 +205,17 @@ fn stdout_index(line: &str) -> Option<usize> {
     value.get("output")?;
     let index = value.get("index").and_then(Value::as_u64)?;
     usize::try_from(index).ok()
+}
+
+/// Sizes from the result line of one converted demo.
+fn pack_result(line: &str) -> Option<PackResult> {
+    let value: Value = serde_json::from_str(line).ok()?;
+    Some(PackResult {
+        demo_bytes: value.get("inputBytes")?.as_u64()?,
+        pack_bytes: value.get("outputBytes")?.as_u64()?,
+        skipped: value.get("skipped")?.as_bool()?,
+        no_replay: value.get("noReplay")?.as_str().map(str::to_owned),
+    })
 }
 
 /// First non-empty message, or the exit code text.
@@ -361,6 +379,59 @@ mod tests {
         assert_eq!(tasks[1].fraction, Some(0.5));
         assert!(logs.contains(&("b.dem".to_owned(), "hi".to_owned())));
         assert!(logs.contains(&("b.dem".to_owned(), "bad".to_owned())));
+    }
+
+    #[test]
+    fn a_converted_demo_shows_its_sizes() {
+        let line = |facts| demo_parser_cli::pack_json_line("a.dem", "out/a.rustpack", 0, &facts);
+        let facts = demo_parser_cli::PackLine {
+            input_bytes: 114_000_000,
+            output_bytes: 56_000_000,
+            ..Default::default()
+        };
+        let skipped = demo_parser_cli::PackLine {
+            skipped: true,
+            ..facts.clone()
+        };
+        let larger = demo_parser_cli::PackLine {
+            input_bytes: 4_733_759,
+            output_bytes: 6_600_000,
+            ..facts.clone()
+        };
+        let broken = demo_parser_cli::PackLine {
+            no_replay: Some("cut off".to_owned()),
+            ..facts.clone()
+        };
+        for (facts, text) in [
+            (facts, "Done: 53.41 MiB, demo 108.72 MiB"),
+            (skipped, "Already converted: 53.41 MiB, demo 108.72 MiB"),
+            (
+                larger,
+                "Done: 6.29 MiB, demo 4.51 MiB, larger than the demo",
+            ),
+            (broken, "Stored without a replay: cut off"),
+        ] {
+            let mut tasks = vec![DemoTask::new(
+                "a.dem".to_owned(),
+                PathBuf::from("a.dem"),
+                TaskKind::Replay,
+            )];
+            assert_eq!(tasks[0].status_text(), "Waiting");
+            let log = JobEvent::Log {
+                message: "converting".to_owned(),
+                index: Some(0),
+            };
+            let mut batch = BatchState {
+                job: fake(vec![log], false, None),
+                last_error: None,
+                last_text: None,
+            };
+            poll_export_batch(&mut tasks, &mut batch, &mut Vec::new());
+            assert_eq!(tasks[0].status_text(), "Converting");
+            batch.job = fake(vec![JobEvent::Output { line: line(facts) }], false, None);
+            poll_export_batch(&mut tasks, &mut batch, &mut Vec::new());
+            assert_eq!(tasks[0].status_text(), text);
+        }
     }
 
     #[test]

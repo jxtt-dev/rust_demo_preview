@@ -171,7 +171,7 @@ export function App({ ui }: { ui: ReplayUI }): React.JSX.Element {
           <HelpPop />
           <InventoryTip tip={tip} />
         </div>
-        <input type="file" accept=".rustreplay" aria-label="Open replay" hidden ref={fileRef} />
+        <input type="file" accept=".dem,.rustpack,.rustreplay" aria-label="Open replay" hidden ref={fileRef} />
         {showWelcome ? (
           <div className="welcome-overlay" role="dialog" aria-modal="true" aria-label="Open a replay">
             <div className="welcome-card">
@@ -183,9 +183,9 @@ export function App({ ui }: { ui: ReplayUI }): React.JSX.Element {
                 </>
               ) : (
                 <>
-                  <p>Open a .rustreplay file to get started</p>
+                  <p>Open a .dem, .rustpack, or .rustreplay file, or drop it here</p>
                   {(isError || extraStatus) && statusMessage ? <p className="welcome-status">{statusMessage}</p> : null}
-                  <button type="button" className="btn btn-primary" onClick={openFile} autoFocus>OPEN .RUSTREPLAY</button>
+                  <button type="button" className="btn btn-primary" onClick={openFile} autoFocus>OPEN DEMO OR REPLAY</button>
                 </>
               )}
             </div>

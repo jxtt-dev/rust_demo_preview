@@ -249,10 +249,19 @@ impl Normalizer {
 
     /// Bind the recorder network to the first live entity that claims the ID.
     ///
+    /// Without a header ID, the first player that comes with its own main
+    /// inventory names the recorder.
+    ///
     /// A second live claim is a coverage gap; it does not move the binding.
     fn bind_recorder(&mut self, network: u64, supplied: &PartialComponents) {
-        let Some(local) = self.recorder.local_id().filter(|id| *id != 0) else {
-            return;
+        let local = if let Some(id) = self.recorder.local_id().filter(|id| *id != 0) {
+            id
+        } else {
+            let Some(id) = own_inventory_owner(supplied) else {
+                return;
+            };
+            self.recorder.adopt(id);
+            id
         };
         let matches = supplied
             .player
@@ -272,6 +281,16 @@ impl Normalizer {
         }
         self.recorder.set(network);
     }
+}
+
+/// Steam ID of a player that comes with its own main inventory.
+///
+/// The server sends the main container to its owner only; of other players a
+/// client gets the belt and the worn items at most.
+fn own_inventory_owner(supplied: &PartialComponents) -> Option<u64> {
+    supplied.inventory.as_ref()?.main.as_ref()?;
+    let id = supplied.player.as_ref()?.steam_id.0?.0;
+    (id != 0).then_some(id)
 }
 
 fn filter_live_clears(old: &ComponentMap, clear_names: Vec<ComponentName>) -> Vec<ComponentName> {

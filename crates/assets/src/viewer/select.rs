@@ -5,7 +5,7 @@
 //! visited in three passes: boats, building pieces, and deployables; then
 //! vehicles and projectiles; then decor.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
 use super::catalog::{Binding, Correction, MatchKind};
@@ -26,6 +26,26 @@ fn lookup<'a>(table: &[(&'a str, &'a str)], key: &str) -> Option<&'a str> {
     table.iter().find(|(k, _)| *k == key).map(|(_, v)| *v)
 }
 
+/// Model files that a selection can choose from.
+pub(super) struct ModelPaths<'a> {
+    /// Path in its own spelling by lowercase path.
+    by_path: &'a BTreeMap<String, String>,
+    /// Paths by file name without the extension.
+    by_name: HashMap<&'a str, Vec<&'a str>>,
+}
+
+impl<'a> ModelPaths<'a> {
+    pub(super) fn new(by_path: &'a BTreeMap<String, String>) -> Self {
+        let mut by_name: HashMap<&str, Vec<&str>> = HashMap::new();
+        for path in by_path.values() {
+            if let Some(name) = Path::new(path).file_stem().and_then(|stem| stem.to_str()) {
+                by_name.entry(name).or_default().push(path);
+            }
+        }
+        Self { by_path, by_name }
+    }
+}
+
 /// Replace the path extension with `.glb`.
 fn same_stem_glb(path: &str) -> String {
     Path::new(path)
@@ -39,11 +59,11 @@ fn same_stem_glb(path: &str) -> String {
 /// Returns the repo path with its stored case, or `None` when no such model exists.
 pub(super) fn select_path(
     selected: &mut BTreeMap<String, Correction>,
-    paths: &BTreeMap<String, String>,
+    paths: &ModelPaths<'_>,
     path: &str,
     correction: Correction,
 ) -> Result<Option<String>, AssetsError> {
-    let Some(actual) = paths.get(&path.to_lowercase()) else {
+    let Some(actual) = paths.by_path.get(&path.to_lowercase()) else {
         return Ok(None);
     };
     if let Some(previous) = selected.get(actual)
@@ -67,20 +87,17 @@ fn expected_model_path(prefab: &PrefabEntry) -> (String, MatchKind) {
 
 fn unique_name_model(
     selected: &mut BTreeMap<String, Correction>,
-    paths: &BTreeMap<String, String>,
+    paths: &ModelPaths<'_>,
     prefab_name: &str,
     scope_prefix: &str,
 ) -> Result<Option<(String, MatchKind)>, AssetsError> {
-    let candidates: Vec<&String> = paths
-        .values()
-        .filter(|path| {
-            Path::new(path).file_stem().and_then(|stem| stem.to_str()) == Some(prefab_name)
-                && path.to_lowercase().starts_with(scope_prefix)
-        })
-        .collect();
-    if candidates.len() == 1
-        && let Some(only) = candidates.first()
-    {
+    let mut candidates = paths
+        .by_name
+        .get(prefab_name)
+        .into_iter()
+        .flatten()
+        .filter(|path| path.to_lowercase().starts_with(scope_prefix));
+    if let (Some(only), None) = (candidates.next(), candidates.next()) {
         let model = select_path(selected, paths, only, Correction::None)?;
         Ok(model.map(|model| (model, MatchKind::UniqueName)))
     } else {
@@ -90,7 +107,7 @@ fn unique_name_model(
 
 fn resolve_prefab_model(
     selected: &mut BTreeMap<String, Correction>,
-    paths: &BTreeMap<String, String>,
+    paths: &ModelPaths<'_>,
     prefab: &PrefabEntry,
     scope_prefix: &str,
 ) -> Result<Option<(String, MatchKind)>, AssetsError> {
@@ -108,7 +125,7 @@ fn resolve_prefab_model(
 
 fn select_boat_prefab(
     selection: &mut Selection,
-    paths: &BTreeMap<String, String>,
+    paths: &ModelPaths<'_>,
     prefab_id: &str,
     prefab: &PrefabEntry,
 ) -> Result<bool, AssetsError> {
@@ -137,7 +154,7 @@ fn select_boat_prefab(
 
 fn select_building_prefab(
     selection: &mut Selection,
-    paths: &BTreeMap<String, String>,
+    paths: &ModelPaths<'_>,
     prefab_id: &str,
     prefab: &PrefabEntry,
 ) -> Result<bool, AssetsError> {
@@ -198,7 +215,7 @@ fn select_building_prefab(
 
 fn select_deployable_prefab(
     selection: &mut Selection,
-    paths: &BTreeMap<String, String>,
+    paths: &ModelPaths<'_>,
     prefab_id: &str,
     prefab: &PrefabEntry,
 ) -> Result<(), AssetsError> {
@@ -223,7 +240,7 @@ fn select_deployable_prefab(
 
 fn select_vehicle_or_projectile(
     selection: &mut Selection,
-    paths: &BTreeMap<String, String>,
+    paths: &ModelPaths<'_>,
     prefab_id: &str,
     prefab: &PrefabEntry,
 ) -> Result<(), AssetsError> {
@@ -248,7 +265,7 @@ fn select_vehicle_or_projectile(
 
 fn select_decor_prefab(
     selection: &mut Selection,
-    paths: &BTreeMap<String, String>,
+    paths: &ModelPaths<'_>,
     prefab_id: &str,
     prefab: &PrefabEntry,
 ) -> Result<(), AssetsError> {
@@ -276,7 +293,7 @@ fn select_decor_prefab(
 /// then decor.
 pub(super) fn select_models(
     metadata: &PrefabFile,
-    paths: &BTreeMap<String, String>,
+    paths: &ModelPaths<'_>,
 ) -> Result<Selection, AssetsError> {
     let mut selection = Selection {
         selected: BTreeMap::new(),

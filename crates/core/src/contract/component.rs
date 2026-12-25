@@ -307,6 +307,9 @@ macro_rules! impl_map_core {
     };
 }
 
+// A component path is built only to report an error. A first call with an
+// empty path finds the error; building the path for every component cost a
+// large part of the time for the millions of movement patches in an export.
 macro_rules! impl_map_check {
     ($( $field:ident : $variant:ident );* $(;)?) => {
         impl ComponentMap {
@@ -323,24 +326,20 @@ macro_rules! impl_map_check {
                         "spawn requires network component",
                     ));
                 }
-                let mut child = String::new();
-                $( if let Some(component) = self.$field.as_ref() {
-                    child.clear();
-                    child.push_str(path);
-                    child.push('.');
-                    child.push_str(ComponentName::$variant.key());
+                $( if let Some(component) = self.$field.as_ref()
+                    && component.validate("", context).is_err()
+                {
+                    let child = format!("{path}.{}", ComponentName::$variant.key());
                     component.validate(&child, context)?;
                 } )*
                 Ok(())
             }
             /// Checks string byte limits for present components.
             pub(crate) fn sweep(&self, path: &str) -> Result<(), ContractError> {
-                let mut child = String::new();
-                $( if let Some(component) = self.$field.as_ref() {
-                    child.clear();
-                    child.push_str(path);
-                    child.push('.');
-                    child.push_str(ComponentName::$variant.key());
+                $( if let Some(component) = self.$field.as_ref()
+                    && component.sweep("").is_err()
+                {
+                    let child = format!("{path}.{}", ComponentName::$variant.key());
                     component.sweep(&child)?;
                 } )*
                 Ok(())
@@ -428,61 +427,61 @@ macro_rules! component_list {
             flags: Flags : "flags" => FlagsComponent, PartialFlags, partial;
             skin: Skin : "skin" => SkinComponent, SkinComponent, whole;
             building: Building : "building" => BuildingComponent, BuildingComponent, whole;
-            player: Player : "player" => PlayerComponent, PlayerComponent, whole;
-            affiliation: Affiliation : "affiliation" => AffiliationComponent, AffiliationComponent, whole;
+            player: Player : "player" => Box<PlayerComponent>, Box<PlayerComponent>, whole;
+            affiliation: Affiliation : "affiliation" => Box<AffiliationComponent>, Box<AffiliationComponent>, whole;
             combat: Combat : "combat" => CombatComponent, PartialCombat, partial;
             inventory: Inventory : "inventory" => Box<InventoryComponent>, Box<PartialInventory>, partial;
-            metabolism: Metabolism : "metabolism" => MetabolismComponent, PartialMetabolism, partial;
+            metabolism: Metabolism : "metabolism" => Box<MetabolismComponent>, PartialMetabolism, partial;
             model_state: ModelState : "modelState" => ModelStateComponent, ModelStateComponent, whole;
             held_item: HeldItem : "heldItem" => HeldItemComponent, HeldItemComponent, whole;
-            equipment: Equipment : "equipment" => EquipmentComponent, EquipmentComponent, whole;
-            progression: Progression : "progression" => ProgressionComponent, ProgressionComponent, whole;
+            equipment: Equipment : "equipment" => Box<EquipmentComponent>, Box<EquipmentComponent>, whole;
+            progression: Progression : "progression" => Box<ProgressionComponent>, Box<ProgressionComponent>, whole;
             misc: Misc : "misc" => MiscComponent, MiscComponent, whole;
             lock: Lock : "lock" => LockComponent, LockComponent, whole;
             io: Io : "io" => Box<IoComponent>, Box<IoComponent>, whole;
             resource: Resource : "resource" => ResourceComponent, ResourceComponent, whole;
             held_entity: HeldEntity : "heldEntity" => HeldEntityComponent, HeldEntityComponent, whole;
-            base_projectile: BaseProjectile : "baseProjectile" => BaseProjectileComponent, BaseProjectileComponent, whole;
+            base_projectile: BaseProjectile : "baseProjectile" => Box<BaseProjectileComponent>, Box<BaseProjectileComponent>, whole;
             dud_explosive: DudExplosive : "dudExplosive" => DudExplosiveComponent, DudExplosiveComponent, whole;
-            base_vehicle: BaseVehicle : "baseVehicle" => BaseVehicleComponent, BaseVehicleComponent, whole;
-            helicopter: Helicopter : "helicopter" => HelicopterComponent, HelicopterComponent, whole;
-            motor_boat: MotorBoat : "motorBoat" => MotorBoatComponent, MotorBoatComponent, whole;
-            hot_air_balloon: HotAirBalloon : "hotAirBalloon" => HotAirBalloonComponent, HotAirBalloonComponent, whole;
-            sam_site: SamSite : "samSite" => SamSiteComponent, SamSiteComponent, whole;
-            mini_copter: MiniCopter : "miniCopter" => MiniCopterComponent, MiniCopterComponent, whole;
+            base_vehicle: BaseVehicle : "baseVehicle" => Box<BaseVehicleComponent>, Box<BaseVehicleComponent>, whole;
+            helicopter: Helicopter : "helicopter" => Box<HelicopterComponent>, Box<HelicopterComponent>, whole;
+            motor_boat: MotorBoat : "motorBoat" => Box<MotorBoatComponent>, Box<MotorBoatComponent>, whole;
+            hot_air_balloon: HotAirBalloon : "hotAirBalloon" => Box<HotAirBalloonComponent>, Box<HotAirBalloonComponent>, whole;
+            sam_site: SamSite : "samSite" => Box<SamSiteComponent>, Box<SamSiteComponent>, whole;
+            mini_copter: MiniCopter : "miniCopter" => Box<MiniCopterComponent>, Box<MiniCopterComponent>, whole;
             horse: Horse : "horse" => Box<HorseComponent>, Box<HorseComponent>, whole;
             modular_vehicle: ModularVehicle : "modularVehicle" => ModularVehicleComponent, ModularVehicleComponent, whole;
-            modular_car: ModularCar : "modularCar" => ModularCarComponent, ModularCarComponent, whole;
-            engine_storage: EngineStorage : "engineStorage" => EngineStorageComponent, EngineStorageComponent, whole;
+            modular_car: ModularCar : "modularCar" => Box<ModularCarComponent>, Box<ModularCarComponent>, whole;
+            engine_storage: EngineStorage : "engineStorage" => Box<EngineStorageComponent>, Box<EngineStorageComponent>, whole;
             vehicle_module: VehicleModule : "vehicleModule" => VehicleModuleComponent, VehicleModuleComponent, whole;
-            train_engine: TrainEngine : "trainEngine" => TrainEngineComponent, TrainEngineComponent, whole;
-            base_train: BaseTrain : "baseTrain" => BaseTrainComponent, BaseTrainComponent, whole;
-            submarine: Submarine : "submarine" => SubmarineComponent, SubmarineComponent, whole;
-            snowmobile: Snowmobile : "snowmobile" => SnowmobileComponent, SnowmobileComponent, whole;
-            attack_heli: AttackHeli : "attackHeli" => AttackHeliComponent, AttackHeliComponent, whole;
-            attack_heli_turret: AttackHeliTurret : "attackHeliTurret" => AttackHeliTurretComponent, AttackHeliTurretComponent, whole;
-            attack_heli_rockets: AttackHeliRockets : "attackHeliRockets" => AttackHeliRocketsComponent, AttackHeliRocketsComponent, whole;
+            train_engine: TrainEngine : "trainEngine" => Box<TrainEngineComponent>, Box<TrainEngineComponent>, whole;
+            base_train: BaseTrain : "baseTrain" => Box<BaseTrainComponent>, Box<BaseTrainComponent>, whole;
+            submarine: Submarine : "submarine" => Box<SubmarineComponent>, Box<SubmarineComponent>, whole;
+            snowmobile: Snowmobile : "snowmobile" => Box<SnowmobileComponent>, Box<SnowmobileComponent>, whole;
+            attack_heli: AttackHeli : "attackHeli" => Box<AttackHeliComponent>, Box<AttackHeliComponent>, whole;
+            attack_heli_turret: AttackHeliTurret : "attackHeliTurret" => Box<AttackHeliTurretComponent>, Box<AttackHeliTurretComponent>, whole;
+            attack_heli_rockets: AttackHeliRockets : "attackHeliRockets" => Box<AttackHeliRocketsComponent>, Box<AttackHeliRocketsComponent>, whole;
             base_boat: BaseBoat : "baseBoat" => BaseBoatComponent, BaseBoatComponent, whole;
-            diesel_engine: DieselEngine : "dieselEngine" => DieselEngineComponent, DieselEngineComponent, whole;
-            bike: Bike : "bike" => BikeComponent, BikeComponent, whole;
-            small_engine: SmallEngine : "smallEngine" => SmallEngineComponent, SmallEngineComponent, whole;
-            player_boat: PlayerBoat : "playerBoat" => PlayerBoatComponent, PlayerBoatComponent, whole;
-            steering_wheel: SteeringWheel : "steeringWheel" => SteeringWheelComponent, SteeringWheelComponent, whole;
+            diesel_engine: DieselEngine : "dieselEngine" => Box<DieselEngineComponent>, Box<DieselEngineComponent>, whole;
+            bike: Bike : "bike" => Box<BikeComponent>, Box<BikeComponent>, whole;
+            small_engine: SmallEngine : "smallEngine" => Box<SmallEngineComponent>, Box<SmallEngineComponent>, whole;
+            player_boat: PlayerBoat : "playerBoat" => Box<PlayerBoatComponent>, Box<PlayerBoatComponent>, whole;
+            steering_wheel: SteeringWheel : "steeringWheel" => Box<SteeringWheelComponent>, Box<SteeringWheelComponent>, whole;
             mounted_weapon: MountedWeapon : "mountedWeapon" => MountedWeaponComponent, MountedWeaponComponent, whole;
-            cargo_plane: CargoPlane : "cargoPlane" => CargoPlaneComponent, CargoPlaneComponent, whole;
-            mlrs: Mlrs : "mlrs" => MlrsComponent, MlrsComponent, whole;
+            cargo_plane: CargoPlane : "cargoPlane" => Box<CargoPlaneComponent>, Box<CargoPlaneComponent>, whole;
+            mlrs: Mlrs : "mlrs" => Box<MlrsComponent>, Box<MlrsComponent>, whole;
             vehicle_lift: VehicleLift : "vehicleLift" => VehicleLiftComponent, VehicleLiftComponent, whole;
-            catapult: Catapult : "catapult" => CatapultComponent, CatapultComponent, whole;
-            ballista: Ballista : "ballista" => BallistaComponent, BallistaComponent, whole;
-            ballista_gun: BallistaGun : "ballistaGun" => BallistaGunComponent, BallistaGunComponent, whole;
-            battering_ram: BatteringRam : "batteringRam" => BatteringRamComponent, BatteringRamComponent, whole;
-            sleeping_bag_camper: SleepingBagCamper : "sleepingBagCamper" => SleepingBagCamperComponent, SleepingBagCamperComponent, whole;
-            camper_module: CamperModule : "camperModule" => CamperModuleComponent, CamperModuleComponent, whole;
-            diver_propulsion_vehicle: DiverPropulsionVehicle : "diverPropulsionVehicle" => DiverPropulsionVehicleComponent, DiverPropulsionVehicleComponent, whole;
+            catapult: Catapult : "catapult" => Box<CatapultComponent>, Box<CatapultComponent>, whole;
+            ballista: Ballista : "ballista" => Box<BallistaComponent>, Box<BallistaComponent>, whole;
+            ballista_gun: BallistaGun : "ballistaGun" => Box<BallistaGunComponent>, Box<BallistaGunComponent>, whole;
+            battering_ram: BatteringRam : "batteringRam" => Box<BatteringRamComponent>, Box<BatteringRamComponent>, whole;
+            sleeping_bag_camper: SleepingBagCamper : "sleepingBagCamper" => Box<SleepingBagCamperComponent>, Box<SleepingBagCamperComponent>, whole;
+            camper_module: CamperModule : "camperModule" => Box<CamperModuleComponent>, Box<CamperModuleComponent>, whole;
+            diver_propulsion_vehicle: DiverPropulsionVehicle : "diverPropulsionVehicle" => Box<DiverPropulsionVehicleComponent>, Box<DiverPropulsionVehicleComponent>, whole;
             gun_weapon_mod: GunWeaponMod : "gunWeaponMod" => GunWeaponModComponent, GunWeaponModComponent, whole;
             base_melee: BaseMelee : "baseMelee" => BaseMeleeComponent, BaseMeleeComponent, whole;
-            timed_explosive: TimedExplosive : "timedExplosive" => TimedExplosiveComponent, TimedExplosiveComponent, whole;
-            base_mountable: BaseMountable : "baseMountable" => BaseMountableComponent, BaseMountableComponent, whole;
+            timed_explosive: TimedExplosive : "timedExplosive" => Box<TimedExplosiveComponent>, Box<TimedExplosiveComponent>, whole;
+            base_mountable: BaseMountable : "baseMountable" => Box<BaseMountableComponent>, Box<BaseMountableComponent>, whole;
         }
     };
 }

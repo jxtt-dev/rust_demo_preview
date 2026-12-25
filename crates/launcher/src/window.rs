@@ -190,7 +190,11 @@ pub(crate) fn run() -> Result<(), StartupError> {
         .with_url(INITIAL_URL)
         .build(&window)
         .map_err(|source| StartupError::WebView { source })?;
-    let mut state = LauncherState::new(&paths::project_root(), &paths::data_dir());
+    let mut state = LauncherState::new(
+        &paths::project_root(),
+        &paths::data_dir(),
+        demo_parser_assets::installed_clients(),
+    );
     event_loop.run(move |event, _, control_flow| {
         // Tao defaults to `Poll`, which keeps the thread busy. Wait for the
         // next message instead; events still wake the loop.
@@ -205,7 +209,7 @@ pub(crate) fn run() -> Result<(), StartupError> {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
-                if state.is_busy() {
+                if state.has_running_child() {
                     // The page asks for confirmation before it calls
                     // `close_window`.
                     let _ = webview.evaluate_script(CLOSE_REQUESTED_SCRIPT);

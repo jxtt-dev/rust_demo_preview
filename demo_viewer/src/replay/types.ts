@@ -1,5 +1,7 @@
 // Version 1. Runtime input must be validated before these types are used.
 // See docs/replay-format.md for the full replay format.
+import type { SeekDelta } from './rowMirror.ts';
+import type { LiveDemoRef } from './source.ts';
 export type UInt64 = string;
 export type Int64 = string;
 export type UInt32 = string;
@@ -328,11 +330,14 @@ export interface ReplayState {
   entities: RowMap<string, EntityState>;
   generations: RowMap<string, number>;
   sampleTimes: RowMap<string, number>;
+  /** The sample before the current one, of the same movement. */
+  previousSamples: RowMap<string, { tMs: number; transform: Transform }>;
   restored: boolean;
 }
 
-/** One interpolatable pose transition observed in a 250 ms look-ahead. */
-export interface PoseEndpoint { entity: string; fromMs: number; toMs: number; from: Transform; to: Transform }
+/** One movement between two recorded poses. The speeds, in metres per millisecond,
+ * shape the curve between them; without them it is a straight line. */
+export interface PoseEndpoint { entity: string; fromMs: number; toMs: number; from: Transform; to: Transform; fromVelocity?: Vec3; toVelocity?: Vec3 }
 /** Full-cursor playback reply for an open, an explicit seek, or an advance whose
  * client cursor the worker did not hold. */
 export interface Snapshot { tMs: number; afterSeq: number; entities: EntityState[]; chat: ChatEvent[]; endpoints: PoseEndpoint[]; activity: ActivityEvent[] }
@@ -443,23 +448,44 @@ export interface TerrainData { metadata: TerrainMetadata; heights: Float32Array;
 export interface ReplyTiming { engine: EngineTiming; archive: { coldDecodes: number; decodeMs: number } }
 
 export type WorkerRequest =
-  | { type: 'open'; file: Blob; generation: number }
+  | { type: 'open'; file: Blob | LiveDemoRef; generation: number }
   | { type: 'seek'; tMs: number; generation: number }
   /** `afterSeq` is the cursor the client has applied. The worker falls back to a
    * full seek when its own cursor differs, so a cancelled or superseded request
    * can never make the two cursors diverge. */
   | { type: 'advance'; tMs: number; afterSeq: number; generation: number; speed?: number }
-  | { type: 'chat-log'; file: Blob; generation: number }
-  | { type: 'activity-log'; file: Blob; generation: number }
+  | { type: 'chat-log'; file: Blob | LiveDemoRef; generation: number }
+  | { type: 'activity-log'; file: Blob | LiveDemoRef; generation: number }
   | { type: 'timing'; enabled: boolean }
   /** Abort the active request and drop the queued one. Control message: it does
    * not change the generation gate. */
   | { type: 'cancel' }
   | { type: 'close' };
 
+/** What a row says about the appearance of its entity: prefab, building grade and
+ * skin. It selects the model. */
+/** An object that stood in the world before the recording began, with the state
+ * and the time at which the recording delivers it. */
+export interface EarlyEntity extends EntityState {
+  tMs: number;
+  seq: number;
+}
+export type EntityLook = readonly [prefabId: number, grade: number | null, skinId: string];
 export type WorkerReply =
-  | { type: 'ready'; generation: number; manifest: Manifest; terrain: TerrainData | null; snapshot: Snapshot; players: PlayerCatalog }
-  | { type: 'snapshot'; generation: number; snapshot: Snapshot; timing?: ReplyTiming }
+  | { type: 'ready'; generation: number; manifest: Manifest; terrain: TerrainData | null; snapshot: Snapshot; players: PlayerCatalog; session?: string }
+  /** Terrain of a live demo, which loads after its first frame. This reply and
+   * `details` belong to the open demo, not to one request. */
+  | { type: 'terrain'; terrain: TerrainData | null; decor: DecorPlacement[] }
+  /** Manifest facts and players that a live demo learns while it decodes. */
+  | { type: 'details'; manifest: Manifest; players: PlayerCatalog }
+  /** Looks of decoded rows that the page may have to draw soon. */
+  | { type: 'looks'; looks: EntityLook[] }
+  | { type: 'early-bases'; rows: EarlyEntity[] }
+  /** The first rows of the next `ready`, `snapshot`, or `advance` reply. The page
+   * unpacks a large state in these parts, so it can draw in between. */
+  | { type: 'rows'; rows: EntityState[] }
+  /** State after a seek, as the change of the last state that the worker sent. */
+  | { type: 'snapshot'; generation: number; delta: SeekDelta; timing?: ReplyTiming }
   | { type: 'advance'; generation: number; delta: AdvanceDelta; timing?: ReplyTiming }
   | { type: 'chat-log'; generation: number; text: string }
   | { type: 'chat-log-end'; generation: number }

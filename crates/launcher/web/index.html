@@ -13,12 +13,18 @@
   <div id="left">
     <div class="tab-group">
       <div class="tab-bar" role="tablist" aria-label="Launcher tabs">
-        <button class="btn-tab active" id="tab-export" data-tab="export" role="tab" aria-selected="true" aria-controls="tab-panel-export">Export</button>
+        <button class="btn-tab active" id="tab-export" data-tab="export" role="tab" aria-selected="true" aria-controls="tab-panel-export">Convert</button>
         <button class="btn-tab" id="tab-extract" data-tab="extract" role="tab" aria-selected="false" aria-controls="tab-panel-extract" tabindex="-1">Data extraction</button>
         <button class="btn-tab" id="tab-trim" data-tab="trim" role="tab" aria-selected="false" aria-controls="tab-panel-trim" tabindex="-1">Demo trimming</button>
       </div>
       <div class="panel tabs-panel">
         <span id="tab-desc"></span>
+        <div class="folder-row">
+          <label for="rust-dir">Rust Folder</label>
+          <input type="text" id="rust-dir" spellcheck="false" placeholder="Folder of the game, for example steamapps\common\Rust" aria-describedby="rust-status">
+          <button class="btn" id="rust-browse">Browse</button>
+        </div>
+        <span class="status folder-note" id="rust-status" role="status"></span>
         <div class="folder-row">
           <label for="demo-dir">Demo Folder</label>
           <input type="text" id="demo-dir" spellcheck="false">
@@ -29,6 +35,12 @@
           <input type="text" id="output-dir" spellcheck="false">
           <button class="btn" id="output-browse">Browse</button>
         </div>
+        <div class="folder-row">
+          <label for="maps-dir">Maps Folder</label>
+          <input type="text" id="maps-dir" spellcheck="false">
+          <button class="btn" id="maps-browse">Browse</button>
+        </div>
+        <label class="radio-row" title="Copies the map of a watched or exported demo from the Rust folder, about 60 MB per map. Turning this off deletes nothing."><input type="checkbox" id="keep-maps"> <span class="keep-label">Keep a copy of used maps</span> <span class="hint-text" id="keep-maps-info"></span></label>
       </div>
     </div>
 
@@ -43,13 +55,37 @@
               <th data-sort="name" tabindex="0" aria-sort="none">File Name</th>
               <th data-sort="mtime" class="col-date" tabindex="0" aria-sort="none">Date</th>
               <th data-sort="size_bytes" class="col-size" tabindex="0" aria-sort="none">Size (MiB)</th>
+              <th class="col-map">Map</th>
+              <th class="col-watch" aria-label="Watch"></th>
             </tr>
           </thead>
           <tbody id="demo-tbody"></tbody>
         </table></div>
       </details>
       <div id="tab-panel-export" data-panel="export" role="tabpanel" aria-labelledby="tab-export">
-        <div class="action-row"><button class="btn btn-primary" id="export-btn">Export Selected</button></div>
+        <fieldset id="contents-group">
+          <legend class="fieldset-title">Contents of the .rustpack files</legend>
+          <label class="radio-row"><input type="radio" name="contents" value="full" checked> Replay and original demo</label>
+          <p class="radio-desc">For storage. Restore writes the same .dem file again, byte for byte.</p>
+          <label class="radio-row"><input type="radio" name="contents" value="replay"> Replay only</label>
+          <p class="radio-desc">For sharing. Smaller, but it cannot be turned back into a .dem file.</p>
+        </fieldset>
+        <div class="action-row"><button class="btn btn-primary" id="export-btn">Convert Selected</button> <button class="btn" id="export-all-btn">Convert All</button></div>
+        <details id="pack-details">
+          <summary><span id="pack-summary" class="section-title">CONVERTED FILES</span></summary>
+          <div class="table-scroll"><table id="pack-table">
+            <thead>
+              <tr>
+                <th>File Name</th>
+                <th class="col-size">Size (MiB)</th>
+                <th class="col-original">Original</th>
+                <th class="col-watch" aria-label="Watch"></th>
+                <th class="col-watch" aria-label="Restore"></th>
+              </tr>
+            </thead>
+            <tbody id="pack-tbody"></tbody>
+          </table></div>
+        </details>
       </div>
     </div>
 
@@ -88,6 +124,7 @@
         <span class="hint-text">Click a row for logs</span>
         <button class="btn btn-sm" id="stop-btn" hidden>Stop</button>
       </div>
+      <p class="hint-text" id="convert-summary" role="status" hidden></p>
       <ul id="progress-list"></ul>
     </div>
 

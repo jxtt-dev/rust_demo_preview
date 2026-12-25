@@ -214,7 +214,8 @@ export class FlyCamera {
 
   update(dtSeconds: number): void {
     if (!Number.isFinite(dtSeconds) || dtSeconds < 0) throw new RangeError('camera delta must be finite and nonnegative');
-    if (this.disposed || this.isEditing(document.activeElement)) return;
+    if (this.disposed) return;
+    // Following continues while a control has focus: only the fly keys belong to it.
     if (this.orbitOn) {
       // Ease the focus toward the target (~180 ms time constant). dt is
       // clamped upstream, so a tab-switch cannot cause a long glide. A longer
@@ -225,6 +226,7 @@ export class FlyCamera {
       this.applyOrbit();
       return; // orbit input (drag/wheel) replaces fly movement
     }
+    if (this.isEditing(document.activeElement)) return;
     this.forward.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
     this.right.set(1, 0, 0).applyQuaternion(this.camera.quaternion);
     this.move.set(0, 0, 0);

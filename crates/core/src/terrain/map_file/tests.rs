@@ -243,6 +243,29 @@ fn placements_full_partial_and_unrotated_decode() {
 }
 
 #[test]
+fn a_missing_scale_axis_is_zero() {
+    // Training and arena maps hold flat objects with a zero scale axis, and the
+    // game's serializer leaves a zero axis out.
+    let flat = placement_entry(84_019_840, &[(1, 1.0)], None, &[(1, 2.0), (3, 4.0)]);
+    let body = world_with_placements(&[flat], 1000);
+    let (_guard, path) = temp_map(&map_bytes(&body, false));
+    let data = decode_map(&path).expect("a flat object decodes");
+    assert_eq!(data.placements[0].scale.map(F32::get), [2.0, 0.0, 4.0]);
+}
+
+#[test]
+fn version_9_has_no_creation_time() {
+    let current = map_bytes(&world(1000), true);
+    let mut old = MAP_VERSION_NO_TIME.to_le_bytes().to_vec();
+    old.extend_from_slice(&current[FILE_HEADER_LEN..]);
+    let (_guard, path) = temp_map(&old);
+    let data = decode_map(&path).expect("version 9 decodes");
+    assert_eq!(data.size, 1000);
+    let identity = crate::terrain::read_map_identity(&path).expect("version 9 identity");
+    assert_eq!(identity.world_size, 1000);
+}
+
+#[test]
 fn placement_nonfinite_component_fails() {
     let mut bad = placement_entry(
         84_019_840,

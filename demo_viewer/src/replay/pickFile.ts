@@ -1,4 +1,4 @@
-// Open a .rustreplay with the File System Access picker. The `id` makes Chromium
+// Open a .dem, .rustpack, or .rustreplay with the File System Access picker. The `id` makes Chromium
 // remember the last folder used, so the next open starts there. Browsers without
 // the picker, and picker failures other than a cancel, use `fallback` instead
 // (the hidden <input type="file">).
@@ -23,7 +23,7 @@ export async function pickReplayFile(
   try {
     const [handle] = await picker.call(host, {
       id: 'rustreplay',
-      types: [{ description: 'Rust replay', accept: { 'application/octet-stream': ['.rustreplay'] } }],
+      types: [{ description: 'Rust demo or replay', accept: { 'application/octet-stream': ['.rustpack', '.dem', '.rustreplay'] } }],
     });
     return handle ? await handle.getFile() : null;
   } catch (error) {

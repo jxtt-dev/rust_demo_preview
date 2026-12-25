@@ -682,3 +682,20 @@ fn entries_are_written_in_path_order() {
     assert!(names.iter().any(|name| name == "manifest.json"));
     assert!(names.iter().any(|name| name == "aux/players.json"));
 }
+
+#[test]
+fn an_output_path_beyond_260_characters_is_written_without_leftovers() {
+    let header = test_header(31_000, Some(9_007_199_254_740_995));
+    let (dir, _output) = temp_output();
+    let folder = dir.path().join("a".repeat(120)).join("b".repeat(120));
+    let output = folder.join("long.rustreplay");
+    assert!(output.as_os_str().len() > 260);
+    for _ in 0..2 {
+        export(&header, &output, fixture_events()).expect("export works, also over an old file");
+    }
+    let names: Vec<_> = std::fs::read_dir(&folder)
+        .expect("folder")
+        .map(|entry| entry.expect("entry").file_name())
+        .collect();
+    assert_eq!(names, ["long.rustreplay"]);
+}

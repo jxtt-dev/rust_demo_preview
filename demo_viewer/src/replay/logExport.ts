@@ -1,6 +1,7 @@
 // Chat/activity log export over a replay worker; stale replies are ignored.
 
 import type { WorkerReply, WorkerRequest } from './types.ts';
+import type { ReplayInput } from './source.ts';
 import type { DownloadHost } from '../utils.ts';
 
 /** Handle over one export worker. */
@@ -36,14 +37,14 @@ export interface LogExportDeps {
   download: DownloadHost;
   workerFactory: () => ExportWorker;
   session(): number;
-  file(): File | undefined;
+  file(): ReplayInput | undefined;
   duration(): number;
 }
 
-/** Sanitized base name for a log download: the opened replay file name without
- * its `.rustreplay` extension. Falls back to "replay". */
+/** Sanitized base name for a log download: the opened file name without its
+ * `.rustreplay`, `.rustpack`, or `.dem` extension. Falls back to "replay". */
 export function exportBase(fileName: string): string {
-  const base = fileName.replace(/\.rustreplay$/i, '').replace(/[^a-z0-9._-]+/gi, '_');
+  const base = fileName.replace(/\.(rustreplay|rustpack|dem)$/i, '').replace(/[^a-z0-9._-]+/gi, '_');
   return base || 'replay';
 }
 

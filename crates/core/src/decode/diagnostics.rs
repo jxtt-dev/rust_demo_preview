@@ -11,7 +11,6 @@
 //! | `healthSentinel` | A positive-infinity health word means unknown health. |
 //! | `parentLocalSpace` | The parent-local space is unverified. |
 //! | `metabolism` | The changed-mask domain is unverified. |
-//! | `tickParent` | A tick without a nonzero local-client ID cannot bind to a player. |
 //! | `positionWithParent` | A position sample with an explicit parent has an unverified space. |
 //! | `ownershipMissing` | An ownership property without reason or username is not a stat. |
 //! | `decodeFailure` | A record body was malformed; the record was skipped. |
@@ -132,8 +131,6 @@ pub(crate) enum GapKind {
     ParentLocalSpace,
     /// Metabolism mask rules are unverified.
     Metabolism,
-    /// Tick without a bound recorder identity.
-    TickParent,
     /// Explicit parent on a position sample.
     PositionWithParent,
     /// Ownership without reason or username.
@@ -150,7 +147,6 @@ impl GapKind {
             Self::HealthSentinel => CoverageGapKind::HealthSentinel,
             Self::ParentLocalSpace => CoverageGapKind::ParentLocalSpace,
             Self::Metabolism => CoverageGapKind::Metabolism,
-            Self::TickParent => CoverageGapKind::TickParent,
             Self::PositionWithParent => CoverageGapKind::PositionWithParent,
             Self::OwnershipMissing => CoverageGapKind::OwnershipMissing,
             Self::DecodeFailure => CoverageGapKind::DecodeFailure,
@@ -170,7 +166,6 @@ impl GapKind {
             Self::Metabolism => {
                 "PlayerMetabolism changed-mask domain rules are unverified; only explicit fields are projected"
             }
-            Self::TickParent => "Unbound PlayerTick: header has no nonzero local-client ID",
             Self::PositionWithParent => {
                 "EntityPosition with explicit parent: coordinate space is unverified"
             }

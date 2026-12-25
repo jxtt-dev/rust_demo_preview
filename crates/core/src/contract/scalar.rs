@@ -415,6 +415,11 @@ impl F32 {
     pub(crate) fn get(self) -> f32 {
         self.0
     }
+
+    /// Little-endian bytes of the value.
+    pub(crate) fn to_le_bytes(self) -> [u8; 4] {
+        self.0.to_le_bytes()
+    }
 }
 
 impl Default for F32 {

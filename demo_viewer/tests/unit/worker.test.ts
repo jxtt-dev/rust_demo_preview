@@ -40,6 +40,7 @@ class StubArchive implements WorkerArchive {
   async terrain(): Promise<TerrainData | null> { return null; }
   async players() { return { players: [] }; }
   async events() { return []; }
+  async scan() {}
   async activity() { return []; }
 }
 
@@ -103,6 +104,8 @@ test('the worker replays an advance, falls back to a snapshot, and treats timing
   const ready = await waitFor(reply => reply.type === 'ready') as Extract<WorkerReply, { type: 'ready' }>;
   assert.equal(ready.snapshot.tMs, 0);
   assert.equal(ready.snapshot.afterSeq, 0);
+  const looks = replies.findIndex(reply => reply.type === 'looks');
+  assert.ok(looks >= 0 && looks < replies.indexOf(ready), 'the page learns what the rows look like before it gets them');
 
   send({ type: 'advance', tMs: 100, afterSeq: ready.snapshot.afterSeq, generation: 2 });
   const advance = await waitFor(reply => reply.type === 'advance' && 'generation' in reply && reply.generation === 2) as Extract<WorkerReply, { type: 'advance' }>;
@@ -112,11 +115,11 @@ test('the worker replays an advance, falls back to a snapshot, and treats timing
   replies.length = 0;
 
   // A cursor the worker did not apply (for example after a cancelled seek that
-  // already committed) must produce a full snapshot, never a partial delta.
+  // already committed) must produce the state of a seek, never a delta from the wrong cursor.
   send({ type: 'advance', tMs: 400, afterSeq: cursor + 100, generation: 3 });
   const fallback = await waitFor(reply => 'generation' in reply && reply.generation === 3);
   assert.equal(fallback.type, 'snapshot');
-  assert.equal(fallback.type === 'snapshot' && fallback.snapshot.tMs, 400);
+  assert.equal(fallback.type === 'snapshot' && fallback.delta.tMs, 400);
   replies.length = 0;
 
   // Timing is an immediate control message: it does not queue and does not abort
@@ -124,7 +127,7 @@ test('the worker replays an advance, falls back to a snapshot, and treats timing
   send({ type: 'timing', enabled: true });
   send({ type: 'seek', tMs: 500, generation: 4 });
   const snapshot = await waitFor(reply => reply.type === 'snapshot' && 'generation' in reply && reply.generation === 4) as Extract<WorkerReply, { type: 'snapshot' }>;
-  assert.equal(snapshot.snapshot.tMs, 500);
+  assert.equal(snapshot.delta.tMs, 500);
   assert.ok(snapshot.timing, 'timing mode adds engine and archive timing to the reply');
   send({ type: 'close' });
 });
@@ -188,4 +191,19 @@ test('cancel aborts an in-flight seek and the next advance starts from the clien
   assert.deepEqual(engine.advances, [600]);
   assert.equal(replies.some(reply => 'generation' in reply && reply.generation === 2), false, 'the aborted seek replies nothing');
   core.handle({ type: 'close' });
+});
+
+test('a large state goes to the page in parts, right before its reply', async () => {
+  const engine = new StubEngine();
+  engine.advance = target => Promise.resolve({
+    ...emptyDelta(target),
+    changed: Array.from({ length: 4500 }, (_, i) => ({ entity: `${i + 1}:0`, components: { network: { prefabId: null, group: null } } })),
+  });
+  const { core, replies } = await openCore(engine);
+  replies.length = 0;
+  core.handle({ type: 'advance', tMs: 100, afterSeq: 10, generation: 2 });
+  await waitForIn(replies, reply => reply.type === 'advance');
+  assert.deepEqual(replies.map(reply => reply.type), ['rows', 'rows', 'advance']);
+  const rows = replies.flatMap(reply => reply.type === 'rows' ? reply.rows : reply.type === 'advance' ? reply.delta.changed : []);
+  assert.deepEqual(rows.map(row => row.entity), Array.from({ length: 4500 }, (_, i) => `${i + 1}:0`));
 });

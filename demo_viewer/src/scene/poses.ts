@@ -1,16 +1,21 @@
 import * as THREE from 'three';
-import { compatible } from '../replay/pose.ts';
+import { compatible, endpointPosition } from '../replay/pose.ts';
 import type { PoseEndpoint, Snapshot } from '../replay/types.ts';
 import type { EntityState, Vec3 } from '../replay/types.ts';
 import { isKnownVec3 } from '../utils.ts';
 // Poses: native YXZ-degrees quaternions folded up the parent chain.
 
-const BASIS = new THREE.Matrix4().makeScale(-1, 1, 1);
+const NEGATED = [1, 2, 3, 4, 8, 12] as const;
 export const UNIT = new THREE.Vector3(1, 1, 1);
 
 /** Deepest parent chain the resolver follows. A deeper chain is treated as a
  * cycle and its placement is withheld. */
 const MAX_PARENT_DEPTH = 64;
+
+const _euler = new THREE.Euler();
+const _point = new THREE.Vector3();
+const _quaternion = new THREE.Quaternion();
+const IDENTITY = new THREE.Quaternion();
 
 export function nativeQuaternion(rotation: Vec3): THREE.Quaternion {
   return new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(rotation[0]), THREE.MathUtils.degToRad(rotation[1]), THREE.MathUtils.degToRad(rotation[2]), 'YXZ'));
@@ -19,7 +24,11 @@ export function nativeQuaternion(rotation: Vec3): THREE.Quaternion {
 /** One global X reflection: renderer X is negated native X, Y and Z are unchanged.
  * The conjugation keeps rotations and the handedness correct. */
 export function rendererMatrix(native: THREE.Matrix4): THREE.Matrix4 {
-  return new THREE.Matrix4().multiplyMatrices(BASIS, native).multiply(BASIS);
+  const matrix = new THREE.Matrix4().copy(native);
+  const e = matrix.elements;
+  // X * M * X negates the first row and the first column, except their crossing.
+  for (const i of NEGATED) e[i] = -e[i];
+  return matrix;
 }
 
 export interface Pose {
@@ -39,6 +48,12 @@ export interface PoseResolver<TPose> {
   warn: (code: string, entity: string, message: string) => void;
 }
 
+function fail(ctx: PoseResolver<Pose>, key: string, message: string): undefined {
+  ctx.failed.add(key);
+  ctx.warn('placement', key, message);
+  return undefined;
+}
+
 export function resolvePoseOf(key: string, depth: number, ctx: PoseResolver<Pose>): Pose | undefined {
   const cached = ctx.result.get(key);
   if (cached) return cached;
@@ -46,8 +61,7 @@ export function resolvePoseOf(key: string, depth: number, ctx: PoseResolver<Pose
   const row = ctx.rows.get(key);
   if (!row) return undefined;
   const transform = row.components.transform;
-  const fail = (message: string): undefined => { ctx.failed.add(key); ctx.warn('placement', key, message); return undefined; };
-  if (depth > MAX_PARENT_DEPTH || ctx.visiting.has(key)) return fail('Parent cycle or depth limit; placement withheld.');
+  if (depth > MAX_PARENT_DEPTH || ctx.visiting.has(key)) return fail(ctx, key, 'Parent cycle or depth limit; placement withheld.');
   const parent = row.components.parent;
   const parented = !!parent?.entity && ctx.rows.has(parent.entity);
   // Any null component makes the recorded vector unknown for placement.
@@ -60,21 +74,22 @@ export function resolvePoseOf(key: string, depth: number, ctx: PoseResolver<Pose
   // only supplies the rotation/space flags and keeps a lock with no own
   // transform from failing.
   const socketed = !!row.components.lock && parented;
-  if (!position && !socketed) return fail(row.components.lock ? 'Lock has no verified transform/socket; placement withheld.' : 'Position is unknown; placement withheld.');
-  if (transform?.space === 'parent-local' && !parented) return fail('Parent lifetime is unavailable; local placement withheld.');
+  if (!position && !socketed) return fail(ctx, key, row.components.lock ? 'Lock has no verified transform/socket; placement withheld.' : 'Position is unknown; placement withheld.');
+  if (transform?.space === 'parent-local' && !parented) return fail(ctx, key, 'Parent lifetime is unavailable; local placement withheld.');
   const space = transform?.space;
   const composed = !position || space === 'parent-local' || (space === 'unverified' && parented);
   const matrix = new THREE.Matrix4();
   let rotationKnown = true;
   if (position) {
-    let point = new THREE.Vector3(...position);
-    let quaternion = rotation ? nativeQuaternion(rotation) : new THREE.Quaternion();
+    let point = _point.fromArray(position);
+    let quaternion = IDENTITY;
+    if (rotation) quaternion = _quaternion.setFromEuler(_euler.set(THREE.MathUtils.degToRad(rotation[0]), THREE.MathUtils.degToRad(rotation[1]), THREE.MathUtils.degToRad(rotation[2]), 'YXZ'));
     let endpointRotation = false;
     const endpoint = ctx.endpoints.get(key);
     if (endpoint && compatible(endpoint.from, endpoint.to, endpoint.toMs - endpoint.fromMs) &&
-        ctx.tMs >= endpoint.fromMs && ctx.tMs <= endpoint.toMs && isKnownVec3(endpoint.from.position) && isKnownVec3(endpoint.to.position)) {
-      const alpha = (ctx.tMs - endpoint.fromMs) / (endpoint.toMs - endpoint.fromMs);
-      point = new THREE.Vector3(...endpoint.from.position).lerp(new THREE.Vector3(...endpoint.to.position), alpha);
+        ctx.tMs <= endpoint.toMs && isKnownVec3(endpoint.from.position) && isKnownVec3(endpoint.to.position)) {
+      const alpha = Math.max(0, (ctx.tMs - endpoint.fromMs) / (endpoint.toMs - endpoint.fromMs));
+      point = _point.fromArray(endpointPosition(endpoint, ctx.tMs));
       // Interpolated endpoint rotations are recorded, so they are known.
       if (isKnownVec3(endpoint.from.rotation) && isKnownVec3(endpoint.to.rotation)) {
         quaternion = nativeQuaternion(endpoint.from.rotation).slerp(nativeQuaternion(endpoint.to.rotation), alpha);
@@ -90,15 +105,15 @@ export function resolvePoseOf(key: string, depth: number, ctx: PoseResolver<Pose
     ctx.visiting.add(key);
     const hostPose = resolvePoseOf(parent!.entity!, depth + 1, ctx);
     ctx.visiting.delete(key);
-    if (!hostPose) return fail('Lock host lifetime is unavailable; placement withheld.');
+    if (!hostPose) return fail(ctx, key, 'Lock host lifetime is unavailable; placement withheld.');
   }
   if (composed) {
     const parentKey = parent?.entity;
-    if (!parentKey) return fail('Parent lifetime is unavailable; local placement withheld.');
+    if (!parentKey) return fail(ctx, key, 'Parent lifetime is unavailable; local placement withheld.');
     ctx.visiting.add(key);
     const parentPose = resolvePoseOf(parentKey, depth + 1, ctx);
     ctx.visiting.delete(key);
-    if (!parentPose) return fail('Parent lifetime is unavailable; local placement withheld.');
+    if (!parentPose) return fail(ctx, key, 'Parent lifetime is unavailable; local placement withheld.');
     matrix.premultiply(parentPose.matrix);
     rotationKnown &&= parentPose.rotationKnown;
   }

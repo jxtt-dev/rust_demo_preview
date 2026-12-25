@@ -8,6 +8,8 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::time::Duration;
 
+use demo_parser_core::fsutil::{persist_temporary, temporary_file_in};
+
 use crate::AssetsError;
 
 /// Default `User-Agent` for asset and map downloads.
@@ -36,6 +38,8 @@ pub(crate) const RETRY_DELAY: Duration = Duration::from_secs(2);
 pub(crate) const RETRY_AFTER_CAP: Duration = Duration::from_secs(60);
 /// HTTP status that GitHub uses for its primary rate limit.
 const FORBIDDEN: u16 = 403;
+/// HTTP status for a request that the server gave up on.
+const REQUEST_TIMEOUT: u16 = 408;
 /// HTTP status for a rate limit.
 const TOO_MANY_REQUESTS: u16 = 429;
 
@@ -86,12 +90,7 @@ pub(crate) fn has_http_scheme(url: &str) -> bool {
 /// time, so it is not retried. `403` and `429` are rate-limit responses.
 pub(crate) fn is_retryable(error: &AssetsError) -> bool {
     match error {
-        AssetsError::Status { status, .. } => {
-            *status == FORBIDDEN
-                || *status == TOO_MANY_REQUESTS
-                || *status == 408
-                || (500..600).contains(status)
-        }
+        AssetsError::Status { status, .. } => is_retryable_status(*status),
         AssetsError::Http { source, .. } => {
             !source.is_redirect()
                 && !source.is_builder()
@@ -102,6 +101,12 @@ pub(crate) fn is_retryable(error: &AssetsError) -> bool {
         AssetsError::Io { .. } => true,
         _ => false,
     }
+}
+
+/// True for a request timeout, a rate limit, and a server error.
+fn is_retryable_status(status: u16) -> bool {
+    matches!(status, FORBIDDEN | REQUEST_TIMEOUT | TOO_MANY_REQUESTS)
+        || (500..600).contains(&status)
 }
 
 /// Pause from a `Retry-After` header, capped at [`RETRY_AFTER_CAP`].
@@ -201,10 +206,7 @@ fn http_get_once(
             retry_after: None,
         })?;
     let status = response.status();
-    if status.as_u16() == FORBIDDEN
-        || status.as_u16() == TOO_MANY_REQUESTS
-        || status.is_server_error()
-    {
+    if is_retryable_status(status.as_u16()) {
         return Err(GetFailure {
             error: AssetsError::Status {
                 url: url.to_owned(),
@@ -292,10 +294,7 @@ fn download_once(
             retry_after: None,
         })?;
     let status = response.status();
-    if status.as_u16() == FORBIDDEN
-        || status.as_u16() == TOO_MANY_REQUESTS
-        || status.is_server_error()
-    {
+    if is_retryable_status(status.as_u16()) {
         return Err(GetFailure {
             error: AssetsError::Status {
                 url: url.to_owned(),
@@ -322,7 +321,7 @@ fn download_once(
         .filter(|parent| !parent.as_os_str().is_empty())
         .map_or_else(|| Path::new("."), |parent| parent);
     std::fs::create_dir_all(parent).map_err(io)?;
-    let mut temporary = tempfile::NamedTempFile::new_in(parent).map_err(io)?;
+    let mut temporary = temporary_file_in(parent).map_err(io)?;
     let mut hasher = HashingWriter::new(&mut temporary);
     let mut reader = response.take(limit + 1);
     std::io::copy(&mut reader, &mut hasher).map_err(|source| GetFailure {
@@ -338,9 +337,7 @@ fn download_once(
     }
     temporary.as_file().sync_all().map_err(io)?;
     let git_blob = git_blob_id_file(temporary.path(), total).map_err(io)?;
-    temporary
-        .persist(destination)
-        .map_err(|error| io(std::io::Error::from(error)))?;
+    persist_temporary(temporary, destination).map_err(io)?;
     Ok(Downloaded {
         bytes: total,
         sha256,
@@ -498,6 +495,40 @@ mod tests {
             "Wed, 21 Oct 2015 07:28:00 GMT".parse().expect("value"),
         );
         assert_eq!(retry_after(&headers), None);
+    }
+
+    /// Local server that answers each connection with the next canned reply.
+    fn scripted_server(replies: Vec<&'static str>) -> String {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let address = listener.local_addr().expect("address");
+        std::thread::spawn(move || {
+            for reply in replies {
+                let (mut stream, _) = listener.accept().expect("accept");
+                let mut request = [0_u8; 1024];
+                let _ = stream.read(&mut request).expect("request");
+                stream.write_all(reply.as_bytes()).expect("reply");
+            }
+        });
+        format!("http://{address}/file")
+    }
+
+    #[test]
+    fn a_request_timeout_status_is_retried() {
+        const TIMEOUT: &str = "HTTP/1.1 408 Request Timeout\r\nRetry-After: 0\r\n\
+             Content-Length: 0\r\nConnection: close\r\n\r\n";
+        const BODY: &str = "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello";
+        let client = client_builder(Duration::from_secs(10))
+            .build()
+            .expect("client");
+        let url = scripted_server(vec![TIMEOUT, BODY]);
+        assert_eq!(http_get(&client, &url, 100).expect("retried"), b"hello");
+
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("model.glb");
+        let url = scripted_server(vec![TIMEOUT, BODY]);
+        let downloaded = http_download_to_file(&client, &url, 100, &path).expect("retried");
+        assert_eq!(downloaded.bytes, 5);
+        assert_eq!(std::fs::read(&path).expect("read"), b"hello");
     }
 
     #[test]

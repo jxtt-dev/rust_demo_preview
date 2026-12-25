@@ -4,12 +4,13 @@ use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 
+use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use serde_json::{Value, json};
 
 use crate::rpc::failure;
 use crate::viewer_server::{ViewerLog, ViewerServer};
 
-use super::{BoundedLog, LauncherState};
+use super::{BoundedLog, LauncherState, find_demo};
 
 /// Smallest accepted viewer port. Ports below this often hold system services.
 const MIN_PORT: u16 = 1024;
@@ -42,10 +43,12 @@ impl LauncherState {
         self.drain_assets();
         let not_ready = if self.fetch_active {
             Some("Wait for the asset fetch to finish.")
+        } else if self.folders.model_source().is_some() {
+            None
         } else if self.assets_ok.is_none() {
             Some("Checking viewer assets...")
         } else if self.assets_ok == Some(false) {
-            Some("Get the viewer assets first.")
+            Some("Set the Rust folder or get the viewer assets first.")
         } else {
             None
         };
@@ -61,7 +64,9 @@ impl LauncherState {
             self.viewer_paths.dist.clone(),
             port,
             log,
-        );
+            std::sync::Arc::clone(&self.live),
+        )
+        .with_local(std::sync::Arc::clone(&self.local));
         if let Err(error) = server.start() {
             let message = if error.kind() == ErrorKind::AddrInUse {
                 format!("Port {port} is in use.")
@@ -85,6 +90,29 @@ impl LauncherState {
             return failure("Viewer is not running.");
         };
         match open::that(server.url()) {
+            Ok(()) => json!({ "ok": true }),
+            Err(error) => failure(format!("Cannot open the browser: {error}.")),
+        }
+    }
+
+    /// Play one demo or converted demo in the browser, and start the viewer when it is stopped.
+    pub(crate) fn watch_demo(&mut self, demo_name: &str, port_str: &str) -> Value {
+        if let Err(error) = self.resolve_demo(demo_name)
+            && find_demo(&self.output_dir, demo_name).is_none()
+        {
+            return error;
+        }
+        if !self.viewer.as_ref().is_some_and(ViewerServer::is_running) {
+            let started = self.toggle_viewer(port_str);
+            if started["ok"] != true {
+                return started;
+            }
+        }
+        let Some(server) = &self.viewer else {
+            return failure("Viewer is not running.");
+        };
+        let name = utf8_percent_encode(demo_name, NON_ALPHANUMERIC);
+        match open::that(format!("{}?demo={name}", server.url())) {
             Ok(()) => json!({ "ok": true }),
             Err(error) => failure(format!("Cannot open the browser: {error}.")),
         }
@@ -116,10 +144,12 @@ impl LauncherState {
             self.asset_error.clone()
         } else if !self.viewer_index().is_file() {
             "Build the viewer first (needs Node.js)".to_owned()
+        } else if self.folders.model_source().is_some() {
+            "Stopped".to_owned()
         } else if self.assets_ok.is_none() {
             "Checking viewer assets...".to_owned()
         } else if self.assets_ok == Some(false) {
-            "Get the viewer assets first".to_owned()
+            "Set the Rust folder or get the viewer assets first".to_owned()
         } else {
             "Stopped".to_owned()
         };
@@ -157,7 +187,7 @@ mod tests {
             .join("index.html");
         std::fs::create_dir_all(index.parent().expect("dist folder")).expect("dist folder");
         std::fs::write(&index, b"<html></html>").expect("index");
-        let state = LauncherState::new(dir.path(), &dir.path().join("data"));
+        let state = LauncherState::new(dir.path(), &dir.path().join("data"), &[]);
         (dir, state)
     }
 
@@ -172,6 +202,20 @@ mod tests {
             state.toggle_viewer("not a port")["error"],
             "Port must be 1024 to 65535."
         );
+    }
+
+    #[test]
+    fn watch_demo_needs_a_demo_and_a_viewer() {
+        let (_dir, mut state) = state_with_viewer();
+        for name in ["../a.dem", "missing.dem"] {
+            assert_eq!(state.watch_demo(name, "45000")["ok"], false, "{name}");
+        }
+        std::fs::write(state.demo_dir.join("a.dem"), b"x").expect("demo");
+        assert_eq!(
+            state.watch_demo("a.dem", "80")["error"],
+            "Port must be 1024 to 65535."
+        );
+        assert!(state.viewer.is_none());
     }
 
     #[test]
@@ -192,9 +236,12 @@ mod tests {
         state.assets_ok = Some(false);
         assert_eq!(
             state.toggle_viewer("45000")["error"],
-            "Get the viewer assets first."
+            "Set the Rust folder or get the viewer assets first."
         );
-        assert_eq!(state.asset_error, "Get the viewer assets first.");
+        assert_eq!(
+            state.asset_error,
+            "Set the Rust folder or get the viewer assets first."
+        );
         assert_eq!(state.viewer_error, "");
     }
 }

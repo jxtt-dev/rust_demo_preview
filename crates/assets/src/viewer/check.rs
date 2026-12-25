@@ -8,6 +8,8 @@
 use std::fs;
 use std::path::Path;
 
+use rayon::prelude::*;
+
 use super::catalog::{Catalog, MAX_CATALOG_BYTES, validate};
 use crate::http::sha256_hex;
 use crate::pins::{ASSET_COMMIT, ASSET_REVISION, MODEL_LIMIT};
@@ -48,17 +50,17 @@ pub fn check_assets(assets_dir: &Path) -> Option<String> {
     if let Err(reason) = validate(&catalog) {
         return Some(reason);
     }
-    let mut bad = 0_usize;
-    for model in catalog.models.values() {
-        let good = check_model_file(
-            &assets_dir.join(&model.url),
-            Some(model.bytes),
-            &model.sha256,
-        );
-        if !good {
-            bad += 1;
-        }
-    }
+    let models: Vec<_> = catalog.models.values().collect();
+    let bad = models
+        .par_iter()
+        .filter(|model| {
+            !check_model_file(
+                &assets_dir.join(&model.url),
+                Some(model.bytes),
+                &model.sha256,
+            )
+        })
+        .count();
     if bad > 0 {
         return Some(format!("{bad} model file(s) are missing or changed"));
     }

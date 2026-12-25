@@ -27,6 +27,26 @@ pub(crate) enum StyleArg {
     Simple,
 }
 
+/// File format of an export.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub(crate) enum FormatArg {
+    /// Compact file that can also hold the recorded demo.
+    Rustpack,
+    /// ZIP archive of JSON files, for other programs.
+    Rustreplay,
+}
+
+/// What a `.rustpack` file holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub(crate) enum ContentsArg {
+    /// The replay and the recorded demo, which `restore` gives back.
+    Full,
+    /// The replay only. The demo cannot be restored.
+    Replay,
+    /// The recorded demo only. The launcher decodes it each time to play it.
+    Demo,
+}
+
 /// Shared standard-error reporting flags for every subcommand.
 #[derive(Debug, Args)]
 pub(crate) struct ProgressArgs {
@@ -43,6 +63,23 @@ impl ProgressArgs {
     pub(crate) fn reporter(&self) -> Progress {
         Progress::new(self.verbose, self.progress)
     }
+}
+
+/// Map lookup flags shared by `export` and `map`.
+#[derive(Debug, Args)]
+pub(crate) struct MapFolderArgs {
+    /// Folder with map files to search; repeat the flag for more folders. The
+    /// files are matched by checksum and are never changed.
+    #[arg(long = "maps-dir", value_name = "DIR")]
+    pub(crate) maps_dirs: Vec<PathBuf>,
+    /// Folder of a Rust client. Its maps folder is searched too, and a demo that
+    /// is not found under a relative path is read from its demo folder.
+    #[arg(long = "rust-dir", value_name = "DIR")]
+    pub(crate) rust_dir: Option<PathBuf>,
+    /// Do not search the map folders of installed Rust clients and the `maps`
+    /// folder next to the demo folder.
+    #[arg(long)]
+    pub(crate) no_game_maps: bool,
 }
 
 /// Top-level command line.
@@ -62,25 +99,62 @@ pub struct Cli {
 /// Available subcommands.
 #[derive(Debug, Subcommand)]
 pub(crate) enum Commands {
-    /// Export one or more demos as replay archives.
+    /// Convert one or more demos into files that play without a decode.
     Export {
-        /// Demo files to read. Globs are expanded.
-        #[arg(required = true)]
+        /// Demo files to read. Globs are expanded. A `.rustpack` file that holds
+        /// its demo is converted again.
+        #[arg(required_unless_present = "input_list")]
         input: Vec<PathBuf>,
-        /// Output archive. With several inputs, or an existing folder, a folder
-        /// that receives `<stem>.rustreplay` per input; with one input, '-'
+        /// Text file with one input path per line, for more inputs than a
+        /// command line can hold.
+        #[arg(long, hide = true, conflicts_with = "input")]
+        input_list: Option<PathBuf>,
+        /// Output file. With several inputs, or an existing folder, a folder
+        /// that receives `<stem>.rustpack` per input, `<stem>-replay.rustpack`
+        /// with `--contents replay`, or `<stem>.rustreplay`; with one input, '-'
         /// names the file '-'.
         #[arg(short, long)]
         output: PathBuf,
-        /// Use this map file instead of the cached map.
+        /// File format. Without this flag, an output name that ends in
+        /// `.rustreplay` or --export-voice selects rustreplay, and any other
+        /// name rustpack.
+        #[arg(long, value_enum)]
+        format: Option<FormatArg>,
+        /// What a rustpack file holds.
+        #[arg(long, value_enum, default_value_t = ContentsArg::Full)]
+        contents: ContentsArg,
+        /// Convert again although the rustpack file exists. Without this flag,
+        /// a file from the same demo is kept, and any other file is an error.
+        #[arg(long)]
+        overwrite: bool,
+        /// Use this map file and skip the map lookup.
         #[arg(long)]
         map: Option<PathBuf>,
-        /// Folder that holds cached map files.
+        /// Folder that holds cached map files and the map folder index.
         #[arg(long)]
         cache_dir: Option<PathBuf>,
-        /// Download a missing or invalid map into --cache-dir; needs --cache-dir.
+        /// Download a map that is not found locally into --cache-dir; needs
+        /// --cache-dir.
         #[arg(long)]
         allow_download: bool,
+        #[command(flatten)]
+        folders: MapFolderArgs,
+        /// Copy the exact map from a Rust install, or from the `maps` folder
+        /// next to the demo folder, into --cache-dir, about 60 MB per map. On
+        /// when --cache-dir is given; `--keep-maps false` turns it off.
+        #[arg(
+            long,
+            value_name = "BOOL",
+            num_args = 0..=1,
+            require_equals = true,
+            default_missing_value = "true",
+            requires = "cache_dir"
+        )]
+        keep_maps: Option<bool>,
+        /// Fail when no map is found, instead of using approximate terrain
+        /// from the recording.
+        #[arg(long)]
+        require_map: bool,
         /// Write decoded voice data into this folder; in batch mode each input
         /// writes to `<folder>/<stem>/`.
         #[arg(long = "export-voice")]
@@ -88,6 +162,32 @@ pub(crate) enum Commands {
         /// Worker threads for several inputs; 1 or more.
         #[arg(short, long, value_parser = parse_jobs)]
         jobs: Option<usize>,
+        #[command(flatten)]
+        reporting: ProgressArgs,
+    },
+    /// Write the recorded demos of rustpack files as `.dem` files.
+    ///
+    /// The files get their recorded bytes, names, and modification times. An
+    /// existing different file is never replaced.
+    Restore {
+        /// Rustpack files to read. Globs are expanded.
+        #[arg(required = true)]
+        input: Vec<PathBuf>,
+        /// Output file or folder; omitted writes next to the input. With several
+        /// inputs it names a folder.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+        /// Files in work at the same time; 1 or more.
+        #[arg(short, long, value_parser = parse_jobs)]
+        jobs: Option<usize>,
+        #[command(flatten)]
+        reporting: ProgressArgs,
+    },
+    /// Read rustpack files completely and check every part.
+    Verify {
+        /// Rustpack files to read. Globs are expanded.
+        #[arg(required = true)]
+        input: Vec<PathBuf>,
         #[command(flatten)]
         reporting: ProgressArgs,
     },
@@ -144,7 +244,7 @@ pub(crate) enum Commands {
     },
     /// Write the replay state at one time.
     Snapshot {
-        /// Replay archive to read.
+        /// `.rustreplay` archive to read.
         input: PathBuf,
         /// Target time in decimal seconds.
         #[arg(long = "at", value_parser = parse_seconds)]
@@ -155,9 +255,9 @@ pub(crate) enum Commands {
         #[command(flatten)]
         reporting: ProgressArgs,
     },
-    /// Check a replay archive and describe its contents.
+    /// Check a replay file and describe its contents.
     Inspect {
-        /// Replay archive to read.
+        /// `.rustreplay` or `.rustpack` file to read.
         input: PathBuf,
         /// Output file; omitted or '-' writes to standard output.
         #[arg(short, long)]
@@ -165,16 +265,18 @@ pub(crate) enum Commands {
         #[command(flatten)]
         reporting: ProgressArgs,
     },
-    /// Resolve the cached map entry for a demo, or download it.
+    /// Find the map of a demo, or download it.
     Map {
         /// Demo to read.
         input: PathBuf,
-        /// Folder that holds cached map files.
+        /// Folder that holds cached map files and the map folder index.
         #[arg(long = "cache-dir")]
         cache_dir: PathBuf,
-        /// Download a missing or invalid map into --cache-dir.
+        /// Download a map that is not found locally into --cache-dir.
         #[arg(long)]
         allow_download: bool,
+        #[command(flatten)]
+        folders: MapFolderArgs,
         #[command(flatten)]
         reporting: ProgressArgs,
     },
@@ -219,6 +321,14 @@ pub(crate) enum AssetsCommands {
         #[command(flatten)]
         reporting: ProgressArgs,
     },
+    /// Show what a Rust client folder supplies: demos, maps, and models.
+    Client {
+        /// Folder of the client, inside it, or around it; omitted takes the
+        /// clients that Steam has installed.
+        folder: Option<PathBuf>,
+        #[command(flatten)]
+        reporting: ProgressArgs,
+    },
     /// Verify or re-download the pinned metadata snapshots. Maintainer command.
     ///
     /// Fails when an upstream snapshot no longer matches its pinned SHA-256.
@@ -237,6 +347,8 @@ impl Cli {
     fn reporting(&self) -> &ProgressArgs {
         match &self.command {
             Commands::Export { reporting, .. }
+            | Commands::Restore { reporting, .. }
+            | Commands::Verify { reporting, .. }
             | Commands::Players { reporting, .. }
             | Commands::Chat { reporting, .. }
             | Commands::Snapshot { reporting, .. }
@@ -245,6 +357,7 @@ impl Cli {
             | Commands::Trim { reporting, .. } => reporting,
             Commands::Assets { command } => match command {
                 AssetsCommands::Fetch { reporting, .. }
+                | AssetsCommands::Client { reporting, .. }
                 | AssetsCommands::VerifyMetadata { reporting, .. } => reporting,
             },
         }

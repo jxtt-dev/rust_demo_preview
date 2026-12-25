@@ -7,6 +7,8 @@
 /maps/
 *.dem
 *.rustreplay
+*.rustpack
+!crates/core/tests/fixtures/small.*
 .vscode/
 .idea/
 *.swp

@@ -396,7 +396,7 @@ reported again.
 
 ## Terrain
 
-The terrain files appear only when the export found a map. The map document
+The terrain files appear when the export found a map or rebuilt approximate terrain. The map document
 (`map-format.md`, section "How the parser bakes the terrain") explains how they are made. The
 shape and the colors are approximate.
 
@@ -527,7 +527,7 @@ lasted for that whole range.
 | `healthSentinel` | A health value of positive infinity, which means the health is unknown |
 | `parentLocalSpace` | It is not verified that a parented position is relative to the parent |
 | `metabolism` | The meaning of the metabolism change mask is not verified |
-| `tickParent` | A player tick could not be given to a player, because the header has no recorder ID |
+| `tickParent` | A player tick could not be given to a player, because no recorder was known yet |
 | `positionWithParent` | A position packet with a parent has an unverified coordinate space |
 | `ownershipMissing` | An item ownership value had no reason or user name, so it is not a stat |
 | `recorderBinding` | The recorder's Steam ID matched more than one live entity |
@@ -590,7 +590,7 @@ Inside a chunk, time never goes down, and the sequence goes up strictly from lin
 - `afterSeq` can point into the middle of a chunk that spans `tMs`
   (`firstTMs <= tMs < lastTMs`). Then `firstSeq <= afterSeq < lastSeq`, and the checkpoint
   includes the events of that chunk up to and including `afterSeq`.
-- `entities` is the sum of the `records` of its shards, and is at most 136,000. `entities` is 0
+- `entities` is the sum of the `records` of its shards, and is at most 300,000. `entities` is 0
   only when `entries` is empty.
 - The first checkpoint has `afterSeq = -1`, `entities = 0`, and no entries. A later checkpoint
   with `afterSeq = -1` also has `entities = 0`.
@@ -662,7 +662,7 @@ These limits come from `crates/core/src/limits.rs`. The viewer has the same valu
 | `MAX_MANIFEST_BYTES` | 4 MiB | `manifest.json` |
 | `MAX_RECORD_BYTES` | 16 MiB | One JSON value or JSONL line, not counting the LF |
 | `MAX_COLLECTION` | 100,000 | Members of one object or array, and lines in one JSONL file |
-| `MAX_ACTIVE_ENTITIES` | 136,000 | Live entities in one checkpoint |
+| `MAX_ACTIVE_ENTITIES` | 300,000 | Live entities in one checkpoint |
 | `MAX_STRING_BYTES` | 65,536 | One text value, such as a chat message or a name |
 | `MAX_DEPTH` | 32 | JSON container nesting. The outer container is level 1 |
 | `CHUNK_TARGET_BYTES` | 8 MiB | The writer closes an event or checkpoint chunk before it grows past this |

@@ -3,6 +3,8 @@
 //! A first `--cli` argument forwards every later argument to the parser
 //! command line. Without it, the process starts the desktop window.
 //!
+//! A first `--serve` argument starts only the viewer server; see [`serve`].
+//!
 //! The `--cli` mode is internal. The launcher starts itself as a child process
 //! in this mode to run the parser, so the release needs one executable. It is
 //! not a user interface: the release is a GUI-subsystem program, and a console
@@ -15,10 +17,13 @@ compile_error!("the launcher is Windows-only");
 
 mod args;
 mod jobs;
+mod keep;
 mod launch;
 mod limits;
+mod live;
 mod paths;
 mod rpc;
+mod serve;
 mod state;
 mod viewer_server;
 mod window;
@@ -51,6 +56,11 @@ fn main() {
             #[cfg(windows)]
             attach_parent_console();
             std::process::exit(demo_parser_cli::run_from_args(&cli_args));
+        }
+        launch::LaunchMode::Serve(options) => {
+            #[cfg(windows)]
+            attach_parent_console();
+            std::process::exit(serve::run(&options));
         }
         launch::LaunchMode::Gui => {
             if let Err(error) = window::run() {

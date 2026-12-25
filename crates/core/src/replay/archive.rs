@@ -14,6 +14,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
+use rayon::prelude::*;
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde::de::DeserializeOwned;
 use zip::{CompressionMethod, ZipArchive};
@@ -61,6 +62,8 @@ const UNIX_SYMLINK: u32 = 0xA000;
 const METHOD_STORED: u16 = 0;
 /// Deflate compression method code.
 const METHOD_DEFLATED: u16 = 8;
+/// Fewest JSONL records that one thread parses in one task.
+const PARSE_BATCH_RECORDS: usize = 64;
 
 fn read_entry_bounded(
     archive: &mut ZipArchive<File>,
@@ -781,7 +784,7 @@ impl ReplayArchive {
         Ok(archive)
     }
 
-    fn read_records<T: DeserializeOwned>(
+    fn read_records<T: DeserializeOwned + Send>(
         archive: &mut ZipArchive<File>,
         path: &str,
         expected: u64,
@@ -937,7 +940,40 @@ fn check_aux_kind(event: &Event, path: &str, kind: &str) -> Result<(), ReplayErr
     )
 }
 
-fn split_jsonl<T: DeserializeOwned>(
+/// Parse one JSONL line; `index` is the record position in the entry.
+fn parse_record<T: DeserializeOwned>(
+    line: &[u8],
+    index: usize,
+    path: &str,
+) -> Result<T, ReplayError> {
+    if line.is_empty() {
+        return Err(ArchiveError::new("JSONL entry", "contains a blank record")
+            .at(path)
+            .value(format!("record {index}"))
+            .into());
+    }
+    if line.len() > MAX_RECORD_BYTES {
+        return Err(
+            ArchiveError::new("JSONL entry", "contains a record above the byte limit")
+                .at(path)
+                .value(format!("record {index}, {} bytes", line.len()))
+                .max(MAX_RECORD_BYTES as u64)
+                .into(),
+        );
+    }
+    match contract::from_slice_typed(line, JsonKind::Record, path) {
+        Ok(value) => Ok(value),
+        Err(JsonReadError::Contract(error)) => Err(ReplayError::Contract(error)),
+        Err(JsonReadError::Syntax(source)) => {
+            Err(ArchiveError::new("JSONL entry", "invalid JSONL record")
+                .at(path)
+                .detail(format!("record {index}: {source}"))
+                .into())
+        }
+    }
+}
+
+fn split_jsonl<T: DeserializeOwned + Send>(
     data: &[u8],
     path: &str,
     records: u64,
@@ -954,7 +990,6 @@ fn split_jsonl<T: DeserializeOwned>(
                 .into(),
         );
     }
-    let mut out = Vec::new();
     let Some(body) = data.strip_suffix(b"\n") else {
         return Err(
             ArchiveError::new("JSONL entry", "last record is not newline-terminated")
@@ -962,34 +997,18 @@ fn split_jsonl<T: DeserializeOwned>(
                 .into(),
         );
     };
-    for (index, line) in body.split(|byte| *byte == b'\n').enumerate() {
-        if line.is_empty() {
-            return Err(ArchiveError::new("JSONL entry", "contains a blank record")
-                .at(path)
-                .value(format!("record {index}"))
-                .into());
-        }
-        if line.len() > MAX_RECORD_BYTES {
-            return Err(
-                ArchiveError::new("JSONL entry", "contains a record above the byte limit")
-                    .at(path)
-                    .value(format!("record {index}, {} bytes", line.len()))
-                    .max(MAX_RECORD_BYTES as u64)
-                    .into(),
-            );
-        }
-        let value: T = match contract::from_slice_typed(line, JsonKind::Record, path) {
-            Ok(value) => value,
-            Err(JsonReadError::Contract(error)) => return Err(ReplayError::Contract(error)),
-            Err(JsonReadError::Syntax(source)) => {
-                return Err(ArchiveError::new("JSONL entry", "invalid JSONL record")
-                    .at(path)
-                    .detail(format!("record {index}: {source}"))
-                    .into());
-            }
-        };
-        out.push(value);
-    }
+    let lines: Vec<&[u8]> = body.split(|byte| *byte == b'\n').collect();
+    // Parsing takes most of the read time. The records keep the file order, and
+    // the first bad record in that order is the one that is reported.
+    let parsed: Vec<Result<T, ReplayError>> = lines
+        .par_iter()
+        .enumerate()
+        .with_min_len(PARSE_BATCH_RECORDS)
+        .map(|(index, line)| parse_record(line, index, path))
+        .collect();
+    let out = parsed
+        .into_iter()
+        .collect::<Result<Vec<T>, ReplayError>>()?;
     if out.len() as u64 != records {
         return Err(
             ArchiveError::new("JSONL entry", "record count does not match the index")
@@ -1628,5 +1647,23 @@ mod tests {
         }
         // The rewritten archive is still valid.
         ReplayArchive::open(&output).expect("rewritten archive opens");
+    }
+
+    #[test]
+    fn jsonl_records_keep_their_order_and_the_first_bad_one_is_reported() {
+        let count = PARSE_BATCH_RECORDS * 20;
+        let mut lines: Vec<String> = (0..count).map(|index| index.to_string()).collect();
+        let read = |lines: &[String]| {
+            let text = lines.join("\n") + "\n";
+            split_jsonl::<u64>(text.as_bytes(), "events/000000.jsonl", lines.len() as u64)
+        };
+        let values = read(&lines).expect("valid records");
+        assert!(values.into_iter().eq(0..count as u64));
+
+        lines[count - 1] = "x".to_owned();
+        lines[count / 2] = "x".to_owned();
+        lines[count / 2 + 1].clear();
+        let error = read(&lines).expect_err("bad records").to_string();
+        assert!(error.contains(&format!("record {}:", count / 2)), "{error}");
     }
 }

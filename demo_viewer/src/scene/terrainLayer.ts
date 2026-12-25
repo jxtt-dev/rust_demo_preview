@@ -1,16 +1,22 @@
 import * as THREE from 'three';
 import type { TerrainData } from '../replay/types.ts';
+import { boundingSphere, vertexNormals } from './geometryMath.ts';
 
 const GRAY_TERRAIN_HEX = 0x1b1c1e;
 const WIRE_HEX = 0x2e3237;
 const MAX_ANISOTROPY = 8;
+/** Cells per tile side. Each tile is culled on its own. */
+const TILE_CELLS = 128;
+/** Cells per index run inside a tile: short rows keep the vertices of the previous
+ * row in the GPU vertex cache. */
+const STRIP_CELLS = 14;
 
 export interface TerrainOptions { visible: boolean; material: 'surface' | 'gray'; wireframe: boolean }
 
 interface Terrain {
-  geometry: THREE.BufferGeometry;
-  surface: THREE.Mesh;
-  wire: THREE.Mesh;
+  tiles: THREE.BufferGeometry[];
+  surface: THREE.Mesh[];
+  wire: THREE.Mesh[];
   texture: THREE.Texture;
   bitmap: ImageBitmap;
   color: THREE.MeshStandardMaterial;
@@ -66,19 +72,78 @@ export function terrainGeometry(data: Pick<TerrainData, 'metadata' | 'heights'>)
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
+  geometry.setAttribute('normal', new THREE.BufferAttribute(vertexNormals(positions, indices), 3));
+  geometry.boundingSphere = boundingSphere(positions);
   return geometry;
+}
+
+/** Split the terrain grid into square tiles so tiles outside the view cost
+ * nothing. Tiles repeat their border vertices with the same position and normal,
+ * so no seam appears. Tiles of one size share one index buffer. */
+export function terrainTiles(grid: THREE.BufferGeometry, width: number, height: number, cells = TILE_CELLS): THREE.BufferGeometry[] {
+  const position = grid.getAttribute('position').array;
+  const normal = grid.getAttribute('normal').array;
+  const uv = grid.getAttribute('uv').array;
+  const corners = grid.index!.array;
+  const indices = new Map<string, THREE.BufferAttribute>();
+  // Corner order of the first cell, as column and row steps. Every cell repeats it.
+  const steps = Array.from(corners.subarray(0, 6), corner => [corner % width, Math.floor(corner / width)] as const);
+  const indexFor = (columns: number, rows: number): THREE.BufferAttribute => {
+    const key = `${columns}x${rows}`;
+    let attribute = indices.get(key);
+    if (!attribute) {
+      const array = new Uint16Array(columns * rows * 6);
+      let offset = 0;
+      for (let strip = 0; strip < columns; strip += STRIP_CELLS) {
+        for (let row = 0; row < rows; row++) {
+          for (let column = strip; column < Math.min(columns, strip + STRIP_CELLS); column++) {
+            for (const [x, z] of steps) array[offset++] = (row + z) * (columns + 1) + column + x;
+          }
+        }
+      }
+      attribute = new THREE.BufferAttribute(array, 1);
+      indices.set(key, attribute);
+    }
+    return attribute;
+  };
+  const tiles: THREE.BufferGeometry[] = [];
+  for (let firstRow = 0; firstRow < height - 1; firstRow += cells) {
+    for (let firstColumn = 0; firstColumn < width - 1; firstColumn += cells) {
+      const columns = Math.min(cells, width - 1 - firstColumn);
+      const rows = Math.min(cells, height - 1 - firstRow);
+      const count = (columns + 1) * (rows + 1);
+      const tilePosition = new Float32Array(count * 3);
+      const tileNormal = new Float32Array(count * 3);
+      const tileUv = new Float32Array(count * 2);
+      for (let row = 0; row <= rows; row++) {
+        const from = (firstRow + row) * width + firstColumn;
+        const to = row * (columns + 1);
+        tilePosition.set(position.subarray(from * 3, (from + columns + 1) * 3), to * 3);
+        tileNormal.set(normal.subarray(from * 3, (from + columns + 1) * 3), to * 3);
+        tileUv.set(uv.subarray(from * 2, (from + columns + 1) * 2), to * 2);
+      }
+      const tile = new THREE.BufferGeometry();
+      tile.setAttribute('position', new THREE.BufferAttribute(tilePosition, 3));
+      tile.setAttribute('normal', new THREE.BufferAttribute(tileNormal, 3));
+      tile.setAttribute('uv', new THREE.BufferAttribute(tileUv, 2));
+      tile.setIndex(indexFor(columns, rows));
+      tile.boundingSphere = boundingSphere(tilePosition);
+      tiles.push(tile);
+    }
+  }
+  return tiles;
 }
 
 // Apply terrain visibility/material/wireframe gating.
 export function applyTerrainOptions(
-  terrain: { surface: THREE.Mesh; wire: THREE.Mesh; color: THREE.MeshStandardMaterial; gray: THREE.MeshStandardMaterial },
+  terrain: { surface: readonly THREE.Mesh[]; wire: readonly THREE.Mesh[]; color: THREE.MeshStandardMaterial; gray: THREE.MeshStandardMaterial },
   options: TerrainOptions,
 ): void {
-  terrain.surface.visible = options.visible;
-  terrain.surface.material = options.material === 'surface' ? terrain.color : terrain.gray;
-  terrain.wire.visible = options.visible && options.wireframe;
+  for (const mesh of terrain.surface) {
+    mesh.visible = options.visible;
+    mesh.material = options.material === 'surface' ? terrain.color : terrain.gray;
+  }
+  for (const mesh of terrain.wire) mesh.visible = options.visible && options.wireframe;
 }
 
 /** Terrain mesh, texture, and material lifecycle. */
@@ -109,9 +174,12 @@ export class TerrainLayer {
       bitmap.close();
       throw new Error('Decoded terrain PNG dimensions mismatch');
     }
-    let geometry: THREE.BufferGeometry;
+    let tiles: THREE.BufferGeometry[];
+    let center: THREE.Vector3;
     try {
-      geometry = terrainGeometry(data);
+      const grid = terrainGeometry(data);
+      tiles = terrainTiles(grid, data.metadata.width, data.metadata.height);
+      center = grid.boundingSphere!.center;
     } catch (error) {
       bitmap.close();
       throw error;
@@ -132,12 +200,17 @@ export class TerrainLayer {
     // Declare the hex as linear so the wireframe stays light. An sRGB color
     // would be converted to linear and render darker.
     const line = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHex(WIRE_HEX, THREE.LinearSRGBColorSpace), wireframe: true });
-    const surface = new THREE.Mesh(geometry, color);
-    const wire = new THREE.Mesh(geometry, line);
-    this.terrain = { geometry, texture, bitmap, color, gray, line, surface, wire };
-    this.scene.add(surface, wire);
+    const meshes = (material: THREE.Material): THREE.Mesh[] => tiles.map(tile => {
+      const mesh = new THREE.Mesh(tile, material);
+      mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false;
+      return mesh;
+    });
+    const surface = meshes(color);
+    const wire = meshes(line);
+    this.terrain = { tiles, texture, bitmap, color, gray, line, surface, wire };
+    this.scene.add(...surface, ...wire);
     this.applyOptions();
-    this.frameCenter(geometry.boundingSphere!.center);
+    this.frameCenter(center);
   }
 
   setOptions(options: Partial<TerrainOptions>): void {
@@ -163,8 +236,8 @@ export class TerrainLayer {
   private remove(): void {
     const terrain = this.terrain;
     if (!terrain) return;
-    this.scene.remove(terrain.surface, terrain.wire);
-    terrain.geometry.dispose();
+    this.scene.remove(...terrain.surface, ...terrain.wire);
+    for (const tile of terrain.tiles) tile.dispose();
     terrain.texture.dispose();
     terrain.bitmap.close();
     terrain.color.dispose();

@@ -80,30 +80,31 @@ export function latestName(observations: readonly PlayerObservation[], tMs: numb
   return name;
 }
 
-/** Live entity rows keyed by steam id. An entity whose steam id is still
- * pending has no key until the id arrives. */
-export function activePlayers(snapshot: Snapshot): Map<string, EntityState> {
+/** Live player rows keyed by steam id, and the number of building blocks. An
+ * entity whose steam id is still pending has no key until the id arrives. */
+export function summarizeEntities(snapshot: Snapshot): { active: Map<string, EntityState>; buildingCount: number } {
   const active = new Map<string, EntityState>();
+  let buildingCount = 0;
   for (const row of snapshot.entities) {
-    const player = row.components.player;
+    const { building, player } = row.components;
+    if (building) buildingCount++;
     if (player?.steamId) active.set(player.steamId, row);
   }
-  return active;
+  return { active, buildingCount };
 }
 
-/** Entity lookup by id. The per-snapshot index is weak, so a closed replay is
- * not kept alive by the cache. */
-const entityIndex = new WeakMap<Snapshot, Map<string, EntityState>>();
+/** Rows found by `entityById`. Only the few entities on screen are looked up, and
+ * a snapshot arrives several times per second, so it does not index every row. The
+ * cache is weak, so a closed replay is not kept alive by it. */
+const entityIndex = new WeakMap<Snapshot, Map<string, EntityState | null>>();
 
 export function entityById(snapshot: Snapshot | null, entityId: string): EntityState | null {
   if (snapshot === null) return null;
   let byId = entityIndex.get(snapshot);
-  if (!byId) {
-    byId = new Map();
-    for (const row of snapshot.entities) byId.set(row.entity, row);
-    entityIndex.set(snapshot, byId);
-  }
-  return byId.get(entityId) ?? null;
+  if (!byId) entityIndex.set(snapshot, byId = new Map());
+  let row = byId.get(entityId);
+  if (row === undefined) byId.set(entityId, row = snapshot.entities.find(candidate => candidate.entity === entityId) ?? null);
+  return row;
 }
 
 /** Resolve the roster for one snapshot: catalog identities first, then any live

@@ -27,7 +27,7 @@ fn merged_identity(
     set: Option<&ComponentMap>,
 ) -> (Req<SteamId>, Req<String>, Req<I64Str>) {
     fn player_of(map: &ComponentMap) -> Option<&PlayerComponent> {
-        map.player.as_ref()
+        map.player.as_deref()
     }
     let steam = set
         .and_then(player_of)
@@ -194,14 +194,14 @@ mod tests {
 
     fn player_pre(combat_state: i32) -> ComponentMap {
         ComponentMap {
-            player: Some(PlayerComponent {
+            player: Some(Box::new(PlayerComponent {
                 steam_id: Req(Some(SteamId(5))),
                 name: Req(Some("A".to_owned())),
-            }),
-            affiliation: Some(crate::contract::AffiliationComponent {
+            })),
+            affiliation: Some(Box::new(crate::contract::AffiliationComponent {
                 clan_id: Req(Some(crate::contract::I64Str(-7))),
                 team_id: Req::null(),
-            }),
+            })),
             combat: Some(CombatComponent {
                 state: Req(Some(combat_state)),
                 health: Req(Some(F32::new(100.0).expect("float literal is finite"))),

@@ -261,8 +261,27 @@ fn missing_input_export_exits_2() {
 }
 
 #[test]
-fn export_without_map_exits_2() {
+fn export_without_map_warns_and_has_no_terrain() {
     let dir = synthetic_dir("no-map");
+    let demo = synthetic_demo(dir.path(), "empty.dem");
+    let archive = dir.path().join("out.rustreplay");
+    let demo_arg = demo.to_string_lossy().into_owned();
+    let archive_arg = archive.to_string_lossy().into_owned();
+    let args = ["export", &demo_arg, "-o", &archive_arg, "--no-game-maps"];
+    let output = run_cli(&args);
+    assert_eq!(exit_code(&output), 0, "export stderr: {}", stderr(&output));
+    assert_eq!(stdout(&output), export_line(&demo, &archive, 0, 0));
+    let text = stderr(&output);
+    assert!(
+        text.contains("rdp-cli: no map: no local file is the map of this demo")
+            && text.contains("exporting without terrain"),
+        "stderr explains the missing terrain: {text}"
+    );
+}
+
+#[test]
+fn require_map_without_a_map_exits_2() {
+    let dir = synthetic_dir("require-map");
     let demo = synthetic_demo(dir.path(), "empty.dem");
     let archive = dir.path().join("out.rustreplay");
     let output = run_cli(&[
@@ -270,15 +289,16 @@ fn export_without_map_exits_2() {
         &demo.to_string_lossy(),
         "-o",
         &archive.to_string_lossy(),
+        "--no-game-maps",
+        "--require-map",
     ]);
-    assert_eq!(exit_code(&output), 2, "terrain needs an explicit map");
+    assert_eq!(exit_code(&output), 2, "--require-map keeps the failure");
     assert!(
-        stderr(&output).contains(
-            "rdp-cli: terrain needs an explicit local map, an identified cache, or opt-in download"
-        ),
-        "stderr explains the map requirement: {}",
+        stderr(&output).contains("no local file is the map of this demo"),
+        "stderr explains the failure: {}",
         stderr(&output)
     );
+    assert!(!archive.exists(), "no archive is written");
 }
 
 #[test]
@@ -660,6 +680,8 @@ fn export_glob_writes_one_archive_per_demo() {
         &map.to_string_lossy(),
         "--jobs",
         "1",
+        "--format",
+        "rustreplay",
     ]);
     assert_eq!(exit_code(&output), 0, "batch stderr: {}", stderr(&output));
     let first_archive = out_dir.join("a.rustreplay");
@@ -692,6 +714,8 @@ fn export_batch_accepts_several_workers() {
         &map.to_string_lossy(),
         "--jobs",
         "2",
+        "--format",
+        "rustreplay",
     ]);
     assert_eq!(exit_code(&output), 0, "batch stderr: {}", stderr(&output));
     assert!(out_dir.join("a.rustreplay").is_file());
@@ -1144,7 +1168,13 @@ fn map_reports_present_state_for_a_demo() {
     let header = demo_parser_core::demo::read_header(&demo).expect("demo header");
     let key = demo_parser_core::terrain::map_key(&header);
     let path = cache.join(format!("{key}.map"));
-    let missing = run_cli(&["map", &demo_arg, "--cache-dir", &cache_arg]);
+    let missing = run_cli(&[
+        "map",
+        &demo_arg,
+        "--cache-dir",
+        &cache_arg,
+        "--no-game-maps",
+    ]);
     assert_eq!(exit_code(&missing), 0, "map stderr: {}", stderr(&missing));
     assert_eq!(
         stdout(&missing),
@@ -1152,11 +1182,19 @@ fn map_reports_present_state_for_a_demo() {
             "map": key,
             "path": path.to_string_lossy(),
             "present": false,
+            "source": null,
+            "match": null,
         }))
     );
     // A map without its sidecar is not a valid cache entry.
     let cached = write_bytes(&cache, &format!("{key}.map"), &map_file_bytes(1000));
-    let no_sidecar = run_cli(&["map", &demo_arg, "--cache-dir", &cache_arg]);
+    let no_sidecar = run_cli(&[
+        "map",
+        &demo_arg,
+        "--cache-dir",
+        &cache_arg,
+        "--no-game-maps",
+    ]);
     assert_eq!(
         exit_code(&no_sidecar),
         0,
@@ -1169,10 +1207,18 @@ fn map_reports_present_state_for_a_demo() {
             "map": key,
             "path": path.to_string_lossy(),
             "present": false,
+            "source": null,
+            "match": null,
         }))
     );
     write_map_sidecar(&cached);
-    let with_sidecar = run_cli(&["map", &demo_arg, "--cache-dir", &cache_arg]);
+    let with_sidecar = run_cli(&[
+        "map",
+        &demo_arg,
+        "--cache-dir",
+        &cache_arg,
+        "--no-game-maps",
+    ]);
     assert_eq!(
         exit_code(&with_sidecar),
         0,
@@ -1185,6 +1231,8 @@ fn map_reports_present_state_for_a_demo() {
             "map": key,
             "path": path.to_string_lossy(),
             "present": true,
+            "source": "cache",
+            "match": "unverified",
         }))
     );
 }
@@ -1364,7 +1412,16 @@ fn export_dash_is_a_file_named_dash() {
     synthetic_map(dir.path(), "test.map");
     let output = run_cli_in(
         dir.path(),
-        &["export", "empty.dem", "-o", "-", "--map", "test.map"],
+        &[
+            "export",
+            "empty.dem",
+            "-o",
+            "-",
+            "--map",
+            "test.map",
+            "--format",
+            "rustreplay",
+        ],
     );
     assert_eq!(exit_code(&output), 0, "export stderr: {}", stderr(&output));
     assert_eq!(
@@ -1669,4 +1726,164 @@ fn batch_progress_reports_each_file() {
         "one wrote line per input: {text}"
     );
     assert!(out_dir.is_dir(), "the batch folder exists");
+}
+
+/// Convert demos into the folder `packs` below `dir`.
+fn convert(dir: &Path, inputs: &[&str], flags: &[&str]) -> Output {
+    let mut args = vec!["export"];
+    args.extend(inputs);
+    args.extend(["-o", "packs"]);
+    args.extend(flags);
+    run_cli_in(dir, &args)
+}
+
+fn json_lines(output: &Output) -> Vec<serde_json::Value> {
+    stdout(output)
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("json line"))
+        .collect()
+}
+
+#[test]
+fn converted_demos_come_back_byte_for_byte() {
+    let dir = synthetic_dir("pack-roundtrip");
+    let first = chat_demo(60_000, &[(1_000, "hello"), (2_000, "world")]).bytes;
+    write_bytes(dir.path(), "a.dem", &first);
+    write_bytes(dir.path(), "b.dem", b"no demo at all");
+    let output = convert(dir.path(), &["*.dem"], &[]);
+    assert_eq!(exit_code(&output), 0, "{}", stderr(&output));
+    let lines = json_lines(&output);
+    let broken = lines.iter().find(|line| line["index"] == 1).expect("b.dem");
+    assert!(broken["noReplay"].is_string(), "{broken}");
+    assert_eq!(broken["inputBytes"], 14);
+
+    let output = run_cli_in(dir.path(), &["verify", "packs/*.rustpack"]);
+    assert_eq!(exit_code(&output), 0, "{}", stderr(&output));
+    let output = run_cli_in(dir.path(), &["restore", "packs/*.rustpack", "-o", "back"]);
+    assert_eq!(exit_code(&output), 0, "{}", stderr(&output));
+    for name in ["a.dem", "b.dem"] {
+        let path = |folder: &str| dir.path().join(folder).join(name);
+        let (old, new) = (path(""), path("back"));
+        let bytes = |path: &Path| std::fs::read(path).expect("read");
+        assert_eq!(bytes(&old), bytes(&new), "{name}");
+        let time = |path: &Path| {
+            std::fs::metadata(path)
+                .expect("file")
+                .modified()
+                .expect("time")
+        };
+        assert_eq!(time(&old), time(&new), "{name}");
+    }
+
+    let chat = |input: &str| stdout(&run_cli_in(dir.path(), &["chat", input]));
+    assert_eq!(chat("packs/a.rustpack"), chat("a.dem"));
+    let output = run_cli_in(dir.path(), &["inspect", "packs/a.rustpack"]);
+    let facts: serde_json::Value = serde_json::from_str(&stdout(&output)).expect("json");
+    assert_eq!(facts["demo"]["name"], "a.dem");
+    assert_eq!(facts["replay"]["manifest"]["durationMs"], 60_000);
+    let output = run_cli_in(dir.path(), &["snapshot", "packs/a.rustpack", "--at", "1"]);
+    assert_eq!(exit_code(&output), 2);
+    assert!(stderr(&output).contains("--format rustreplay"));
+}
+
+#[test]
+fn a_second_conversion_skips_and_never_replaces_another_demo() {
+    let dir = synthetic_dir("pack-again");
+    synthetic_demo(dir.path(), "a.dem");
+    let again = |flags: &[&str]| {
+        let output = convert(dir.path(), &["a.dem"], flags);
+        (exit_code(&output), json_lines(&output), stderr(&output))
+    };
+    std::fs::create_dir(dir.path().join("packs")).expect("folder");
+    assert_eq!(again(&["--contents", "demo"]).1[0]["skipped"], false);
+    assert_eq!(again(&["--contents", "demo"]).1[0]["skipped"], true);
+    // A fuller file replaces the smaller one, but not the other way.
+    assert_eq!(again(&[]).1[0]["skipped"], false);
+    assert_eq!(again(&[]).1[0]["skipped"], true);
+    assert_eq!(again(&["--contents", "demo"]).1[0]["skipped"], true);
+    assert_eq!(again(&["--overwrite"]).1[0]["skipped"], false);
+    let (code, lines, _) = again(&["--contents", "replay"]);
+    assert_eq!((code, &lines[0]["skipped"]), (0, &false.into()));
+    assert!(dir.path().join("packs/a-replay.rustpack").is_file());
+
+    // Another demo with this name: the file may be the only copy of the first.
+    let pack = std::fs::read(dir.path().join("packs/a.rustpack")).expect("pack");
+    write_bytes(
+        dir.path(),
+        "a.dem",
+        &chat_demo(60_000, &[(1_000, "x")]).bytes,
+    );
+    let (code, _, error) = again(&[]);
+    assert_eq!(code, 2);
+    assert!(error.contains("--overwrite"), "{error}");
+    assert_eq!(
+        std::fs::read(dir.path().join("packs/a.rustpack")).expect("pack"),
+        pack
+    );
+    let output = run_cli_in(dir.path(), &["restore", "packs/a.rustpack", "-o", "a.dem"]);
+    assert_eq!(exit_code(&output), 2);
+    assert!(
+        stderr(&output).contains("already exists"),
+        "{}",
+        stderr(&output)
+    );
+}
+
+#[test]
+fn damaged_files_and_a_failed_demo_do_not_stop_the_others() {
+    let dir = synthetic_dir("pack-damage");
+    synthetic_demo(dir.path(), "a.dem");
+    synthetic_demo(dir.path(), "c.dem");
+    write_bytes(dir.path(), "list.txt", b"a.dem\nmissing.dem\nc.dem\n");
+    let output = convert(dir.path(), &["--input-list", "list.txt"], &[]);
+    assert_eq!(exit_code(&output), 2);
+    assert!(stderr(&output).contains("missing.dem"));
+    assert_eq!(json_lines(&output).len(), 2);
+
+    let pack = dir.path().join("packs/a.rustpack");
+    let mut bytes = std::fs::read(&pack).expect("pack");
+    bytes[40] ^= 1;
+    std::fs::write(&pack, &bytes).expect("write");
+    std::fs::write(dir.path().join("packs/b.rustpack"), &bytes[..90]).expect("write");
+    let output = run_cli_in(dir.path(), &["verify", "packs/*.rustpack"]);
+    assert_eq!(exit_code(&output), 2);
+    let errors = stderr(&output);
+    assert!(errors.contains("does not match its checksum"), "{errors}");
+    assert!(errors.contains("the file is incomplete"), "{errors}");
+    assert_eq!(json_lines(&output).len(), 1);
+}
+
+#[test]
+fn a_rust_folder_supplies_the_demo() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let client = dir.path().join("Rust");
+    std::fs::create_dir_all(client.join("Demos")).expect("demo folder");
+    std::fs::create_dir_all(client.join("Bundles")).expect("bundle folder");
+    std::fs::write(client.join("RustClient.exe"), b"").expect("client");
+    std::fs::write(client.join("Demos").join("broken.dem"), b"x").expect("demo");
+    let inside = client.join("Demos");
+    let inside = inside.to_str().expect("path text");
+
+    let output = run_cli(&["assets", "client", inside]);
+    assert_eq!(exit_code(&output), 0, "{}", stderr(&output));
+    let line: serde_json::Value = serde_json::from_str(&stdout(&output)).expect("one JSON line");
+    assert_eq!(line["assets"], "unityBundles");
+    assert_eq!(line["maps"], serde_json::Value::Null);
+
+    let map = |name| {
+        run_cli_in(
+            dir.path(),
+            &["map", name, "--cache-dir", "c", "--rust-dir", inside],
+        )
+    };
+    let (found, missing) = (stderr(&map("broken.dem")), stderr(&map("other.dem")));
+    assert!(!found.contains("not found"), "{found}");
+    assert_ne!(found, missing);
+
+    let nowhere = run_cli(&[
+        "assets",
+        "client",
+        dir.path().join("none").to_str().expect("path"),
+    ]);
+    assert_eq!(exit_code(&nowhere), 2);
 }

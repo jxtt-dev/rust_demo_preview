@@ -4,18 +4,24 @@
 //! turns them into a color surface, a height mesh, and decor placements. See
 //! `docs/map-format.md` for the accepted subset of the file format.
 
+mod approx;
 mod bake;
 mod decor;
 mod map_file;
+mod map_identity;
 mod map_key;
 mod palette;
 mod png;
 mod surface;
 
 pub use crate::contract::{DecorPlacement, TerrainMetadata};
+pub use approx::{
+    APPROXIMATE_TERRAIN_MARK, GroundSurvey, approximate_map, approximate_map_from_bytes,
+};
 pub use bake::prepare;
 pub use decor::{decor_prefab_ids, is_decor_prefab};
 pub use map_file::MapError;
+pub use map_identity::{MapIdentity, read_map_identity};
 pub use map_key::map_key;
 
 use std::sync::Arc;

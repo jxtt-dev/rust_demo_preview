@@ -2,8 +2,9 @@
 // follow, and log exports (DOM/scene injected). The clock and shortcut rules
 // live in playback.ts and shortcuts.ts.
 import { formatMs, type TimeMode, type DownloadHost } from '../utils.ts';
+import type { ReplayInput } from '../replay/source.ts';
 import type { ReplayClientEvent } from '../replay/replayClient.ts';
-import type { AdvanceDelta, DecorPlacement, Manifest, PlayerCatalog, Snapshot, TerrainData } from '../replay/types.ts';
+import type { AdvanceDelta, DecorPlacement, EarlyEntity, EntityLook, Manifest, PlayerCatalog, Snapshot, TerrainData } from '../replay/types.ts';
 import type { EntityVisual, SceneWarning } from '../scene/worldObjects.ts';
 import { LogExport, type ExportWorker } from '../replay/logExport.ts';
 import { DEFAULT_SPEED, PlaybackState, SPEED_PRESETS, type Phase } from './playback.ts';
@@ -30,7 +31,7 @@ export interface PlaybackClient {
   readonly gate: { readonly generation: number };
   subscribe(listener: (event: ReplayClientEvent) => void): () => void;
   setTimingEnabled(enabled: boolean): void;
-  open(file: Blob): void;
+  open(file: ReplayInput): void;
   seek(tMs: number): void;
   advance(tMs: number, afterSeq: number, speed?: number): void;
   cancelPending(): void;
@@ -72,12 +73,16 @@ export interface SceneSurface {
   readonly entities: readonly EntityVisual[];
   readonly warnings: readonly SceneWarning[];
   setTerrain(data: TerrainData | null): Promise<void>;
+  expectTerrain(): void;
   setDecor(placements: readonly DecorPlacement[] | null): void;
+  prepareModels(looks: readonly EntityLook[]): void;
+  addEarlyBases(rows: readonly EarlyEntity[]): void;
   reset(): void;
   update(dtSeconds: number): void;
   dispose(): void;
   setSnapshot(snapshot: Snapshot): void;
-  applyDelta(delta: AdvanceDelta): void;
+  applyDelta(delta: AdvanceDelta, poseMs?: number): void;
+  movePoses(poseMs: number): void;
   setSelection(entity: string | null): void;
   getEntityVisual(entity: string): EntityVisual | undefined;
 }
@@ -97,6 +102,14 @@ export interface ViewerControllerDeps {
   /** Start playback automatically when the replay is ready. */
   benchmarkAutoplay?: boolean;
 }
+
+/** The drawn movements are this far behind the clock (ms), so that the state for a
+ * frame is already there. The delay follows the slowest replies: it grows when a
+ * state is late, and shrinks slowly when all come in time. */
+const MIN_POSE_LAG_MS = 30, MAX_POSE_LAG_MS = 200;
+/** Change of the delay per millisecond. The picture runs at most this much slower
+ * or faster while the delay changes. */
+const LAG_GROWTH = 0.15, LAG_DECAY = 0.01;
 
 function formatWarning(warning: SceneWarning): string {
   return `${warning.code}: ${warning.message}${warning.count && warning.count > 1 ? ` (${warning.count})` : ''}`;
@@ -120,8 +133,13 @@ export class ViewerController {
   /** Client generation at the last request, re-verified around awaits. */
   private gateGeneration = 0;
   private session = 0;
-  private fileBlob: File | undefined;
+  private fileBlob: ReplayInput | undefined;
+  /** Terrain changes run one after another, in the order of their arrival. */
+  private terrainReady: Promise<void> = Promise.resolve();
   private readonly stage = new SnapshotStage();
+  private poseMs = 0;
+  private poseLagMs = MIN_POSE_LAG_MS;
+  private poseReal = 0;
   private presentationPending = false;
   private forcePresentation = false;
   /** Entity key last pushed to the scene; the store is the selection source. */
@@ -163,7 +181,7 @@ export class ViewerController {
 
   // ---------------------- file lifecycle ----------------------
 
-  openFile(file: File): void {
+  openFile(file: ReplayInput): void {
     this.stopClient();
     this.log.invalidate();
     this.scene.reset();
@@ -366,7 +384,30 @@ export class ViewerController {
       case 'ready': void this.onReady(event, currentSession); return;
       case 'snapshot':
       case 'advance': this.onPlaybackReply(event); return;
+      case 'looks': this.scene.prepareModels(event.looks); return;
+      case 'early-bases': this.scene.addEarlyBases(event.rows); return;
+      case 'terrain': void this.onLateTerrain(event, currentSession); return;
+      case 'details':
+        this.view.setManifest(event.manifest, this.fileBlob?.name);
+        this.view.setPlayers(event.players);
+        return;
     }
+  }
+
+  /** Show the terrain of a live demo, which plays without it until then. */
+  private async onLateTerrain(event: Extract<ReplayClientEvent, { type: 'terrain' }>, currentSession: number): Promise<void> {
+    try {
+      await this.applyTerrain(event.terrain, currentSession);
+      if (currentSession === this.session) this.scene.setDecor(event.decor);
+    } catch (error) {
+      if (currentSession === this.session) this.view.setLogStatus(`Terrain could not load: ${String(error)}`);
+    }
+  }
+
+  private applyTerrain(terrain: TerrainData | null, currentSession: number): Promise<void> {
+    const applied = this.terrainReady.then(() => currentSession === this.session ? this.scene.setTerrain(terrain) : undefined);
+    this.terrainReady = applied.catch(() => undefined);
+    return applied;
   }
 
   private async onReady(event: Extract<ReplayClientEvent, { type: 'ready' }>, currentSession: number): Promise<void> {
@@ -376,13 +417,16 @@ export class ViewerController {
     this.state.duration = event.manifest.durationMs;
     this.view.setManifest(event.manifest, this.fileBlob?.name);
     this.view.setPlayers(event.players);
+    // A log export reads the open session instead of sending the demo again.
+    if (event.session !== undefined && this.fileBlob) this.fileBlob = { name: this.fileBlob.name, session: event.session };
     try {
-      await this.scene.setTerrain(event.terrain);
+      await this.applyTerrain(event.terrain, currentSession);
     } catch (error) {
       if (currentSession === this.session) this.fail(`Terrain could not load: ${String(error)}`);
       return;
     }
     if (currentSession !== this.session || this.client?.gate.generation !== this.gateGeneration) return;
+    if (event.session !== undefined && event.terrain === null && event.manifest.terrain !== null) this.scene.expectTerrain();
     this.scene.setDecor(event.manifest.decor);
     this.stage.applyFull(event.snapshot);
     this.state.settle();
@@ -460,16 +504,41 @@ export class ViewerController {
     this.forcePresentation ||= force;
   }
 
+  /** Time of the drawn movements. It follows the clock of this frame and not the
+   * worker replies, which come at uneven times. */
+  private poseTime(now: number, stateMs: number): number {
+    const elapsed = Math.max(0, Math.min(now - this.poseReal, MAX_POSE_LAG_MS));
+    this.poseReal = now;
+    if (!this.state.playing || this.state.phase !== 'playing') return stateMs;
+    const clock = this.state.clockPosition(now), late = Math.min((clock - stateMs) / this.state.speed, MAX_POSE_LAG_MS);
+    if (late > this.poseLagMs) this.poseLagMs = Math.min(late, this.poseLagMs + elapsed * LAG_GROWTH);
+    else this.poseLagMs = Math.max(late, MIN_POSE_LAG_MS, this.poseLagMs - elapsed * LAG_DECAY);
+    const behind = clock - this.poseLagMs * this.state.speed;
+    return Math.min(stateMs, Math.max(behind, this.poseMs));
+  }
+
   /** Merge every received change before drawing. */
   private flushPresentation(now: number): void {
-    if (!this.presentationPending) return;
+    if (!this.presentationPending) {
+      if (!this.snapshot) return;
+      const poseMs = this.poseTime(now, this.snapshot.tMs);
+      if (poseMs !== this.poseMs) this.scene.movePoses(poseMs);
+      this.poseMs = poseMs;
+      return;
+    }
     const force = this.forcePresentation;
     this.presentationPending = this.forcePresentation = false;
     const snapshot = this.snapshot;
     if (!snapshot) return;
     const update = this.stage.takeSceneUpdate();
-    if (update?.kind === 'full') this.scene.setSnapshot(update.snapshot);
-    else if (update) this.scene.applyDelta(update.delta);
+    if (update?.kind === 'full') {
+      this.poseMs = snapshot.tMs;
+      this.scene.setSnapshot(update.snapshot);
+    } else {
+      this.poseMs = this.poseTime(now, snapshot.tMs);
+      if (update) this.scene.applyDelta(update.delta, this.poseMs);
+      else this.scene.movePoses(this.poseMs);
+    }
     if (force || now - this.lastUI >= UI_REFRESH_MS) {
       this.view.show(update?.kind === 'full' ? update.snapshot : { ...snapshot, entities: this.stage.entityList() }, this.state.duration);
       this.lastUI = now;

@@ -138,13 +138,18 @@ class FakeScene implements SceneSurface {
   terrainCalls = 0;
   visuals: Map<string, { position: Vec3 | null }> = new Map();
   async setTerrain(): Promise<void> { this.terrainCalls++; }
+  expectTerrain(): void { this.terrainExpected++; }
+  terrainExpected = 0;
   decorCalls: Array<readonly DecorPlacement[] | null> = [];
   setDecor(placements: readonly DecorPlacement[] | null): void { this.decorCalls.push(placements); }
+  prepareModels(): void {}
+  addEarlyBases(): void {}
   reset(): void {}
   update(): void {}
   dispose(): void {}
   setSnapshot(value: Snapshot): void { this.setSnapshots.push(value); }
   applyDelta(value: AdvanceDelta): void { this.deltas.push(value); }
+  movePoses(): void {}
   setSelection(entity: string | null): void { this.selection = entity; }
   getEntityVisual(entity: string): EntityVisual | undefined {
     const visual = this.visuals.get(entity);
@@ -298,6 +303,19 @@ test('openFile drives loading → ready and applies the frozen snapshot', async 
   assert.equal(env.scene.terrainCalls, 1);
   assert.equal(env.view.manifests.length, 1);
   assert.equal(env.view.players.length, 1);
+});
+
+test('a live demo that is still loading its map tells the scene', async () => {
+  for (const [terrain, session, expected] of [[{}, 'a', 1], [null, 'a', 0], [{}, undefined, 0]] as const) {
+    const env = makeEnv();
+    env.controller.openFile(new File(['x'], 'demo.dem'));
+    env.clientFactory.clients[0].emit({
+      type: 'ready', manifest: { ...manifest, terrain } as Manifest, terrain: null, snapshot: snapshot(0, [row('1:0', 1)]),
+      players: { players: [] }, ...(session === undefined ? {} : { session }),
+    });
+    await tick();
+    assert.equal(env.scene.terrainExpected, expected);
+  }
 });
 
 test('an in-flight advance completes after pause and lands both cursors', async () => {

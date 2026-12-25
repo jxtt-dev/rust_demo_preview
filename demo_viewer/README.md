@@ -1,6 +1,9 @@
 # Rust Demo Preview Viewer
 
-The viewer opens `.rustreplay` archives produced by the parser. React owns the
+The viewer opens `.rustpack` files
+([docs/rustpack-format.md](../docs/rustpack-format.md)), `.rustreplay` archives,
+and `.dem` recordings that the launcher decodes while they play
+([docs/live-playback.md](../docs/live-playback.md)). React owns the
 interface. Three.js owns the scene and GPU resources. Replay decoding runs in a
 worker.
 
@@ -15,6 +18,10 @@ npm run dev
 
 Prepared models and their catalog belong in `public\assets`. These large files
 are not tracked in Git.
+
+The development server cannot decode a `.dem` file. For that, run `npm run build`
+and serve the result with the launcher, or with its `--serve` mode
+([docs/live-playback.md](../docs/live-playback.md#test-server)).
 
 `package.json` uses two TypeScript packages on purpose:
 
@@ -44,7 +51,7 @@ Optional parameters:
 
 | Area | Responsibility |
 | --- | --- |
-| `src\replay` | Archive contract, validation, event reducer, worker client, and log exporter |
+| `src\replay` | Archive contract, validation, live demo reader, event reducer, worker client, and log exporter |
 | `src\scene` | Three.js models, instancing, poses, terrain, labels, camera, and prefab definitions |
 | `src\state` | UI store, playback controller, clock, keyboard shortcuts, and player domain logic |
 | `src\viewTypes.ts` | Shared view-toggle, player-label, render-category, and scene-visual types |
@@ -74,7 +81,11 @@ owner.
   before the next step, so the worker cursor and the displayed cursor stay
   equal. A cancelled seek sends a `cancel` message to the worker.
 - An advance request carries the client cursor (`afterSeq`). When the worker
-  cursor differs, the worker sends a full snapshot instead of a delta.
+  cursor differs, the worker sends the state of a seek instead.
+- A seek reply holds only the rows that differ from the last state that the
+  worker sent. The client therefore applies every reply to its row list
+  (`src\replay\rowMirror.ts`), also a stale one that it does not publish.
+  Unchanged rows keep their object, so the scene can skip them by identity.
 - A new session must reject replies from an old session. A newer seek must reject
   stale replies from an earlier request.
 

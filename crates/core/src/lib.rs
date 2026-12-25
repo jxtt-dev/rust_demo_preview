@@ -8,6 +8,7 @@ mod decode;
 pub mod demo;
 pub mod fsutil;
 pub mod limits;
+pub(crate) mod md5;
 pub mod replay;
 mod state;
 pub mod terrain;
