@@ -12,6 +12,7 @@ use zip::ZipArchive;
 
 use super::super::driver::decode_demo_events;
 use super::super::error::{ArchiveError, QueryError, ReplayError};
+use super::super::pack::{PackFile, is_pack};
 use super::super::players::{PlayerCatalog, recorder_from_client};
 use super::{
     CheckpointShards, ReplayArchive, check_aux_kind, check_checkpoint_entities, check_query_time,
@@ -343,6 +344,13 @@ fn players(
     path: &Path,
     at_ms: Option<u64>,
 ) -> Result<(Vec<PlayerCatalogEntry>, Vec<String>), ReplayError> {
+    if is_pack(path) {
+        let mut entries = PackFile::open(path)?.players()?;
+        if let Some(at) = at_ms {
+            keep_players_at(&mut entries, at);
+        }
+        return Ok((entries, Vec::new()));
+    }
     if is_replay(path)? {
         let archive = ReplayArchive::open(path)?;
         let entries = if let Some(at) = at_ms {
@@ -363,15 +371,17 @@ fn archive_players_at(
     at: u64,
 ) -> Result<Vec<PlayerCatalogEntry>, ReplayError> {
     check_query_time(at, archive.manifest().duration_ms)?;
-    let mut out = Vec::new();
-    for mut entry in archive.players()? {
+    let mut entries = archive.players()?;
+    keep_players_at(&mut entries, at);
+    Ok(entries)
+}
+
+/// Drop everything that was observed after `at`.
+fn keep_players_at(entries: &mut Vec<PlayerCatalogEntry>, at: u64) {
+    for entry in entries.iter_mut() {
         entry.observations.retain(|item| item.t_ms <= at);
-        if entry.observations.is_empty() {
-            continue;
-        }
-        out.push(entry);
     }
-    Ok(out)
+    entries.retain(|entry| !entry.observations.is_empty());
 }
 
 /// Warnings for the records that the decoder skipped.
@@ -436,6 +446,18 @@ pub fn for_each_chat(
     include_endpoint: bool,
     emit: &mut dyn FnMut(&Event),
 ) -> Result<Vec<String>, ReplayError> {
+    if is_pack(path) {
+        let pack = PackFile::open(path)?;
+        let events = pack.chat()?;
+        let duration = pack.duration_ms().unwrap_or_default();
+        let (end, inclusive) = chat_range(duration, from_ms, to_ms, include_endpoint)?;
+        events
+            .iter()
+            .filter(|event| event.t_ms() >= from_ms)
+            .take_while(|event| event.t_ms() < end || (event.t_ms() == end && inclusive))
+            .for_each(emit);
+        return Ok(Vec::new());
+    }
     if is_replay(path)? {
         let archive = ReplayArchive::open(path)?;
         let duration = archive.manifest().duration_ms;

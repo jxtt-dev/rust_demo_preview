@@ -15,12 +15,12 @@ fn build_linked_follower() -> PartialComponents {
         network_id: Supplied::Value(U64Str(20)),
         bone: Supplied::Value(0),
     });
-    parts.equipment = Some(EquipmentComponent {
+    parts.equipment = Some(Box::new(EquipmentComponent {
         mounted_id: Req(Some(U64Str(30))),
         mounted_entity: Req::null(),
         underwear: Req(Some(0)),
         respawn_id: Req::null(),
-    });
+    }));
     parts.io = Some(Box::new(IoComponent {
         inputs: Vec::new(),
         outputs: vec![io_slot(0, 20)],
@@ -30,19 +30,19 @@ fn build_linked_follower() -> PartialComponents {
 
 fn build_seat_vehicle() -> PartialComponents {
     let mut vehicle = network_only(5);
-    vehicle.base_vehicle = Some(BaseVehicleComponent {
+    vehicle.base_vehicle = Some(Box::new(BaseVehicleComponent {
         mount_points: vec![MountPoint {
             index: Req(Some(0)),
             mountable_id: Req(Some(U64Str(60))),
             mountable_entity: Req::null(),
         }],
-    });
+    }));
     vehicle
 }
 
 fn mlrs_parts() -> PartialComponents {
     let mut parts = network_only(9);
-    parts.mlrs = Some(MlrsComponent {
+    parts.mlrs = Some(Box::new(MlrsComponent {
         target_pos: Req::null(),
         cur_hit_pos: Req::null(),
         rocket_storage_id: Req::null(),
@@ -50,13 +50,13 @@ fn mlrs_parts() -> PartialComponents {
         dashboard_storage_id: Req(Some(U64Str(20))),
         dashboard_storage_entity: Req::null(),
         ammo_count: Req::null(),
-    });
+    }));
     parts
 }
 
 fn battering_ram_parts() -> PartialComponents {
     let mut parts = network_only(9);
-    parts.battering_ram = Some(BatteringRamComponent {
+    parts.battering_ram = Some(Box::new(BatteringRamComponent {
         fuel_storage_id: Req::null(),
         fuel_storage_entity: Req::null(),
         head_id: Req(Some(U64Str(20))),
@@ -68,7 +68,7 @@ fn battering_ram_parts() -> PartialComponents {
         fuel_fraction: Req::null(),
         door_angle: Req::null(),
         time: Req::null(),
-    });
+    }));
     parts
 }
 
@@ -94,7 +94,7 @@ fn horse_parts() -> PartialComponents {
 
 fn submarine_parts() -> PartialComponents {
     let mut parts = network_only(9);
-    parts.submarine = Some(SubmarineComponent {
+    parts.submarine = Some(Box::new(SubmarineComponent {
         throttle: Req::null(),
         up_down: Req::null(),
         rudder: Req::null(),
@@ -106,13 +106,13 @@ fn submarine_parts() -> PartialComponents {
         oxygen: Req::null(),
         item_storage_id: Req(Some(U64Str(20))),
         item_storage_entity: Req::null(),
-    });
+    }));
     parts
 }
 
 fn snowmobile_parts() -> PartialComponents {
     let mut parts = network_only(9);
-    parts.snowmobile = Some(SnowmobileComponent {
+    parts.snowmobile = Some(Box::new(SnowmobileComponent {
         steer_input: Req::null(),
         drive_wheel_vel: Req::null(),
         throttle_input: Req::null(),
@@ -122,13 +122,13 @@ fn snowmobile_parts() -> PartialComponents {
         fuel_storage_id: Req(Some(U64Str(20))),
         fuel_storage_entity: Req::null(),
         fuel_fraction: Req::null(),
-    });
+    }));
     parts
 }
 
 fn bike_parts() -> PartialComponents {
     let mut parts = network_only(9);
-    parts.bike = Some(BikeComponent {
+    parts.bike = Some(Box::new(BikeComponent {
         steer_input: Req::null(),
         drive_wheel_vel: Req::null(),
         throttle_input: Req::null(),
@@ -140,20 +140,20 @@ fn bike_parts() -> PartialComponents {
         fuel_fraction: Req::null(),
         sidecar_angle: Req::null(),
         time: Req::null(),
-    });
+    }));
     parts
 }
 
 fn camper_parts() -> PartialComponents {
     let mut parts = network_only(9);
-    parts.camper_module = Some(CamperModuleComponent {
+    parts.camper_module = Some(Box::new(CamperModuleComponent {
         bbq_id: Req::null(),
         bbq_entity: Req::null(),
         locker_id: Req::null(),
         locker_entity: Req::null(),
         storage_id: Req(Some(U64Str(20))),
         storage_entity: Req::null(),
-    });
+    }));
     parts
 }
 
@@ -332,13 +332,13 @@ fn late_target_refreshes_each_indexed_link() {
 #[test]
 fn late_target_refreshes_mount_link_by_index() {
     let mut parts = network_only(5);
-    parts.base_vehicle = Some(BaseVehicleComponent {
+    parts.base_vehicle = Some(Box::new(BaseVehicleComponent {
         mount_points: vec![MountPoint {
             index: Req(Some(3)),
             mountable_id: Req(Some(U64Str(20))),
             mountable_entity: Req::null(),
         }],
-    });
+    }));
     let mut normalizer = Normalizer::new(&test_header(31_000, None));
     let mut sink = CollectSink::default();
     normalizer
@@ -370,13 +370,13 @@ fn late_target_refreshes_mount_link_by_index() {
 #[test]
 fn empty_mount_list_replaces_the_known_links() {
     let mut parts = network_only(5);
-    parts.base_vehicle = Some(BaseVehicleComponent {
+    parts.base_vehicle = Some(Box::new(BaseVehicleComponent {
         mount_points: vec![MountPoint {
             index: Req(Some(0)),
             mountable_id: Req(Some(U64Str(20))),
             mountable_entity: Req::null(),
         }],
-    });
+    }));
     let mut normalizer = Normalizer::new(&test_header(31_000, None));
     let mut sink = CollectSink::default();
     normalizer
@@ -397,9 +397,9 @@ fn empty_mount_list_replaces_the_known_links() {
         "the mount point links the vehicle"
     );
     let replace = PartialComponents {
-        base_vehicle: Some(BaseVehicleComponent {
+        base_vehicle: Some(Box::new(BaseVehicleComponent {
             mount_points: Vec::new(),
-        }),
+        })),
         ..PartialComponents::default()
     };
     normalizer
@@ -429,13 +429,13 @@ fn empty_mount_list_replaces_the_known_links() {
 #[test]
 fn absent_mount_index_never_links() {
     let mut parts = network_only(5);
-    parts.base_vehicle = Some(BaseVehicleComponent {
+    parts.base_vehicle = Some(Box::new(BaseVehicleComponent {
         mount_points: vec![MountPoint {
             index: Req::null(),
             mountable_id: Req(Some(U64Str(20))),
             mountable_entity: Req::null(),
         }],
-    });
+    }));
     let mut normalizer = Normalizer::new(&test_header(31_000, None));
     let mut sink = CollectSink::default();
     normalizer
@@ -534,12 +534,12 @@ fn a_link_raw_change_survives_a_transform_in_the_same_packet() {
         (
             "equipment",
             |raw| PartialComponents {
-                equipment: Some(EquipmentComponent {
+                equipment: Some(Box::new(EquipmentComponent {
                     mounted_id: Req(Some(U64Str(raw))),
                     mounted_entity: Req::null(),
                     underwear: Req(Some(0)),
                     respawn_id: Req::null(),
-                }),
+                })),
                 ..PartialComponents::default()
             },
             |map| {
@@ -564,12 +564,12 @@ fn a_link_raw_change_survives_a_transform_in_the_same_packet() {
         (
             "motor boat",
             |raw| PartialComponents {
-                motor_boat: Some(crate::contract::MotorBoatComponent {
+                motor_boat: Some(Box::new(crate::contract::MotorBoatComponent {
                     storage_id: Req(Some(U64Str(raw))),
                     storage_entity: Req::null(),
                     fuel_storage_id: Req::null(),
                     fuel_storage_entity: Req::null(),
-                }),
+                })),
                 ..PartialComponents::default()
             },
             |map| {
@@ -580,13 +580,13 @@ fn a_link_raw_change_survives_a_transform_in_the_same_packet() {
         (
             "vehicle mount",
             |raw| PartialComponents {
-                base_vehicle: Some(BaseVehicleComponent {
+                base_vehicle: Some(Box::new(BaseVehicleComponent {
                     mount_points: vec![MountPoint {
                         index: Req(Some(0)),
                         mountable_id: Req(Some(U64Str(raw))),
                         mountable_entity: Req::null(),
                     }],
-                }),
+                })),
                 ..PartialComponents::default()
             },
             |map| {
@@ -759,12 +759,12 @@ fn clearing_a_link_component_removes_its_follower_edge() {
     assert_clear_drops_the_edge(io, ComponentName::Io, 50);
 
     let mut equipment = network_only(1);
-    equipment.equipment = Some(EquipmentComponent {
+    equipment.equipment = Some(Box::new(EquipmentComponent {
         mounted_id: Req(Some(U64Str(50))),
         mounted_entity: Req::null(),
         underwear: Req(Some(0)),
         respawn_id: Req::null(),
-    });
+    }));
     assert_clear_drops_the_edge(equipment, ComponentName::Equipment, 50);
 
     let mut parent = network_only(1);

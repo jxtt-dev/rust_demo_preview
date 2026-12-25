@@ -14,6 +14,7 @@ use crate::limits::{MAX_BAKE_SIDE, MAX_LAYER_SIDE, MAX_MESH_RES, MAX_SOURCE_RES,
 
 use super::decor::select_decor;
 use super::map_file::{Layers, MapError, decode_map};
+use super::map_identity::read_map_identity;
 use super::palette::{BIOME_TINTS, SPLAT_COLORS};
 use super::png::png_rgb;
 use super::surface::{ChannelGrid, SurfaceBake, Taps, bake_surface, mix};
@@ -310,7 +311,7 @@ pub(crate) fn bake_terrain(size: u32, mut layers: Layers) -> Result<Terrain, Map
         heights: mesh,
         surface,
         surface_size,
-        warnings: bake_warnings(),
+        warnings: Vec::new(),
     })
 }
 
@@ -325,12 +326,18 @@ fn check_world_size(size: u32, header: &Header) -> Result<(), MapError> {
     Ok(())
 }
 
-/// Bake warnings for facts the decoded map cannot verify.
-///
-/// The manifest reports the header checksum separately, so this list holds only
-/// the map identity facts that the bake cannot check.
-fn bake_warnings() -> Vec<String> {
-    vec!["Map seed and prefab identity cannot be verified from the decoded map fields.".to_owned()]
+/// Warning when nothing proves that a file is the map of the demo.
+fn identity_warning(header: &Header, map_path: &Path) -> Option<String> {
+    let Some(checksum) = header.checksum.as_deref().filter(|text| !text.is_empty()) else {
+        return Some(
+            "The demo has no map checksum, so the map file could not be verified.".to_owned(),
+        );
+    };
+    let proven = read_map_identity(map_path).is_ok_and(|map| map.matches_checksum(checksum));
+    (!proven).then(|| {
+        "The map file does not match the map checksum in the demo, so the terrain can be wrong."
+            .to_owned()
+    })
 }
 
 /// Decode one local map, then bake matching replay terrain and decor.
@@ -339,9 +346,14 @@ fn bake_warnings() -> Vec<String> {
 ///
 /// Returns [`MapError`] on unreadable map bytes, size mismatch, or bake failure.
 pub fn prepare(header: &Header, map_path: &Path) -> Result<PreparedMap, MapError> {
-    let data = decode_map(map_path)?;
+    let (data, warning) = rayon::join(
+        || decode_map(map_path),
+        || identity_warning(header, map_path),
+    );
+    let data = data?;
     check_world_size(data.size, header)?;
     let mut terrain = bake_terrain(data.size, data.layers)?;
+    terrain.warnings.extend(warning);
     let decor = select_decor(&data.placements, &mut terrain.warnings);
     Ok(PreparedMap {
         terrain: Arc::new(terrain),

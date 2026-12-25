@@ -186,10 +186,10 @@ fn a_name_only_player_spawns_with_a_null_id_and_binds_later() {
     let mut normalizer = Normalizer::new(&test_header(31_000, Some(steam)));
     let mut sink = CollectSink::default();
     let mut named = network_only(42);
-    named.player = Some(PlayerComponent {
+    named.player = Some(Box::new(PlayerComponent {
         steam_id: Req::null(),
         name: Req(Some("Nameless".to_owned())),
-    });
+    }));
     normalizer
         .observe(entity_observation(0, 1, named), &mut sink)
         .expect("name-only spawn");
@@ -202,10 +202,10 @@ fn a_name_only_player_spawns_with_a_null_id_and_binds_later() {
     assert_eq!(player.steam_id.0, None, "the identity is pending");
     assert_eq!(player.name.0.as_deref(), Some("Nameless"));
     let identified = PartialComponents {
-        player: Some(PlayerComponent {
+        player: Some(Box::new(PlayerComponent {
             steam_id: Req(Some(SteamId(steam))),
             name: Req::null(),
-        }),
+        })),
         ..PartialComponents::default()
     };
     normalizer
@@ -297,23 +297,23 @@ fn player_clear_unbinds_recorder() {
 
 fn known_player(steam: u64) -> PartialComponents {
     PartialComponents {
-        player: Some(PlayerComponent {
+        player: Some(Box::new(PlayerComponent {
             steam_id: Req(Some(SteamId(steam))),
             name: Req(Some("Known".to_owned())),
-        }),
-        affiliation: Some(AffiliationComponent {
+        })),
+        affiliation: Some(Box::new(AffiliationComponent {
             clan_id: Req(Some(crate::contract::I64Str(77))),
             team_id: Req(Some(U64Str(3))),
-        }),
+        })),
         held_item: Some(crate::contract::HeldItemComponent {
             item_uid: Req(Some(crate::contract::ItemUid(500))),
         }),
-        equipment: Some(EquipmentComponent {
+        equipment: Some(Box::new(EquipmentComponent {
             mounted_id: Req::null(),
             mounted_entity: Req::null(),
             underwear: Req(Some(2)),
             respawn_id: Req::null(),
-        }),
+        })),
         ..network_only(42)
     }
 }
@@ -321,23 +321,23 @@ fn known_player(steam: u64) -> PartialComponents {
 /// A `BasePlayer` packet that omits every identity scalar.
 fn empty_identity() -> PartialComponents {
     PartialComponents {
-        player: Some(PlayerComponent {
+        player: Some(Box::new(PlayerComponent {
             steam_id: Req::null(),
             name: Req::null(),
-        }),
-        affiliation: Some(AffiliationComponent {
+        })),
+        affiliation: Some(Box::new(AffiliationComponent {
             clan_id: Req::null(),
             team_id: Req::null(),
-        }),
+        })),
         held_item: Some(crate::contract::HeldItemComponent {
             item_uid: Req::null(),
         }),
-        equipment: Some(EquipmentComponent {
+        equipment: Some(Box::new(EquipmentComponent {
             mounted_id: Req::null(),
             mounted_entity: Req::null(),
             underwear: Req::null(),
             respawn_id: Req::null(),
-        }),
+        })),
         ..PartialComponents::default()
     }
 }
@@ -544,4 +544,80 @@ fn an_entity_packet_does_not_clear_a_position_transform() {
         .0
         .expect("position");
     assert_eq!(position[0].expect("known x").get(), 1.0);
+}
+
+/// A player that carries the given containers, as an entity packet has them.
+fn player_with_containers(steam: u64, main: bool) -> PartialComponents {
+    let container = |uid: u64| crate::contract::Container {
+        uid: Req(Some(U64Str(steam * 10 + uid))),
+        slots: Req(Some(6)),
+        items: Vec::new(),
+    };
+    let mut parts = player_parts(steam, "Rec");
+    parts.inventory = Some(Box::new(crate::decode::PartialInventory {
+        main: main.then(|| container(1)),
+        belt: Some(container(2)),
+        wear: Some(container(3)),
+    }));
+    parts
+}
+
+fn tick_at(t_ms: u64) -> crate::decode::Observation {
+    tick_observation(
+        t_ms,
+        TickPayload {
+            position: Some([finite_f32(5.0), F32::ZERO, F32::ZERO].map(Some)),
+            model_state: None,
+            parent: None,
+        },
+    )
+}
+
+#[test]
+fn own_main_inventory_names_the_recorder_and_the_first_stays() {
+    let mut normalizer = Normalizer::new(&test_header(31_000, None));
+    let mut sink = CollectSink::default();
+    // Belt and wear alone are what a client sees of other players.
+    normalizer
+        .observe(
+            entity_observation(0, 1, player_with_containers(5, false)),
+            &mut sink,
+        )
+        .expect("other player");
+    normalizer.observe(tick_at(1), &mut sink).expect("tick");
+    assert_eq!(normalizer.recorder.bound(), None);
+    let kinds: Vec<_> = normalizer.coverage_gaps().iter().map(|g| g.kind).collect();
+    assert_eq!(kinds, [crate::contract::CoverageGapKind::TickParent]);
+
+    normalizer
+        .observe(
+            entity_observation(2, 2, player_with_containers(7, true)),
+            &mut sink,
+        )
+        .expect("recorder");
+    assert_eq!(normalizer.recorder.bound(), Some(2));
+    normalizer
+        .observe(
+            entity_observation(3, 3, player_with_containers(9, true)),
+            &mut sink,
+        )
+        .expect("second candidate");
+    assert_eq!(
+        normalizer.recorder.bound(),
+        Some(2),
+        "the first identity stays"
+    );
+}
+
+#[test]
+fn header_identity_is_not_replaced_by_an_inventory() {
+    let mut normalizer = Normalizer::new(&test_header(31_000, Some(5)));
+    let mut sink = CollectSink::default();
+    normalizer
+        .observe(
+            entity_observation(0, 2, player_with_containers(7, true)),
+            &mut sink,
+        )
+        .expect("other inventory");
+    assert_eq!(normalizer.recorder.bound(), None);
 }

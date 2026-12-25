@@ -134,7 +134,7 @@ pub(super) fn merge_partial_metabolism(
                 push_clear(old, clear, ComponentName::Metabolism);
                 return;
             }
-            replacements.metabolism = Some(merged);
+            replacements.metabolism = Some(Box::new(merged));
         }};
     }
     merge_metabolism!(
@@ -448,10 +448,10 @@ mod tests {
     #[test]
     fn metabolism_replaces_known_values_and_clears_all_null() {
         let old = ComponentMap {
-            metabolism: Some(crate::contract::MetabolismComponent {
+            metabolism: Some(Box::new(crate::contract::MetabolismComponent {
                 health: Req(Some(finite(50.0))),
                 ..null_metabolism()
-            }),
+            })),
             ..Default::default()
         };
         let update = PartialMetabolism {
@@ -559,10 +559,10 @@ mod tests {
                 velocity: Req::null(),
                 ladder_type: Req::null(),
             }),
-            player: Some(crate::contract::PlayerComponent {
+            player: Some(Box::new(crate::contract::PlayerComponent {
                 steam_id: Req::null(),
                 name: Req(Some("Bob".to_owned())),
-            }),
+            })),
             ..Default::default()
         };
         clear_partial(&mut entry, ComponentName::ModelState);

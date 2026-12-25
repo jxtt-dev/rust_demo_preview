@@ -7,7 +7,9 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::classify::{PrefabKind, RenderCategory};
+use super::PrefabFile;
+use super::classify::{PrefabKind, RenderCategory, prefab_kind, render_category};
+use crate::pins::{GRADES, SKINS};
 
 /// Maximum size of `catalog.json`, the same limit that the viewer uses.
 pub(super) const MAX_CATALOG_BYTES: u64 = 4 * 1024 * 1024;
@@ -133,6 +135,43 @@ pub(crate) struct Catalog {
     pub(crate) bindings: BTreeMap<String, Binding>,
     /// Visual prefabs keyed by prefab id.
     pub(crate) prefabs: BTreeMap<String, VisualPrefab>,
+}
+
+/// Grade number to model name token.
+pub(super) fn grade_tokens() -> BTreeMap<String, String> {
+    GRADES
+        .iter()
+        .map(|(grade, token)| (grade.to_string(), (*token).to_owned()))
+        .collect()
+}
+
+/// Skin id to model name token.
+pub(super) fn skin_tokens() -> BTreeMap<String, String> {
+    SKINS
+        .iter()
+        .map(|(skin, token)| ((*skin).to_owned(), (*token).to_owned()))
+        .collect()
+}
+
+/// What the viewer knows about every prefab, by prefab id.
+pub(super) fn visual_prefabs(metadata: &PrefabFile) -> BTreeMap<String, VisualPrefab> {
+    metadata
+        .prefabs
+        .iter()
+        .map(|(id, prefab)| {
+            let visual = VisualPrefab {
+                name: prefab.name.clone(),
+                path: prefab.path.clone(),
+                category: render_category(&prefab.name, &prefab.path, &prefab.components),
+                kind: prefab_kind(
+                    id.parse().unwrap_or_default(),
+                    &prefab.path,
+                    &prefab.components,
+                ),
+            };
+            (id.clone(), visual)
+        })
+        .collect()
 }
 
 /// Source repository recorded in the catalog.

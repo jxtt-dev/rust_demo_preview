@@ -25,6 +25,8 @@ impl ArchiveWriter {
             self.stage(entry)?;
         }
         self.flush_compressed()?;
+        // The cache is only needed between checkpoints.
+        self.checkpoint_cache = super::CheckpointCache::default();
         let mut manifest = build_manifest(
             &request.header,
             request.input_bytes,

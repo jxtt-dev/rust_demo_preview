@@ -16,7 +16,7 @@ pub(crate) use frame::{PREFIX_LEN, read_demo_bytes};
 pub use header::Header;
 #[cfg(test)]
 pub(crate) use header::parse_header;
-pub(crate) use scan::{RecordSlice, scan_demo_bytes};
+pub(crate) use scan::{DemoScanner, RecordSlice, scan_demo_bytes};
 pub use stream::read_header;
 pub(crate) use stream::{DemoReader, RecordRef};
 

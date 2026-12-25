@@ -1,6 +1,6 @@
 //! Demo folder scan for the launcher tables.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use serde_json::{Value, json};
@@ -34,7 +34,7 @@ pub(crate) fn scan_demos(folder: &Path) -> Result<Vec<Value>, String> {
     let mut demos = Vec::new();
     for entry in entries {
         let entry = entry.map_err(read_error)?;
-        if let Some(demo) = demo_entry(&entry.path()) {
+        if let Some(demo) = demo_entry(&entry.path(), "dem") {
             demos.push(demo);
         }
     }
@@ -46,13 +46,30 @@ pub(crate) fn scan_demos(folder: &Path) -> Result<Vec<Value>, String> {
     Ok(demos.iter().map(DemoEntry::json).collect())
 }
 
-/// Build one row when `path` is a demo file with readable metadata.
+/// Demo or pack file in `folder` whose name is exactly `name`.
+///
+/// The name is only compared with the folder listing, so it cannot reach a
+/// file elsewhere, whatever it holds.
+pub(crate) fn find_demo(folder: &Path, name: &str) -> Option<PathBuf> {
+    std::fs::read_dir(folder)
+        .ok()?
+        .filter_map(Result::ok)
+        .find(|entry| entry.file_name() == name)
+        .map(|entry| entry.path())
+        .filter(|path| {
+            ["dem", "rustpack"]
+                .iter()
+                .any(|kind| demo_entry(path, kind).is_some())
+        })
+}
+
+/// Build one row when `path` is a file with this extension and readable metadata.
 ///
 /// A name that is not UTF-8 cannot cross the RPC as a demo name, and the CLI
 /// rejects it, so the table leaves such a file out.
-fn demo_entry(path: &Path) -> Option<DemoEntry> {
+fn demo_entry(path: &Path, kind: &str) -> Option<DemoEntry> {
     let extension = path.extension()?;
-    if !extension.eq_ignore_ascii_case("dem") {
+    if !extension.eq_ignore_ascii_case(kind) {
         return None;
     }
     let metadata = std::fs::metadata(path).ok()?;

@@ -4,7 +4,7 @@
 //! the `--cli` flag that makes the launcher forward the line to the CLI.
 
 use std::ffi::OsString;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use demo_parser_core::limits::MAX_DURATION_MS;
 use demo_parser_core::time::{format_seconds_label, parse_seconds};
@@ -26,9 +26,11 @@ pub(crate) fn cli_command(exe: &Path, cli_args: &[OsString]) -> Vec<OsString> {
 pub(crate) fn export_batch_args(
     demos: &[std::path::PathBuf],
     output_dir: &Path,
-    maps_dir: &Path,
+    maps_cache: &Path,
+    maps_dirs: &[PathBuf],
+    keep_maps: bool,
 ) -> Vec<OsString> {
-    let mut args = Vec::with_capacity(demos.len() + 10);
+    let mut args = Vec::with_capacity(demos.len() + 13);
     args.push(OsString::from("export"));
     for demo in demos {
         args.push(demo.as_os_str().to_os_string());
@@ -36,8 +38,26 @@ pub(crate) fn export_batch_args(
     args.push(OsString::from("-o"));
     args.push(output_dir.as_os_str().to_os_string());
     args.push(OsString::from("--cache-dir"));
-    args.push(maps_dir.as_os_str().to_os_string());
+    args.push(maps_cache.as_os_str().to_os_string());
+    for dir in maps_dirs {
+        args.push(OsString::from("--maps-dir"));
+        args.push(dir.as_os_str().to_os_string());
+    }
+    args.push(OsString::from(format!("--keep-maps={keep_maps}")));
     args.push(OsString::from("--allow-download"));
+    args.push(OsString::from("-v"));
+    args.push(OsString::from("--progress"));
+    args.push(OsString::from("json"));
+    args
+}
+
+/// Build args that restore the demo of one rustpack file.
+#[must_use]
+pub(crate) fn restore_args(pack: &Path, demo_dir: &Path) -> Vec<OsString> {
+    let mut args = vec![OsString::from("restore")];
+    args.push(pack.as_os_str().to_os_string());
+    args.push(OsString::from("-o"));
+    args.push(demo_dir.as_os_str().to_os_string());
     args.push(OsString::from("-v"));
     args.push(OsString::from("--progress"));
     args.push(OsString::from("json"));
@@ -303,6 +323,8 @@ mod tests {
                 &[PathBuf::from(demo), PathBuf::from("C:/demos/b.dem")],
                 output,
                 maps,
+                &[PathBuf::from("D:/my maps"), PathBuf::from("C:/Rust/maps")],
+                false,
             ),
             players_args(demo, output),
             chat_args(demo, output),

@@ -5,15 +5,19 @@
 const POLL_FAST_MS = 150;
 const POLL_IDLE_MS = 250;
 const MAX_LOG_CHARS = 200000;
+/* Folder fields; the names are also the kinds of the browse dialog. */
+const FOLDERS = ["rust", "demo", "output", "maps"];
 
 const state = {
   tab: "export",
   demos: [],
+  packs: [],
   tasks: [],
   sortKey: "name",
   sortDir: 1,
   selected: new Set(),
   extractKind: "chat",
+  contents: "full",
   trimStart: "",
   trimEnd: "",
   trimStyle: "synthetic",
@@ -22,6 +26,9 @@ const state = {
   fetchActive: false,
   assetsChecking: false,
   assetsOk: null,
+  localModels: false,
+  mapsChecking: false,
+  mapStatus: {},
   activeLog: null,
   maxDemos: 0,
   viewerPending: false,
@@ -58,8 +65,11 @@ window.__launcherCloseRequested = () => {
 const bridge = {
   get_initial_state: () => call("get_initial_state"),
   browse_folder: (kind, currentPath) => call("browse_folder", { kind, current_path: currentPath }),
-  set_folders: (demoDir, outputDir) => call("set_folders", { demo_dir: demoDir, output_dir: outputDir }),
-  start_export: (demoNames) => call("start_export", { demo_names: demoNames }),
+  set_folders: (rustDir, demoDir, outputDir, mapsDir) => call("set_folders", { rust_dir: rustDir, demo_dir: demoDir, output_dir: outputDir, maps_dir: mapsDir }),
+  set_keep_maps: (keep) => call("set_keep_maps", { keep }),
+  list_files: () => call("list_files"),
+  start_export: (demoNames, contents) => call("start_export", { demo_names: demoNames, contents }),
+  restore_pack: (name) => call("restore_pack", { name }),
   start_extract: (demoNames, extractKind) => call("start_extract", { demo_names: demoNames, extract_kind: extractKind }),
   start_trim: (demoName, startSec, endSec, style) => call("start_trim", { demo_name: demoName, start_sec: startSec, end_sec: endSec, style }),
   stop_run: () => call("stop_run"),
@@ -69,6 +79,7 @@ const bridge = {
   fetch_assets: () => call("fetch_assets"),
   toggle_viewer: (portStr) => call("toggle_viewer", { port_str: portStr }),
   open_browser: () => call("open_browser"),
+  watch_demo: (demoName, portStr) => call("watch_demo", { demo_name: demoName, port_str: portStr }),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -95,6 +106,7 @@ function ok(reply) {
 }
 
 function maxSelected() {
+  if (state.tab === "export") return Infinity;
   return state.tab === "trim" ? 1 : state.maxDemos;
 }
 
@@ -119,6 +131,20 @@ function sortedDemos() {
     if (bv == null) return -1;
     return (av - bv) * state.sortDir;
   });
+}
+
+/* Fill the map cell of one demo row from the last known status. */
+function fillMapCell(cell, name) {
+  const map = state.mapStatus[name];
+  cell.className = "col-map" + (map ? ` map-${map.state}` : "");
+  cell.textContent = map ? map.text : state.mapsChecking ? "Checking..." : "--";
+  cell.title = map ? map.detail : "";
+}
+
+function renderMapCells() {
+  for (const cell of document.querySelectorAll("#demo-tbody td[data-map-of]")) {
+    fillMapCell(cell, cell.dataset.mapOf);
+  }
 }
 
 function focusedDemoName(tbody) {
@@ -159,7 +185,22 @@ function renderTable() {
     const tdS = document.createElement("td");
     tdS.className = "col-size";
     tdS.textContent = fmtSize(d.size_bytes);
-    tr.append(tdC, tdN, tdD, tdS);
+    const tdW = document.createElement("td");
+    const watch = document.createElement("button");
+    watch.className = "btn btn-sm";
+    watch.textContent = "Watch";
+    watch.disabled = !canUseViewer();
+    watch.dataset.watch = "";
+    watch.setAttribute("aria-label", `Watch ${d.name} in the browser`);
+    watch.addEventListener("click", (e) => {
+      e.stopPropagation();
+      watchDemo(d.name);
+    });
+    tdW.appendChild(watch);
+    const tdM = document.createElement("td");
+    tdM.dataset.mapOf = d.name;
+    fillMapCell(tdM, d.name);
+    tr.append(tdC, tdN, tdD, tdS, tdM, tdW);
     if (!disabledRow) {
       tr.addEventListener("click", () => toggleSelect(d.name, !state.selected.has(d.name)));
     }
@@ -170,7 +211,7 @@ function renderTable() {
       .find((cb) => cb.dataset.demoName === focusedName);
     if (next) next.focus();
   }
-  $("demo-table-summary").textContent = `DEMO FILES (${state.selected.size}/${max} selected)`;
+  $("demo-table-summary").textContent = `DEMO FILES (${state.selected.size}${max === Infinity ? "" : `/${max}`} selected)`;
   document.querySelectorAll("#demo-table thead th[data-sort]").forEach((th) => {
     const base = th.textContent.replace(/ [▲▼]$/, "");
     const active = th.dataset.sort === state.sortKey;
@@ -183,12 +224,110 @@ function renderTable() {
   updateButtons();
 }
 
+/* Converted files of the output folder. */
+function renderPacks() {
+  const tbody = $("pack-tbody");
+  tbody.innerHTML = "";
+  const button = (text, name, action) => {
+    const td = document.createElement("td");
+    const b = document.createElement("button");
+    b.className = "btn btn-sm";
+    b.textContent = text;
+    b.setAttribute("aria-label", `${text} ${name}`);
+    b.addEventListener("click", action);
+    td.appendChild(b);
+    return [td, b];
+  };
+  for (const p of state.packs) {
+    const cell = (text, className = "") => {
+      const td = document.createElement("td");
+      td.textContent = text;
+      td.title = p.problem || text;
+      td.className = className;
+      return td;
+    };
+    const tr = document.createElement("tr");
+    const larger = p.demo_bytes != null && p.size_bytes > p.demo_bytes;
+    const original = p.problem ? "Cannot be read" : p.demo_bytes == null ? "Not included" : fmtSize(p.demo_bytes);
+    const originalCell = cell(original, p.problem ? "col-size map-error" : "col-size");
+    const sizeCell = cell(fmtSize(p.size_bytes), "col-size");
+    if (larger) sizeCell.title = "Larger than the demo: the terrain of the replay takes more than a short demo saves.";
+    tr.append(cell(p.name), sizeCell, originalCell);
+    const [watchCell, watch] = button("Watch", p.name, () => watchDemo(p.name));
+    watch.dataset.watch = "";
+    const [restoreCell, restore] = button("Restore", p.name, async () => {
+      if (ok(await bridge.restore_pack(p.name))) runPoll();
+    });
+    restore.dataset.restore = "";
+    restore.title = `Writes ${p.demo_name || "the original demo"} into the demo folder. An existing file is never replaced.`;
+    if (p.problem) watchCell.innerHTML = "";
+    if (p.demo_bytes == null) restoreCell.innerHTML = "";
+    tr.append(watchCell, restoreCell);
+    tbody.appendChild(tr);
+  }
+  const packBytes = state.packs.reduce((sum, p) => sum + p.size_bytes, 0);
+  const demoBytes = state.demos.reduce((sum, d) => sum + d.size_bytes, 0);
+  $("pack-summary").textContent = `CONVERTED FILES (${state.packs.length}, ${fmtSize(packBytes)}; demo folder ${fmtSize(demoBytes)})`;
+  updateButtons();
+}
+
+/* Total of the conversion, weighted by the size of each demo. */
+function renderConvertSummary(summary) {
+  const line = $("convert-summary");
+  line.hidden = !summary;
+  if (!summary) return;
+  const sizes = new Map(state.demos.map((d) => [d.name, d.size_bytes]));
+  let all = 0;
+  let ready = 0;
+  for (const t of state.tasks) {
+    const size = sizes.get(t.name) || 1;
+    all += size;
+    ready += size * (t.state === "running" ? t.fraction || 0 : 1);
+  }
+  const parts = [`Total ${Math.floor((ready / all) * 100)} %`, `${summary.done} of ${summary.total} files`];
+  if (summary.failed) parts.push(`${summary.failed} failed`);
+  if (summary.demo_bytes) {
+    const saved = summary.demo_bytes - summary.pack_bytes;
+    parts.push(`${fmtSize(summary.demo_bytes)} of demos take ${fmtSize(summary.pack_bytes)} converted, ${fmtSize(Math.abs(saved))} ${saved < 0 ? "more" : "less"}`);
+  }
+  line.textContent = `${parts.join(" - ")}.`;
+}
+
+/* A run may have written demos or converted files. */
+async function reloadFiles() {
+  const reply = await bridge.list_files();
+  if (!reply || reply.ok !== true) return;
+  state.demos = reply.demos || [];
+  state.packs = reply.packs || [];
+  renderTable();
+  renderPacks();
+}
+
+/* The viewer runs, or it can start now. */
+function canUseViewer() {
+  if (state.viewerPending) return false;
+  return state.viewerRunning || (!state.fetchActive && (state.localModels || (!state.assetsChecking && state.assetsOk === true)));
+}
+
+/* Play one demo without an export; this also starts the viewer. */
+async function watchDemo(name) {
+  if (!canUseViewer()) return;
+  state.viewerPending = true;
+  updateButtons();
+  try {
+    if (ok(await bridge.watch_demo(name, $("port-input").value))) runPoll();
+  } finally {
+    state.viewerPending = false;
+    updateButtons();
+  }
+}
+
 function toggleSelect(name, on) {
   if (state.tab === "trim") {
     state.selected.clear();
     if (on) state.selected.add(name);
   } else if (on) {
-    if (state.selected.size >= state.maxDemos) return;
+    if (state.selected.size >= maxSelected()) return;
     state.selected.add(name);
   } else {
     state.selected.delete(name);
@@ -199,7 +338,7 @@ function toggleSelect(name, on) {
 function tabDescriptions() {
   const n = state.maxDemos;
   return {
-    export: `Select demo files below to export them as .rustreplay files for the browser viewer. Up to ${n} files can be exported in one batch.`,
+    export: `Watch plays a demo in the browser at once. Converting is optional: it stores demos as smaller .rustpack files that open faster. Demo files are never changed or deleted.`,
     extract: `Select demo files below to extract their chat logs or player lists as JSON files. Up to ${n} files can be processed in one batch.`,
     trim: "Select a single demo file below to trim it to a shorter time range. Set optional start and end timestamps in seconds.",
   };
@@ -223,19 +362,22 @@ function switchTab(tab) {
 
 function updateButtons() {
   const n = state.selected.size;
-  const selectable = n >= 1 && n <= state.maxDemos;
+  const selectable = n >= 1 && n <= maxSelected();
   $("export-btn").disabled = state.busy || !selectable;
+  $("export-all-btn").disabled = state.busy || !state.demos.length;
+  document.querySelectorAll("button[data-restore]").forEach((b) => { b.disabled = state.busy; });
   $("extract-btn").disabled = state.busy || !selectable;
   $("trim-btn").disabled = state.busy || n !== 1;
-  const canStartViewer = state.viewerRunning || (!state.fetchActive && !state.assetsChecking && state.assetsOk === true);
-  $("viewer-btn").disabled = state.viewerPending || !canStartViewer;
+  const canUse = canUseViewer();
+  $("viewer-btn").disabled = !canUse;
+  document.querySelectorAll("button[data-watch]").forEach((b) => { b.disabled = !canUse; });
   $("stop-btn").hidden = !state.busy;
   document.querySelectorAll(".btn-tab").forEach((b) => { b.disabled = state.busy; });
-  document.querySelectorAll('#trim-style-group input, input[name="extract-kind"]').forEach((r) => { r.disabled = state.busy; });
-  $("demo-browse").disabled = state.busy;
-  $("output-browse").disabled = state.busy;
-  $("demo-dir").disabled = state.busy;
-  $("output-dir").disabled = state.busy;
+  document.querySelectorAll('#trim-style-group input, input[name="extract-kind"], input[name="contents"]').forEach((r) => { r.disabled = state.busy; });
+  for (const kind of FOLDERS) {
+    $(`${kind}-browse`).disabled = state.busy;
+    $(`${kind}-dir`).disabled = state.busy;
+  }
 }
 
 /* Accessible name of one progress row, which is also the log button. */
@@ -349,13 +491,15 @@ function applyState(s) {
   state.tasks = s.tasks || [];
   renderProgress(state.tasks);
   appendTaskLines(s.task_logs_new);
+  renderConvertSummary(s.convert_summary);
   const a = s.assets || {};
   state.fetchActive = !!a.fetch_active;
   state.assetsChecking = a.checking === true;
+  state.localModels = a.local === true;
   state.assetsOk = a.ok === true ? true : a.ok === false ? false : null;
   const assetsEl = $("assets-status");
   assetsEl.textContent = a.status_text || "";
-  assetsEl.className = "status" + (a.ok === true ? " ok" : a.ok === false ? " err" : "");
+  assetsEl.className = "status" + (a.ok === true || a.local ? " ok" : a.ok === false ? " err" : "");
   const assetsPercent = Math.round((a.fetch_progress || 0) * 100);
   $("assets-fill").style.width = `${assetsPercent}%`;
   $("assets-progress").setAttribute("aria-valuenow", String(assetsPercent));
@@ -371,7 +515,14 @@ function applyState(s) {
   $("port-input").disabled = !!v.running;
   const lines = s.viewer_logs_new || [];
   if (lines.length) appendText($("viewer-log"), lines.join("\n"));
+  const mapStatusNew = s.map_status_new || {};
+  const mapsChanged = state.mapsChecking !== !!s.maps_checking || Object.keys(mapStatusNew).length > 0;
+  state.mapsChecking = !!s.maps_checking;
+  Object.assign(state.mapStatus, mapStatusNew);
+  if (mapsChanged) renderMapCells();
+  if (s.kept_maps) renderKeptMaps(s.kept_maps);
   /* The table row and select-all disabled state follow the busy flag. */
+  if (wasBusy && !state.busy) reloadFiles();
   if (state.busy !== wasBusy) renderTable();
   else updateButtons();
 }
@@ -388,12 +539,12 @@ let pollTimer = null;
 let pollInFlight = false;
 
 function isActive() {
-  return state.busy || state.fetchActive || state.assetsChecking || state.viewerRunning;
+  return state.busy || state.fetchActive || state.assetsChecking || state.mapsChecking || state.viewerRunning;
 }
 
 function schedulePoll() {
   if (pollTimer !== null || document.hidden || !isActive()) return;
-  const delay = state.busy || state.fetchActive || state.assetsChecking ? POLL_FAST_MS : POLL_IDLE_MS;
+  const delay = state.busy || state.fetchActive || state.assetsChecking || state.mapsChecking ? POLL_FAST_MS : POLL_IDLE_MS;
   pollTimer = setTimeout(runPoll, delay);
 }
 
@@ -415,15 +566,47 @@ async function runPoll() {
   schedulePoll();
 }
 
-async function syncFolders() {
-  const reply = await bridge.set_folders($("demo-dir").value, $("output-dir").value);
+/* Folder and size of the kept maps. */
+function renderKeptMaps(kept) {
+  $("keep-maps").checked = kept.keep;
+  const size = `${kept.count} map${kept.count === 1 ? "" : "s"}, ${Math.round(kept.bytes / 1e6)} MB`;
+  const info = `${kept.folder} (${size}; about 60 MB per map)${kept.note ? `. ${kept.note}` : ""}`;
+  if ($("keep-maps-info").textContent !== info) $("keep-maps-info").textContent = info;
+}
+
+/* The backend checks the maps again after each folder change. */
+function restartMapStatus() {
+  state.mapStatus = {};
+  state.mapsChecking = true;
+}
+
+/* Fields, the folder that stands in for an empty one, and what the client holds. */
+function showFolders(folders) {
+  for (const kind of FOLDERS) $(`${kind}-dir`).value = folders[`${kind}_dir`] || "";
+  $("demo-dir").placeholder = folders.demo_hint || "";
+  $("maps-dir").placeholder = folders.maps_hint || "Optional; Rust installs are searched automatically";
+  const status = $("rust-status");
+  status.textContent = folders.rust_status || "";
+  status.classList.toggle("ok", folders.rust_found === true);
+  status.classList.toggle("err", folders.rust_found === false);
+}
+
+/* Show the folders and demos that the backend answered with. */
+function applyFolders(reply) {
   if (!ok(reply)) return;
-  $("demo-dir").value = reply.demo_dir;
-  $("output-dir").value = reply.output_dir;
+  restartMapStatus();
+  showFolders(reply.folders);
   state.demos = reply.demos || [];
+  state.packs = reply.packs || [];
+  renderPacks();
   const names = new Set(state.demos.map((demo) => demo.name));
   state.selected = new Set([...state.selected].filter((name) => names.has(name)));
   renderTable();
+  runPoll();
+}
+
+async function syncFolders() {
+  applyFolders(await bridge.set_folders(...FOLDERS.map((kind) => $(`${kind}-dir`).value)));
 }
 
 function bindTabs() {
@@ -483,35 +666,32 @@ function bindTable() {
 
 function bindFolders() {
   $("refresh-btn").addEventListener("click", syncFolders);
-  $("demo-browse").addEventListener("click", async () => {
-    const reply = await bridge.browse_folder("demo", $("demo-dir").value);
-    if (!ok(reply)) return;
-    $("demo-dir").value = reply.path;
-    state.demos = reply.demos || [];
-    state.selected.clear();
-    renderTable();
+  $("keep-maps").addEventListener("change", async (e) => {
+    ok(await bridge.set_keep_maps(e.target.checked));
+    runPoll();
   });
-  $("output-browse").addEventListener("click", async () => {
-    const reply = await bridge.browse_folder("output", $("output-dir").value);
-    if (!ok(reply)) return;
-    $("output-dir").value = reply.path;
-  });
-  for (const id of ["demo-dir", "output-dir"]) {
-    $(id).addEventListener("change", syncFolders);
-    $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") syncFolders(); });
+  for (const kind of FOLDERS) {
+    const field = $(`${kind}-dir`);
+    $(`${kind}-browse`).addEventListener("click", async () => applyFolders(await bridge.browse_folder(kind, field.value)));
+    field.addEventListener("change", syncFolders);
+    field.addEventListener("keydown", (e) => { if (e.key === "Enter") syncFolders(); });
   }
 }
 
 function bindTrim() {
   document.querySelectorAll('input[name="extract-kind"]').forEach((r) => r.addEventListener("change", () => { state.extractKind = r.value; }));
+  document.querySelectorAll('input[name="contents"]').forEach((r) => r.addEventListener("change", () => { state.contents = r.value; }));
   document.querySelectorAll('input[name="trim-style"]').forEach((r) => r.addEventListener("change", () => { state.trimStyle = r.value; }));
-  $("trim-start").addEventListener("input", (e) => { state.trimStart = e.target.value; });
-  $("trim-end").addEventListener("input", (e) => { state.trimEnd = e.target.value; });
+  /* A number field reports text such as "1-30" as empty, which would mean no limit. */
+  const timestamp = (input) => (input.validity.badInput ? "not a number" : input.value);
+  $("trim-start").addEventListener("input", (e) => { state.trimStart = timestamp(e.target); });
+  $("trim-end").addEventListener("input", (e) => { state.trimEnd = timestamp(e.target); });
 }
 
 function bindActions() {
   for (const [id, start] of [
-    ["export-btn", () => bridge.start_export([...state.selected])],
+    ["export-btn", () => bridge.start_export([...state.selected], state.contents)],
+    ["export-all-btn", () => bridge.start_export(sortedDemos().map((demo) => demo.name), state.contents)],
     ["extract-btn", () => bridge.start_extract([...state.selected], state.extractKind)],
     ["trim-btn", () => {
       const [name] = [...state.selected];
@@ -572,11 +752,12 @@ function bind() {
 async function init() {
   const s = await bridge.get_initial_state();
   if (ok(s)) {
-    $("demo-dir").value = s.demo_dir || "";
-    $("output-dir").value = s.output_dir || "";
+    showFolders(s.folders);
     $("port-input").value = s.port || "";
     state.maxDemos = s.max_demos || 0;
     state.demos = s.demos || [];
+    state.packs = s.packs || [];
+    renderPacks();
     applyState(s);
     switchTab(state.tab);
   }

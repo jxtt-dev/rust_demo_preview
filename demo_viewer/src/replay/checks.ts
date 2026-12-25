@@ -93,9 +93,40 @@ export function parseJson(bytes: Uint8Array, limit = MAX_ENTRY_BYTES): unknown {
   requireValue(bytes.length <= limit, 'JSON entry too large');
   return scanJson(UTF8_DECODER.decode(bytes), bytes.length <= MAX_STRING_BYTES);
 }
-/** Strict parse of one JSONL row already decoded to text. */
-export function parseJsonLine(text: string): unknown {
+/** Strict parse of one JSONL row already decoded to text. `colons` is the
+ * number of colons outside strings, or -1 when the row has escapes. */
+export function parseJsonLine(text: string, colons: number): unknown {
+  if (colons >= 0) {
+    try {
+      const value: unknown = JSON.parse(text);
+      // The native parser keeps one of two equal keys, so a duplicate shows as
+      // a missing key. A row that fails here gets its error from the scanner.
+      if (countKeys(value, 1) === colons) return value;
+    } catch { /* the scanner names the problem */ }
+  }
   return scanJson(text, false);
+}
+/** Number of object keys in a parsed value without escapes, or NaN when the
+ * value breaks a limit. */
+function countKeys(value: unknown, depth: number): number {
+  if (typeof value === 'string') return value.length * 3 <= MAX_STRING_BYTES ? 0 : NaN;
+  if (typeof value === 'number') return Number.isFinite(value) ? 0 : NaN;
+  if (value === null || typeof value !== 'object') return 0;
+  if (depth > MAX_DEPTH) return NaN;
+  if (Array.isArray(value)) {
+    if (value.length > MAX_COLLECTION) return NaN;
+    let keys = 0;
+    for (const item of value as unknown[]) keys += countKeys(item, depth + 1);
+    return keys;
+  }
+  const names = Object.keys(value);
+  if (names.length > MAX_COLLECTION) return NaN;
+  let keys = names.length;
+  for (const name of names) {
+    if (name.length * 3 > MAX_STRING_BYTES) return NaN;
+    keys += countKeys((value as Record<string, unknown>)[name], depth + 1);
+  }
+  return keys;
 }
 // Duplicate keys, container depth, and scalar ranges are checked on the raw text.
 function scanJson(s: string, small: boolean): unknown {

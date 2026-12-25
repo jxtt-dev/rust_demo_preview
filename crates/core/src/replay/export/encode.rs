@@ -1,7 +1,5 @@
 //! Parallel JSONL encoding of events and checkpoints into flat chunk buffers.
 
-use std::sync::Arc;
-
 use serde::Serialize;
 
 use super::super::error::{ArchiveError, PipelineError, ReplayError};
@@ -11,9 +9,8 @@ use crate::limits::MAX_RECORD_BYTES;
 /// Items per parallel encode task. One task can hold up to this many records of
 /// up to [`MAX_RECORD_BYTES`] each, because one record can be that large.
 const EVENT_CHUNK_ITEMS: usize = 512;
-/// Entities per parallel checkpoint encode task. One task can hold up to this
-/// many records of up to [`MAX_RECORD_BYTES`] each.
-const CHECKPOINT_CHUNK_ENTITIES: usize = 128;
+/// Bytes reserved for one checkpoint line; most records are smaller.
+const CHECKPOINT_LINE_CAPACITY: usize = 512;
 
 /// Compact export record: a full event or a transform-only patch.
 pub(crate) enum ExportItem {
@@ -103,15 +100,6 @@ pub(crate) struct EncodedEventChunk {
     pub(crate) last_seq: u64,
     /// Per-record locations into `buffer`.
     pub(crate) events: Vec<EventRange>,
-}
-
-/// One `\n`-terminated JSONL buffer of encoded checkpoint records.
-#[derive(Debug)]
-pub(crate) struct EncodedCheckpointChunk {
-    /// Contiguous JSONL bytes, every record terminated by `\n`.
-    pub(crate) buffer: Vec<u8>,
-    /// Per-record locations into `buffer`.
-    pub(crate) ranges: Vec<ByteRange>,
 }
 
 /// Serializable `set` view for [`ExportItem::TransformPatch`].
@@ -253,50 +241,34 @@ pub(crate) fn encode_events_parallel(
         .collect()
 }
 
-/// Encode checkpoint records into one flat buffer per 128-entity chunk.
+/// Encode one checkpoint record as a `\n`-terminated JSONL line.
 ///
-/// Serializes `CheckpointRecordRef` views directly against the snapshot arcs,
-/// so no `ComponentMap` is cloned and no per-record `Vec<u8>` is allocated.
-/// Each `start..end` range includes the trailing `\n`. `checkpoint_index` names
-/// the checkpoint in a record size error.
-pub(crate) fn encode_checkpoint_parallel(
-    records: &[(EntityKey, Arc<ComponentMap>)],
+/// Serializes a `CheckpointRecordRef` view directly against the snapshot arc,
+/// so no `ComponentMap` is cloned. `checkpoint_index` names the checkpoint in a
+/// record size error.
+pub(crate) fn encode_checkpoint_line(
+    entity: EntityKey,
+    components: &ComponentMap,
     checkpoint_index: usize,
-) -> Result<Vec<EncodedCheckpointChunk>, ReplayError> {
-    use rayon::prelude::*;
-    records
-        .par_chunks(CHECKPOINT_CHUNK_ENTITIES)
-        .map(|chunk| {
-            let mut buffer = Vec::new();
-            let mut ranges = Vec::with_capacity(chunk.len());
-            for (entity, components) in chunk {
-                let start = buffer.len();
-                let record = CheckpointRecordRef {
-                    entity: *entity,
-                    components: components.as_ref(),
-                };
-                serde_json::to_writer(&mut buffer, &record).map_err(|source| {
-                    ReplayError::Pipeline(PipelineError::Encode {
-                        what: "checkpoint",
-                        source,
-                    })
-                })?;
-                buffer.push(b'\n');
-                let end = buffer.len();
-                if end - start - 1 > MAX_RECORD_BYTES {
-                    return Err(ArchiveError::new(
-                        "checkpoint record",
-                        "exceeds the record byte limit",
-                    )
-                    .value(format!("checkpoint {checkpoint_index}, entity {entity}"))
-                    .max(MAX_RECORD_BYTES as u64)
-                    .into());
-                }
-                ranges.push(ByteRange { start, end });
-            }
-            Ok(EncodedCheckpointChunk { buffer, ranges })
+) -> Result<Vec<u8>, ReplayError> {
+    let mut line = Vec::with_capacity(CHECKPOINT_LINE_CAPACITY);
+    let record = CheckpointRecordRef { entity, components };
+    serde_json::to_writer(&mut line, &record).map_err(|source| {
+        ReplayError::Pipeline(PipelineError::Encode {
+            what: "checkpoint",
+            source,
         })
-        .collect()
+    })?;
+    if line.len() > MAX_RECORD_BYTES {
+        return Err(
+            ArchiveError::new("checkpoint record", "exceeds the record byte limit")
+                .value(format!("checkpoint {checkpoint_index}, entity {entity}"))
+                .max(MAX_RECORD_BYTES as u64)
+                .into(),
+        );
+    }
+    line.push(b'\n');
+    Ok(line)
 }
 
 #[cfg(test)]

@@ -1,11 +1,17 @@
-import type { WorkerReply, WorkerRequest } from './types.ts';
+import type { ReplayInput } from './source.ts';
+import { RowMirror } from './rowMirror.ts';
+import type { EntityState, ReplyTiming, Snapshot, WorkerReply, WorkerRequest } from './types.ts';
 
 type WithoutGeneration<T> = Omit<T, 'generation'>;
 /** One decoded playback event delivered to client subscribers. */
 export type ReplayClientEvent =
   | WithoutGeneration<Extract<WorkerReply, { type: 'ready' }>>
-  | WithoutGeneration<Extract<WorkerReply, { type: 'snapshot' }>>
+  | { type: 'snapshot'; snapshot: Snapshot; timing?: ReplyTiming }
   | WithoutGeneration<Extract<WorkerReply, { type: 'advance' }>>
+  | Extract<WorkerReply, { type: 'terrain' }>
+  | Extract<WorkerReply, { type: 'details' }>
+  | Extract<WorkerReply, { type: 'looks' }>
+  | Extract<WorkerReply, { type: 'early-bases' }>
   | { type: 'error'; message: string };
 
 /** Latest-request-wins gate for transport requests: only the newest generation
@@ -24,6 +30,10 @@ export class ReplayClient {
   private worker: Worker | undefined;
   private readonly listeners = new Set<(event: ReplayClientEvent) => void>();
   private timingEnabled = false;
+  /** Rows of the last state that the worker sent. */
+  private readonly rows = new RowMirror();
+  /** Rows that came ahead of their reply. */
+  private early: EntityState[] = [];
 
   subscribe(listener: (event: ReplayClientEvent) => void): () => void {
     this.listeners.add(listener);
@@ -38,7 +48,7 @@ export class ReplayClient {
     this.worker?.postMessage({ type: 'timing', enabled } satisfies WorkerRequest);
   }
 
-  open(file: Blob): void {
+  open(file: Blob | ReplayInput): void {
     this.close();
     this.gate.cancel();
     let worker: Worker;
@@ -83,16 +93,35 @@ export class ReplayClient {
 
   private receive(worker: Worker, reply: WorkerReply): void {
     if (worker !== this.worker) return;
+    // Late parts and looks belong to the open demo, whatever request is newest.
+    if (reply.type === 'terrain' || reply.type === 'details' || reply.type === 'looks' || reply.type === 'early-bases') {
+      this.emit(reply);
+      return;
+    }
+    if (reply.type === 'rows') {
+      this.early.push(...reply.rows);
+      return;
+    }
+    if (this.early.length && (reply.type === 'ready' || reply.type === 'advance' || reply.type === 'snapshot')) {
+      // The rows are this reply's own copy, so the lists can be joined in place.
+      if (reply.type === 'ready') reply.snapshot.entities = this.early.concat(reply.snapshot.entities);
+      else reply.delta.changed = this.early.concat(reply.delta.changed);
+      this.early = [];
+    }
+    // Every state updates the rows, also one that a newer request replaces,
+    // because the next change builds on it.
+    let snapshot: Snapshot | undefined;
+    if (reply.type === 'ready') this.rows.reset(reply.snapshot.entities);
+    else if (reply.type === 'advance') this.rows.apply(reply.delta);
+    else if (reply.type === 'snapshot') snapshot = this.rows.snapshot(reply.delta);
     // A close reply has no generation; close() handles it on its own listener.
     if (!('generation' in reply) || !this.gate.accept(reply.generation)) return;
     switch (reply.type) {
       case 'ready':
-        this.emit({ type: 'ready', manifest: reply.manifest, terrain: reply.terrain, snapshot: reply.snapshot, players: reply.players });
+        this.emit({ type: 'ready', manifest: reply.manifest, terrain: reply.terrain, snapshot: reply.snapshot, players: reply.players, ...(reply.session === undefined ? {} : { session: reply.session }) });
         break;
       case 'snapshot':
-        this.emit(reply.timing === undefined
-          ? { type: 'snapshot', snapshot: reply.snapshot }
-          : { type: 'snapshot', snapshot: reply.snapshot, timing: reply.timing });
+        if (snapshot) this.emit(reply.timing === undefined ? { type: 'snapshot', snapshot } : { type: 'snapshot', snapshot, timing: reply.timing });
         break;
       case 'advance':
         this.emit(reply.timing === undefined
@@ -115,6 +144,7 @@ export class ReplayClient {
     const worker = this.worker;
     if (!worker) return;
     this.worker = undefined;
+    this.early = [];
     worker.onerror = null;
     const timer = globalThis.setTimeout(() => worker.terminate(), 500);
     worker.onmessage = (event: MessageEvent<WorkerReply>) => {

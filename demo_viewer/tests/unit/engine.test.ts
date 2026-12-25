@@ -109,15 +109,18 @@ test('interpolation barriers bound checkpoint lookback and pose endpoints', asyn
     ['source change', { ...base, positionSource: 'player-tick' as const }, 100],
     ['rotation source change', { ...base, rotationSource: 'base-entity' as const }, 100],
     ['zero gap', base, 0],
-    ['gap over 250 ms', base, 251],
+    ['gap over 1 s', base, 1001],
   ] as const) assert.equal(compatible(base, to, gap), false, label);
 
   const spawn = structuredClone(fixture.events[0]), movement = structuredClone(fixture.events[1]) as any;
+  // An entity that stays in place has no movement, so the last sample is elsewhere.
+  const moved = structuredClone(movement);
+  moved.set.transform.position = moved.set.transform.position.map((value: number) => value + 0.1);
   for (const clear of [false, true]) for (const newSample of [false, true]) {
     const parent: ReplayEvent = { tMs: 100, seq: 1, kind: 'entity.patch', entity: '9007199254740993:0', set: clear ? {} : { parent: { networkId: null, entity: null, bone: null } }, clear: clear ? ['parent'] : [] };
     const events: ReplayEvent[] = [spawn, parent];
     if (newSample) events.push({ ...structuredClone(movement), tMs: 120, seq: 2 });
-    events.push({ ...structuredClone(movement), tMs: 200, seq: newSample ? 3 : 2 });
+    events.push({ ...structuredClone(moved), tMs: 200, seq: newSample ? 3 : 2 });
     const archive = await ReplayArchive.open(await archiveBlob((entries, m) => replaceTimeline(entries, m, events)));
     try {
       const direct = await new ReplayEngine(archive).seek(150), forward = new ReplayEngine(archive);
@@ -131,7 +134,7 @@ test('interpolation barriers bound checkpoint lookback and pose endpoints', asyn
   for (const newSample of [false, true]) {
     const events: ReplayEvent[] = [spawn, { ...movement, tMs: 29800, seq: 1 }, { tMs: 29900, seq: 2, kind: 'entity.patch', entity: '9007199254740993:0', set: {}, clear: ['parent'] }];
     if (newSample) events.push({ ...structuredClone(movement), tMs: 29950, seq: 3 });
-    events.push({ ...structuredClone(movement), tMs: 30200, seq: events.length });
+    events.push({ ...structuredClone(moved), tMs: 30200, seq: events.length });
     const archive = await ReplayArchive.open(await archiveBlob((entries, m) => replaceTimeline(entries, m, events)));
     try {
       const calls: string[] = [], read = archive.events.bind(archive);
@@ -425,4 +428,19 @@ test('latest request gate accepts only the newest generation', () => {
   gate.cancel();
   assert.equal(gate.accept(second), false);
   assert.equal(gate.accept(gate.generation), true);
+});
+
+test('a checkpoint gives its rows in key order, whatever order the source has', async () => {
+  const rows: EntityState[] = ['10:0', '1:0', '2:0'].map(entity => ({ entity, components: { network: { prefabId: 1, group: 0 } } }));
+  const archive = await ReplayArchive.open(await archiveBlob((entries, m) => replaceTimeline(entries, m, fixture.events, rows)));
+  try {
+    const load = archive.checkpoint.bind(archive);
+    archive.checkpoint = async (...request) => {
+      const change = await load(...request);
+      return { ...change, changed: [...change.changed].reverse() };
+    };
+    const snapshot = await new ReplayEngine(archive).seek(31_000);
+    // Rows that spawn after the checkpoint follow.
+    assert.deepEqual(snapshot.entities.slice(0, 3).map(row => row.entity), ['10:0', '1:0', '2:0']);
+  } finally { await archive.close(); }
 });

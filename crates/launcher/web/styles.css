@@ -271,6 +271,7 @@ details[open] > summary::after {
 
 .folder-row { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; }
 .folder-row label { width: 96px; flex: none; }
+.folder-note { display: block; margin: 3px 0 0 104px; }
 .folder-row.trim-row label { width: 145px; }
 .folder-row.trim-row input { flex: 1; min-width: 0; }
 .fieldset-title {
@@ -282,7 +283,9 @@ details[open] > summary::after {
   color: var(--text);
   margin: 10px 0 4px;
 }
-#trim-style-group .radio-desc { margin: 0 0 6px 20px; }
+#trim-style-group .keep-label { white-space: nowrap; }
+#keep-maps-info { overflow-wrap: anywhere; }
+.radio-desc { margin: 0 0 6px 20px; }
 
 /* Tables */
 .table-scroll {
@@ -313,6 +316,8 @@ thead th {
 thead th:first-child { width: 32px; cursor: default; text-align: center; }
 thead th.col-date { width: 132px; }
 thead th.col-size { width: 88px; text-align: right; }
+thead th.col-map { width: 104px; }
+thead th.col-watch { width: 86px; }
 tbody td {
   padding: 5px 8px;
   border-bottom: 1px solid var(--border-row);
@@ -324,8 +329,22 @@ tbody td {
   text-overflow: ellipsis;
 }
 tbody td:first-child { text-align: center; }
+
+/* Converted files: the first column holds the name */
+#pack-details { margin-top: 10px; }
+#pack-table thead th { cursor: default; }
+#pack-table thead th:first-child { width: auto; text-align: left; }
+#pack-table thead th.col-original { width: 132px; }
+#pack-table tbody tr { cursor: default; }
+#pack-table tbody td:first-child { text-align: left; }
+#contents-group { margin-top: 10px; }
+#convert-summary { margin: 8px 0 0; }
 tbody td.col-date { font-variant-numeric: tabular-nums; color: var(--text-dim); }
 tbody td.col-size { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+tbody td.col-map { color: var(--text-dimmer); white-space: nowrap; }
+tbody td.map-found { color: var(--alive); }
+tbody td.map-missing { color: var(--wounded); }
+tbody td.map-error { color: var(--error); }
 tbody tr { cursor: pointer; transition: background-color 100ms; }
 tbody tr:hover td { background: var(--hover); }
 tbody tr.selected td { background: var(--selected); }

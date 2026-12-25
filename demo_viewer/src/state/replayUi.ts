@@ -4,7 +4,7 @@
 
 import type { Manifest, PlayerCatalog, Snapshot, Vec3 } from '../replay/types.ts';
 import { DISTANCE_DEFAULTS, ROSTER_FOCUS_NONE, formatVec3, realClanId, setCameraReadoutText } from '../utils.ts';
-import { activePlayers, identityKind, rosterRows, selectedRoster, type RosterKind } from './players.ts';
+import { summarizeEntities, identityKind, rosterRows, selectedRoster, type RosterKind } from './players.ts';
 import { clanGroup, getSnapshot, initialUiState, update } from './store.ts';
 import type { PlayerLabelToggles, SceneVisual, ViewToggles } from '../viewTypes.ts';
 import { exportUnavailable, phaseMessage } from './status.ts';
@@ -78,7 +78,7 @@ export class ReplayUI {
 
   setManifest(manifest: Manifest, fileName?: string): void {
     let file = fileName || 'unnamed';
-    if (!file.endsWith('.rustreplay')) file += '.rustreplay';
+    if (!/\.(rustreplay|rustpack|dem)$/i.test(file)) file += '.rustreplay';
     update(s => {
       s.manifest = manifest;
       s.recorderId = manifest.demo.recorderId;
@@ -131,12 +131,10 @@ export class ReplayUI {
   // ---------------------- playback ----------------------
 
   show(snapshot: Snapshot, duration: number): void {
-    const active = activePlayers(snapshot);
+    const { active, buildingCount } = summarizeEntities(snapshot);
     // Publish feeds only when their content seq changes.
     const chatSeq = snapshot.chat.at(-1)?.seq ?? -1;
     const activitySeq = snapshot.activity.at(-1)?.seq ?? -1;
-    let buildingCount = 0;
-    for (const row of snapshot.entities) if (row.components.building) buildingCount++;
     update(s => {
       s.snapshot = snapshot;
       s.active = active;

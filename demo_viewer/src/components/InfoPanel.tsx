@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useMemo, useState } from 'react';
 import { update, useUiState } from '../state/store.ts';
 import { useUi } from '../state/uiContext.ts';
+import type { Manifest } from '../replay/types.ts';
 import { UNKNOWN_NAME, latestName } from '../state/players.ts';
 import { timeLabel } from '../utils.ts';
 import { DefaultOpenDetails, EmptyState, Kv, KvRow, Panel } from './ui.tsx';
@@ -37,6 +38,15 @@ function RecorderRow(): React.JSX.Element | null {
   );
 }
 
+/** Terrain state that the reader must know about, or null for the real map.
+ * The exporter marks a terrain that it rebuilt from the recording with a
+ * coverage warning that starts with this text. */
+function terrainNote(manifest: Manifest): string | null {
+  if (manifest.terrain === null) return 'none (map not found)';
+  const approximate = manifest.coverage.warnings.some(warning => warning.startsWith('Approximate terrain:'));
+  return approximate ? 'approximate, rebuilt from the recording' : null;
+}
+
 export function DemoSection(): React.JSX.Element {
   const ctx = useUi();
   const manifest = useUiState(s => s.manifest);
@@ -56,16 +66,18 @@ export function DemoSection(): React.JSX.Element {
   }, [manifest]);
 
   const coverage = manifest?.coverage ?? null;
+  const terrain = manifest ? terrainNote(manifest) : null;
 
   return (
     <>
       <button type="button" className="btn" onClick={() => ctx.file.click()}>
-        Open .rustreplay
+        Open demo or replay
       </button>
       <Kv>
         <KvRow k="File">{fileName}</KvRow>
         <KvRow k="Duration">{duration}</KvRow>
         <KvRow k="Map Info">{mapInfo}</KvRow>
+        {terrain ? <KvRow k="Terrain">{terrain}</KvRow> : null}
         {recorderId ? <KvRow k="Recorder"><RecorderRow /></KvRow> : null}
         {coverage ? <KvRow k="Gaps">{`${coverage.gaps.length}`}</KvRow> : null}
         {coverage ? <KvRow k="Unknown prefabs">{`${coverage.unknownPrefabIds.length}`}</KvRow> : null}

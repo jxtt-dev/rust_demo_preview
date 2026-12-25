@@ -164,7 +164,20 @@ export function itemImageUrl(shortname: string): string {
 
 export function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
-  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-  const left = a as Record<string, unknown>, right = b as Record<string, unknown>, keys = Object.keys(left);
-  return keys.length === Object.keys(right).length && keys.every(key => Object.hasOwn(right, key) && sameValue(left[key], right[key]));
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!sameValue(a[i], b[i])) return false;
+    return true;
+  }
+  // A seek compares every row, so count the keys instead of listing them.
+  const left = a as Record<string, unknown>, right = b as Record<string, unknown>;
+  let extra = 0;
+  for (const key in left) {
+    const value = right[key];
+    if (!sameValue(left[key], value) || (value === undefined && !Object.hasOwn(right, key))) return false;
+    extra--;
+  }
+  for (const _ in right) extra++;
+  return extra === 0;
 }

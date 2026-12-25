@@ -95,12 +95,28 @@ pub(crate) fn failure(message: impl Into<String>) -> Value {
 fn route(state: &mut LauncherState, method: &str, args: &Value) -> Value {
     match method {
         "get_initial_state" => state.initial_state(),
-        "set_folders" => match (string_arg(args, "demo_dir"), string_arg(args, "output_dir")) {
-            (Some(demo_dir), Some(output_dir)) => state.set_folders(&demo_dir, &output_dir),
+        "set_folders" => match (
+            string_arg(args, "rust_dir"),
+            string_arg(args, "demo_dir"),
+            string_arg(args, "output_dir"),
+            string_arg(args, "maps_dir"),
+        ) {
+            (Some(rust_dir), Some(demo_dir), Some(output_dir), Some(maps_dir)) => {
+                state.set_folders(&rust_dir, &demo_dir, &output_dir, &maps_dir)
+            }
             _ => invalid_arguments(method),
         },
-        "start_export" => match demo_names(args) {
-            Some(names) => state.start_export(&names),
+        "set_keep_maps" => match args.get("keep").and_then(Value::as_bool) {
+            Some(keep) => state.set_keep_maps(keep),
+            None => invalid_arguments(method),
+        },
+        "list_files" => state.list_files(),
+        "start_export" => match (demo_names(args), string_arg(args, "contents")) {
+            (Some(names), Some(contents)) => state.start_export(&names, &contents),
+            _ => invalid_arguments(method),
+        },
+        "restore_pack" => match string_arg(args, "name") {
+            Some(name) => state.restore_pack(&name),
             None => invalid_arguments(method),
         },
         "start_extract" => match (demo_names(args), string_arg(args, "extract_kind")) {
@@ -120,6 +136,10 @@ fn route(state: &mut LauncherState, method: &str, args: &Value) -> Value {
             None => invalid_arguments(method),
         },
         "open_browser" => state.open_browser(),
+        "watch_demo" => match (string_arg(args, "demo_name"), port_arg(args)) {
+            (Some(name), Some(port)) => state.watch_demo(&name, &port),
+            _ => invalid_arguments(method),
+        },
         _ => failure(format!("Unknown method: {method}.")),
     }
 }
@@ -222,7 +242,7 @@ mod tests {
 
     fn launcher_state() -> (tempfile::TempDir, LauncherState) {
         let dir = tempfile::tempdir().expect("temp dir");
-        let state = LauncherState::new(dir.path(), &dir.path().join("data"));
+        let state = LauncherState::new(dir.path(), &dir.path().join("data"), &[]);
         (dir, state)
     }
 
@@ -366,6 +386,8 @@ mod tests {
             "browse_folder",
             "set_folders",
             "start_export",
+            "restore_pack",
+            "list_files",
             "start_extract",
             "start_trim",
             "stop_run",
@@ -374,6 +396,7 @@ mod tests {
             "fetch_assets",
             "toggle_viewer",
             "open_browser",
+            "watch_demo",
             "close_window",
         ] {
             assert!(
@@ -397,19 +420,21 @@ mod tests {
 
         let script = include_str!("../web/app.js");
         for key in [
-            r#"call("set_folders", { demo_dir:"#,
-            r#"call("start_export", { demo_names:"#,
+            r#"call("set_folders", { rust_dir: rustDir, demo_dir:"#,
+            r#"call("start_export", { demo_names: demoNames, contents"#,
+            r#"call("restore_pack", { name"#,
             r#"call("start_extract", { demo_names:"#,
             r#"call("start_trim", { demo_name:"#,
             r#"call("get_task_log", { demo_name:"#,
             r#"call("toggle_viewer", { port_str:"#,
+            r#"call("watch_demo", { demo_name: demoName, port_str:"#,
             r#"call("browse_folder", { kind, current_path:"#,
         ] {
             assert!(script.contains(key), "missing argument contract: {key}");
         }
 
         let html = include_str!("../web/index.html");
-        for value in ["chat", "players", "synthetic", "simple"] {
+        for value in ["chat", "players", "synthetic", "simple", "full", "replay"] {
             assert!(
                 html.contains(&format!(r#"value="{value}""#)),
                 "the page has no {value} wire value"

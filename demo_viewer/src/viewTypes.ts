@@ -22,7 +22,14 @@ export interface ViewToggles {
   showDoors: boolean;
   showDeployables: boolean;
   showPrefabs: boolean;
+  /** Show bases that stood before the recording from its first moment. */
+  earlyBases: boolean;
   overlayPlayers: boolean;
+  /** Draw far-away models with fewer triangles. */
+  simplifyFar: boolean;
+  /** Draw movements between two recorded positions. Off shows each recorded
+   * position as soon as it arrives. */
+  smoothMovement: boolean;
   terrainMesh: boolean;
   terrainWireframe: boolean;
   terrainTexture: boolean;

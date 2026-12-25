@@ -1,8 +1,12 @@
 import { ReplayArchive } from './archive.ts';
+import { readEarlyBases } from './earlyBases.ts';
+import { LiveArchive } from './liveArchive.ts';
+import { LookCollector } from './looks.ts';
+import { RowMirror } from './rowMirror.ts';
+import { isLiveInput, type LiveDemoRef, type ReplaySource } from './source.ts';
 import { ReplayEngine } from './engine.ts';
 import type {
-  ActivityEvent, AdvanceDelta, ChatEvent, EngineTiming, Manifest, PlayerCatalog, ReplyTiming,
-  ReplayEvent, Snapshot, TerrainData, TimelineEntryIndex, WorkerReply, WorkerRequest,
+  AdvanceDelta, ChatEvent, EngineTiming, EntityState, ReplyTiming, Snapshot, TimelineEntryIndex, WorkerReply, WorkerRequest,
 } from './types.ts';
 
 type WorkerHost = { onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null; postMessage: (data: WorkerReply, transfer?: Transferable[]) => void };
@@ -10,19 +14,15 @@ type WorkerHost = { onmessage: ((event: MessageEvent<WorkerRequest>) => void) | 
 const host = globalThis as unknown as WorkerHost;
 /** Rows buffered before one log-export message. */
 const LOG_FLUSH_ROWS = 50_000;
+/** Rows in one message to the page. Unpacking this many takes about one frame. */
+const ROWS_PER_MESSAGE = 2000;
+/** Longest wait of the early bases for the terrain of a live demo. */
+const TERRAIN_WAIT_MS = 1500;
 /** Requests that may queue for the engine. Control messages act at once. */
 type PendingRequest = Exclude<WorkerRequest, { type: 'close' } | { type: 'timing' } | { type: 'cancel' }>;
 
-/** The archive surface the worker uses. ReplayArchive satisfies it. */
-export interface WorkerArchive {
-  readonly manifest: Manifest;
-  readonly timingStats: { coldDecodes: number; decodeMs: number };
-  close(): Promise<void>;
-  terrain(signal?: AbortSignal): Promise<TerrainData | null>;
-  players(signal?: AbortSignal): Promise<PlayerCatalog>;
-  events(index: TimelineEntryIndex, signal?: AbortSignal): Promise<ReplayEvent[]>;
-  activity(index: TimelineEntryIndex, signal?: AbortSignal): Promise<ActivityEvent[]>;
-}
+/** The archive surface the worker uses. */
+export type WorkerArchive = Pick<ReplaySource, 'manifest' | 'timingStats' | 'close' | 'terrain' | 'players' | 'events' | 'activity' | 'scan'> & Partial<Pick<ReplaySource, 'waitFor' | 'session' | 'listen' | 'looks' | 'terrainSettled'>>;
 
 /** The engine surface the worker uses. ReplayEngine satisfies it. */
 export interface WorkerEngine {
@@ -35,14 +35,14 @@ export interface WorkerEngine {
 }
 
 export interface WorkerDeps<A extends WorkerArchive> {
-  openArchive(file: Blob, signal: AbortSignal): Promise<A>;
+  openArchive(file: Blob | LiveDemoRef, signal: AbortSignal): Promise<A>;
   createEngine(archive: A): WorkerEngine;
   post(reply: WorkerReply, transfer?: Transferable[]): void;
 }
 
 /** Message pump of the replay worker. The archive and engine factories are
  * injected so tests can hold or abort one request. */
-export class WorkerCore<A extends WorkerArchive = ReplayArchive> {
+export class WorkerCore<A extends WorkerArchive = ReplaySource> {
   private readonly deps: WorkerDeps<A>;
   private archive: A | undefined;
   private engine: WorkerEngine | undefined;
@@ -66,7 +66,7 @@ export class WorkerCore<A extends WorkerArchive = ReplayArchive> {
 
   /** Stream one aux log to the client as JSONL messages. */
   private async exportLog(
-    file: Blob,
+    file: Blob | LiveDemoRef,
     generation: number,
     signal: AbortSignal,
     reply: 'chat-log' | 'activity-log',
@@ -76,6 +76,8 @@ export class WorkerCore<A extends WorkerArchive = ReplayArchive> {
     const end = reply === 'chat-log' ? 'chat-log-end' : 'activity-log-end';
     const opened = await this.deps.openArchive(file, signal);
     try {
+      // A live demo has all rows only after its decode.
+      await opened.waitFor?.(opened.manifest.durationMs, signal);
       const lines: string[] = [];
       const flush = (): void => {
         if (lines.length < LOG_FLUSH_ROWS) return;
@@ -94,7 +96,7 @@ export class WorkerCore<A extends WorkerArchive = ReplayArchive> {
     }
   }
 
-  private chatLog(file: Blob, generation: number, signal: AbortSignal): Promise<void> {
+  private chatLog(file: Blob | LiveDemoRef, generation: number, signal: AbortSignal): Promise<void> {
     return this.exportLog(
       file, generation, signal, 'chat-log',
       opened => opened.manifest.aux.chat,
@@ -104,7 +106,7 @@ export class WorkerCore<A extends WorkerArchive = ReplayArchive> {
     );
   }
 
-  private activityLog(file: Blob, generation: number, signal: AbortSignal): Promise<void> {
+  private activityLog(file: Blob | LiveDemoRef, generation: number, signal: AbortSignal): Promise<void> {
     return this.exportLog(
       file, generation, signal, 'activity-log',
       opened => opened.manifest.aux.activity,
@@ -112,6 +114,46 @@ export class WorkerCore<A extends WorkerArchive = ReplayArchive> {
         .map(event => JSON.stringify({ tMs: event.tMs, seq: event.seq, kind: event.kind, steamId: event.steamId, name: event.name, clanId: event.clanId })),
     );
   }
+
+  /** Forward the late parts of a live demo while it stays open. */
+  private listen(opened: A): void {
+    opened.listen?.({
+      terrain: terrain => {
+        if (this.archive !== opened) return;
+        const transfer = terrain ? [terrain.heights.buffer, terrain.surface.buffer] as ArrayBuffer[] : [];
+        this.deps.post({ type: 'terrain', terrain, decor: opened.manifest.decor }, transfer);
+      },
+      details: (manifest, players) => {
+        if (this.archive === opened) this.deps.post({ type: 'details', manifest, players });
+      },
+    });
+  }
+
+  /** Report the parts of a base that stood before the recording. */
+  private async earlyBases(opened: A): Promise<void> {
+    const open = (): boolean => this.archive === opened && !this.closed;
+    try {
+      await opened.terrainSettled?.(TERRAIN_WAIT_MS);
+      if (!open()) return;
+      await readEarlyBases(opened, rows => {
+        for (let start = 0; start < rows.length; start += ROWS_PER_MESSAGE) this.deps.post({ type: 'early-bases', rows: rows.slice(start, start + ROWS_PER_MESSAGE) });
+      }, open);
+    } catch (error) {
+      // Playback reads the same entries and reports what is wrong with them.
+      if (open()) console.warn('early bases are not available', error);
+    }
+  }
+
+  /** Send all but the last rows of a state ahead of its reply, and return the
+   * last ones. The reply must follow at once. */
+  private lastRows(rows: EntityState[]): EntityState[] {
+    let start = 0;
+    for (; rows.length - start > ROWS_PER_MESSAGE; start += ROWS_PER_MESSAGE) this.deps.post({ type: 'rows', rows: rows.slice(start, start + ROWS_PER_MESSAGE) });
+    return start === 0 ? rows : rows.slice(start);
+  }
+
+  /** Rows that the client holds. Every posted state updates it. */
+  private readonly sent = new RowMirror();
 
   private async pump(): Promise<void> {
     if (this.running) return;
@@ -133,6 +175,7 @@ export class WorkerCore<A extends WorkerArchive = ReplayArchive> {
             this.engine = undefined;
             const opened = await this.deps.openArchive(request.file, controller.signal);
             this.archive = opened;
+            opened.looks = new LookCollector(looks => { if (this.archive === opened) this.deps.post({ type: 'looks', looks }); });
             const terrain = await opened.terrain(controller.signal);
             const players = await opened.players(controller.signal);
             this.engine = this.deps.createEngine(opened);
@@ -140,18 +183,23 @@ export class WorkerCore<A extends WorkerArchive = ReplayArchive> {
             const snapshot = await this.engine.seek(0, controller.signal);
             controller.signal.throwIfAborted();
             const transfer = terrain ? [terrain.heights.buffer, terrain.surface.buffer] as ArrayBuffer[] : [];
-            this.deps.post({ type: 'ready', generation: request.generation, manifest: opened.manifest, terrain, snapshot, players }, transfer);
+            this.sent.reset(snapshot.entities);
+            this.deps.post({ type: 'ready', generation: request.generation, manifest: opened.manifest, terrain, snapshot: { ...snapshot, entities: this.lastRows(snapshot.entities) }, players, ...(opened.session === undefined ? {} : { session: opened.session }) }, transfer);
+            this.listen(opened);
+            void this.earlyBases(opened);
           } else {
             if (!this.engine) throw new Error('Open a replay before seeking');
             const forward = request.type === 'advance' && this.engine.canAdvance(request.tMs) && this.engine.afterSeq === request.afterSeq;
             if (request.type === 'advance' && forward) {
               const delta = await this.engine.advance(request.tMs, controller.signal, request.speed);
               controller.signal.throwIfAborted();
-              this.deps.post({ type: 'advance', generation: request.generation, delta, timing: this.takeReplyTiming() });
+              this.sent.apply(delta);
+              this.deps.post({ type: 'advance', generation: request.generation, delta: { ...delta, changed: this.lastRows(delta.changed) }, timing: this.takeReplyTiming() });
             } else {
               const snapshot = await this.engine.seek(request.tMs, controller.signal);
               controller.signal.throwIfAborted();
-              this.deps.post({ type: 'snapshot', generation: request.generation, snapshot, timing: this.takeReplyTiming() });
+              const delta = this.sent.changeTo(snapshot);
+              this.deps.post({ type: 'snapshot', generation: request.generation, delta: { ...delta, changed: this.lastRows(delta.changed) }, timing: this.takeReplyTiming() });
             }
           }
         } catch (error) {
@@ -196,8 +244,8 @@ export class WorkerCore<A extends WorkerArchive = ReplayArchive> {
   }
 }
 
-const core = new WorkerCore<ReplayArchive>({
-  openArchive: (file, signal) => ReplayArchive.open(file, signal),
+const core = new WorkerCore({
+  openArchive: (file, signal): Promise<ReplaySource> => isLiveInput(file) ? LiveArchive.open(file, signal) : ReplayArchive.open(file, signal),
   createEngine: archive => new ReplayEngine(archive),
   post: (reply, transfer) => host.postMessage(reply, transfer),
 });

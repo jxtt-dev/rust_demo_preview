@@ -84,7 +84,6 @@ pub(crate) fn decode_position(
 pub(crate) fn decode_tick(
     session: &mut DecoderSession,
     reader: &mut WireReader<'_>,
-    t_ms: u64,
 ) -> Result<TickPayload, WireError> {
     let mut position: Option<[Option<F32>; 3]> = None;
     let mut parent: Option<u64> = None;
@@ -110,9 +109,6 @@ pub(crate) fn decode_tick(
             }
             _ => session.skip_unsupported_field(reader, "PlayerTick", field, wire)?,
         }
-    }
-    if session.header().local_client_id.is_none_or(|id| id == 0) {
-        session.gap(t_ms, GapKind::TickParent);
     }
     Ok(TickPayload {
         position,

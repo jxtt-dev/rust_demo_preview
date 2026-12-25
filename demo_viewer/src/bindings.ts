@@ -14,6 +14,16 @@ export function bindUi(ui: ReplayUI, controller: ViewerController, scene: Replay
     controller.openFile(file);
     ui.file.value = '';
   }, { signal });
+  // A dropped file opens like a picked one; the page must not navigate to it.
+  window.addEventListener('dragover', event => {
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+  }, { signal });
+  window.addEventListener('drop', event => {
+    const file = event.dataTransfer?.files[0];
+    if (!file) return;
+    event.preventDefault();
+    controller.openFile(file);
+  }, { signal });
   ui.onOpenFile = file => controller.openFile(file);
   ui.onSeekTo = target => controller.seek(target);
   ui.onCameraPosition = position => scene.controls.setPosition(position);

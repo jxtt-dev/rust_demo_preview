@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  UNKNOWN_NAME, activePlayers, entityById, equipmentDescription, healthText, heldItemDescription,
+  UNKNOWN_NAME, summarizeEntities, entityById, equipmentDescription, healthText, heldItemDescription,
   identityKind, isSteamId, latestName, playerStatus, rosterRows, selectedRoster,
 } from '../../src/state/players.ts';
 import type { Components, EntityState, PlayerCatalog, PlayerObservation, Snapshot } from '../../src/replay/types.ts';
@@ -43,14 +43,14 @@ const A = '76561190000000001';
 const B = '76561190000000002';
 const C = '76561190000000003';
 
-test('activePlayers keys only rows that carry a known player steam id', () => {
+test('summarizeEntities keys only rows that carry a known player steam id', () => {
   const plain: EntityState = { entity: '9:0', components: { network: { prefabId: 1, group: null } } };
-  const active = activePlayers(snapshotOf([playerRow('2:0', B, 'Live'), playerRow('3:0', null, 'Pending'), plain]));
+  const { active } = summarizeEntities(snapshotOf([playerRow('2:0', B, 'Live'), playerRow('3:0', null, 'Pending'), plain]));
   assert.deepEqual([...active.keys()], [B]);
   assert.equal(active.get(B)!.entity, '2:0');
 });
 
-test('entityById indexes one snapshot and returns null for a miss or no snapshot', () => {
+test('entityById finds a row in one snapshot and returns null for a miss or no snapshot', () => {
   const snapshot = snapshotOf([playerRow('1:0', A, 'Alice')]);
   assert.equal(entityById(snapshot, '1:0')?.entity, '1:0');
   assert.equal(entityById(snapshot, 'missing'), null);
@@ -60,13 +60,13 @@ test('entityById indexes one snapshot and returns null for a miss or no snapshot
 test('a pending player joins the roster only after its steam id arrives', () => {
   const players: PlayerCatalog = { players: [{ steamId: A, observations: [observation('1:0', 'Alice')] }] };
   const pendingSnapshot = snapshotOf([playerRow('1:0', null, 'Alice')]);
-  const pendingActive = activePlayers(pendingSnapshot);
+  const { active: pendingActive } = summarizeEntities(pendingSnapshot);
   assert.equal(pendingActive.size, 0);
   const before = rosterRows(players, new Map(), pendingSnapshot, pendingActive);
   assert.deepEqual(before.map(row => [row.steamId, row.entity, row.absent]), [[A, null, true]]);
 
   const boundSnapshot = snapshotOf([playerRow('1:0', A, 'Alice')]);
-  const boundActive = activePlayers(boundSnapshot);
+  const { active: boundActive } = summarizeEntities(boundSnapshot);
   const after = rosterRows(players, new Map(), boundSnapshot, boundActive);
   assert.deepEqual(after.map(row => [row.steamId, row.entity, row.absent]), [[A, '1:0', false]]);
   assert.ok(!after.some(row => row.steamId === '0'));
@@ -78,7 +78,7 @@ test('rosterRows merges catalog identities with live entities', () => {
     { steamId: A, observations: [observation(null, 'Chatter')] },
     { steamId: B, observations: [observation('2:0', 'Earlier')] },
   ] };
-  const active = activePlayers(snapshotOf([
+  const { active } = summarizeEntities(snapshotOf([
     playerRow('2:0', B, 'Live', { affiliation: { clanId: '42', teamId: null }, combat: { state: 0, health: 40, maxHealth: 100, maxHealthOverride: null } }),
     playerRow('3:0', '5680', null),
     playerRow('4:0', C, 'Solo'),
@@ -105,7 +105,7 @@ test('a live entity decides the roster kind even when the catalog has no entity'
     { steamId: A, observations: [observation(null, 'Chat only')] },
     { steamId: '5680', observations: [observation(null, null)] },
   ] };
-  const active = activePlayers(snapshotOf([playerRow('1:0', A, 'Live'), playerRow('2:0', '5680', 'Scientist')]));
+  const { active } = summarizeEntities(snapshotOf([playerRow('1:0', A, 'Live'), playerRow('2:0', '5680', 'Scientist')]));
   const rows = rosterRows(players, new Map<string, 'other' | 'npc'>([[A, 'other'], ['5680', 'npc']]), snapshotOf([...active.values()]), active);
   const byId = new Map(rows.map(row => [row.steamId, row]));
   assert.equal(byId.get(A)!.kind, 'player');
@@ -113,7 +113,7 @@ test('a live entity decides the roster kind even when the catalog has no entity'
 });
 
 test('playerStatus reports live, wounded, and absent states only', () => {
-  const active = activePlayers(snapshotOf([
+  const { active } = summarizeEntities(snapshotOf([
     playerRow('1:0', A, 'P', { combat: { state: 0, health: 80, maxHealth: 100, maxHealthOverride: null } }),
     playerRow('2:0', B, 'W', { combat: { state: 0, health: 49, maxHealth: 100, maxHealthOverride: null } }),
     playerRow('3:0', C, 'No health'),

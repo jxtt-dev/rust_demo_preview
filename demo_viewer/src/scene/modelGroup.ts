@@ -1,6 +1,16 @@
 import type * as THREE from 'three';
+import { trustedLevels } from './detailLevels.ts';
 import { InstanceBatch } from './instanceBatch.ts';
 import type { AssetHandle, Bounds } from './assets.ts';
+import type { LoadPriority } from './loadQueue.ts';
+
+/** Where models come from. A source that has some models in memory hands those
+ * out at once, so they never show a placeholder. */
+export interface ModelSource {
+  acquire(key: string, priority?: LoadPriority): Promise<AssetHandle>;
+  loadedBounds?(key: string): Bounds | undefined;
+  acquireLoaded?(key: string): AssetHandle | undefined;
+}
 
 /** One loaded model shared by a set of render keys, with its instanced batch.
  * The owner keeps the key set and decides when the group is unused. */
@@ -21,13 +31,16 @@ export class ModelGroup {
     return this.handle?.bounds;
   }
 
-  /** Acquire the model once. A stale reply (the owner replaced or dropped this
-   * group) releases the handle. `settled` runs after attach or error. */
-  load(model: string, acquire: (key: string) => Promise<AssetHandle>, current: () => boolean, settled: (group: ModelGroup) => void): void {
+  /** Acquire the model once. A model in memory is attached before this returns.
+   * Otherwise `settled` runs after attach or error; a stale reply (the owner
+   * replaced or dropped this group) releases the handle. */
+  load(model: string, source: ModelSource, priority: LoadPriority, current: () => boolean, settled: (group: ModelGroup) => void): void {
+    const loaded = source.acquireLoaded?.(model);
+    if (loaded) { this.attach(loaded); return; }
     void (async () => {
       let handle: AssetHandle;
       try {
-        handle = await acquire(model);
+        handle = await source.acquire(model, priority);
       } catch (error) {
         if (!current()) return;
         this.error = String(error);
@@ -44,7 +57,7 @@ export class ModelGroup {
    * its error and releases the handle instead of throwing at the caller. */
   attach(handle: AssetHandle): void {
     try {
-      this.batch = new InstanceBatch(this.parent, handle.scene, handle.model.correction);
+      this.batch = new InstanceBatch(this.parent, handle.scene, handle.model.correction, trustedLevels(handle.model, handle.levels));
       this.handle = handle;
     } catch (error) {
       handle.release();

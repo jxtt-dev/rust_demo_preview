@@ -97,10 +97,13 @@ function viewToggles(): ViewToggles {
     showDoors: true,
     showDeployables: true,
     showPrefabs: true,
+    earlyBases: true,
     overlayPlayers: false,
     terrainMesh: true,
     terrainWireframe: false,
     terrainTexture: true,
+    simplifyFar: true,
+    smoothMovement: true,
   };
 }
 

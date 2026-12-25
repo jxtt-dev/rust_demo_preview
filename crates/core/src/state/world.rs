@@ -5,7 +5,7 @@ use crate::contract::{
     Checkpoint, CheckpointRecord, ComponentMap, ComponentName, ContractError, EntityKey, Event,
     PatchEvent, SpawnEvent,
 };
-use crate::limits::{MAX_ACTIVE_ENTITIES, MAX_NETWORK_IDENTITIES};
+use crate::limits::{ENTITY_KEY_ASCII_BYTES, MAX_ACTIVE_ENTITIES, MAX_NETWORK_IDENTITIES};
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -323,7 +323,14 @@ impl World {
     /// Sort detached snapshot records in ASCII `network:generation` order.
     pub(crate) fn sort_snapshot_arcs(records: &mut [(EntityKey, Arc<ComponentMap>)]) {
         use rayon::prelude::*;
-        records.par_sort_unstable_by_key(|(key, _)| *key);
+        // The order of the ASCII text is the order of the zero-padded text
+        // buffer, so each key is formatted once instead of at every
+        // comparison. Keys are unique, so the sort needs no stability.
+        records.par_sort_by_cached_key(|(key, _)| {
+            let mut text = [0_u8; ENTITY_KEY_ASCII_BYTES];
+            key.encode_ascii(&mut text);
+            text
+        });
     }
 
     /// Return detached records sorted in ASCII `network:generation` order.

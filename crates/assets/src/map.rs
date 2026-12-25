@@ -1,7 +1,7 @@
-//! Map download and cache resolution.
+//! Map lookup: explicit path, cache, map folders, game installs, download.
 //!
-//! Resolves an explicit path, an identity-keyed cache hit, or an opt-in
-//! download, and returns the local file path for the core decoder.
+//! [`resolve`] returns the local map file of a demo and how sure the match is,
+//! or the reason why there is none. A map from a folder is used in place.
 //!
 //! Downloaded map bytes are untrusted. The URL comes from the demo header, the
 //! server is not authenticated, and the decoder treats the bytes as hostile
@@ -9,13 +9,17 @@
 //! follows each redirect through the same check, checks the claimed byte count,
 //! and records a SHA-256 sidecar next to the map.
 
+mod ground;
+mod keep;
+mod library;
+
 use std::io::{Read, Write};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, UNIX_EPOCH};
 
 use demo_parser_core::demo::Header;
-use demo_parser_core::fsutil::write_atomic;
+use demo_parser_core::fsutil::{persist_temporary, temporary_file_in, write_atomic};
 use demo_parser_core::limits::MAX_MAP_BYTES;
 use demo_parser_core::terrain::{MapError, map_key};
 use reqwest::Url;
@@ -35,6 +39,113 @@ const READ_BYTES: usize = 1024 * 1024;
 /// Suffix of the sidecar that records the digest, length, and mtime of a cached map.
 const SIDECAR_SUFFIX: &str = ".sha256";
 
+pub use ground::{Recording, rebuild_terrain};
+pub use keep::{keep_copy, kept_maps, needs_copy};
+pub use library::MapLibrary;
+
+/// Where [`resolve`] looks for a map.
+#[derive(Debug, Clone, Default)]
+pub struct MapSettings {
+    /// Map file that the user named. It is used without any lookup.
+    pub map_path: Option<PathBuf>,
+    /// Folder for downloaded and copied maps and the folder index.
+    pub cache_dir: Option<PathBuf>,
+    /// Folders with map files. They are read, never written.
+    pub maps_dirs: Vec<PathBuf>,
+    /// `maps` folder next to the demo folder; [`MapSettings::for_demo`] sets it.
+    pub demo_maps_dir: Option<PathBuf>,
+    /// Also search the map folders of installed Rust clients.
+    pub detect_installs: bool,
+    /// Download the map from the URL in the demo header as the last step.
+    pub allow_download: bool,
+    /// Copy an exact map of the game into the cache; see [`keep_copy`].
+    pub keep_copies: bool,
+}
+
+impl MapSettings {
+    /// Settings for one demo: with install detection on, the `maps` folder
+    /// next to the demo folder is also searched.
+    #[must_use]
+    pub fn for_demo(&self, demo: &Path) -> Self {
+        let mut settings = self.clone();
+        settings.demo_maps_dir = settings
+            .detect_installs
+            .then(|| sibling_maps_dir(demo))
+            .flatten()
+            .filter(|maps| !settings.maps_dirs.contains(maps));
+        settings
+    }
+}
+
+/// Where a map came from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum MapSource {
+    /// The user named the file.
+    Explicit,
+    /// The map cache holds the file.
+    Cache,
+    /// A map folder from the settings holds the file.
+    Folder,
+    /// The `maps` folder next to the demo folder holds the file.
+    DemoFolder,
+    /// An installed Rust client holds the file.
+    GameInstall,
+    /// The file was downloaded now.
+    Download,
+}
+
+impl MapSource {
+    /// Stable name for JSON output.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Explicit => "explicit",
+            Self::Cache => "cache",
+            Self::Folder => "folder",
+            Self::DemoFolder => "demo-folder",
+            Self::GameInstall => "game",
+            Self::Download => "download",
+        }
+    }
+}
+
+/// How sure it is that a file is the map of the demo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum MapProof {
+    /// The object checksum equals the checksum in the demo header.
+    Checksum,
+    /// The file name and the world size fit.
+    Name,
+    /// The checksum is missing or differs; the file was named by the user or
+    /// came from the URL in the header.
+    Unverified,
+}
+
+impl MapProof {
+    /// Stable name for JSON output.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Checksum => "checksum",
+            Self::Name => "name",
+            Self::Unverified => "unverified",
+        }
+    }
+}
+
+/// A local map file for a demo.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedMap {
+    /// Map file. It can lie in a game folder, so never write to it.
+    pub path: PathBuf,
+    /// Where the file came from.
+    pub source: MapSource,
+    /// How sure the match is.
+    pub proof: MapProof,
+}
+
 /// Map download and cache failures.
 #[derive(Debug, Clone, thiserror::Error)]
 #[non_exhaustive]
@@ -42,6 +153,9 @@ pub enum MapFetchError {
     /// The map bytes or the local cached file are invalid.
     #[error(transparent)]
     Map(#[from] MapError),
+    /// No local file is the map of the demo, and no download was allowed.
+    #[error("{0}")]
+    NotFound(String),
     /// The HTTP request failed or the server refused it.
     #[error("map download failed: {message}")]
     Http {
@@ -62,7 +176,7 @@ impl MapFetchError {
     fn is_retryable(&self) -> bool {
         match self {
             Self::Map(MapError::Io(_)) | Self::Timeout => true,
-            Self::Map(_) => false,
+            Self::Map(_) | Self::NotFound(_) => false,
             Self::Http { status, .. } => status.is_none_or(|status| {
                 status == 403 || status == 408 || status == 429 || (500..600).contains(&status)
             }),
@@ -277,10 +391,15 @@ pub fn cached_map_is_valid(map: &Path) -> Result<bool, MapFetchError> {
     if mtime_nanos(&metadata).is_some_and(|mtime| mtime == recorded_mtime) {
         return Ok(true);
     }
-    let file = std::fs::File::open(map).map_err(MapError::from)?;
+    Ok(file_digest(map)? == digest)
+}
+
+/// SHA-256 hex digest of a file.
+fn file_digest(path: &Path) -> Result<String, MapFetchError> {
+    let file = std::fs::File::open(path).map_err(MapError::from)?;
     let mut hasher = Sha256::new();
     std::io::copy(&mut std::io::BufReader::new(file), &mut hasher).map_err(MapError::from)?;
-    Ok(hex_encode(&hasher.finalize()) == digest)
+    Ok(hex_encode(&hasher.finalize()))
 }
 
 /// Copy a map body, enforce the size cap, and return the byte count and the
@@ -400,12 +519,11 @@ fn download_attempt(url: &Url, destination: &Path, parent: &Path) -> Result<(), 
         }
         .into());
     }
-    let mut temporary = tempfile::NamedTempFile::new_in(parent).map_err(MapError::from)?;
+    let mut temporary = temporary_file_in(parent).map_err(MapError::from)?;
     let (total, digest) = copy_map_body(&mut response, &mut temporary, claimed)?;
     temporary.flush().map_err(MapError::from)?;
     temporary.as_file().sync_all().map_err(MapError::from)?;
-    temporary.persist(destination).map_err(|error| {
-        let inner = std::io::Error::from(error);
+    persist_temporary(temporary, destination).map_err(|inner| {
         let kind = inner.kind();
         MapError::from(std::io::Error::new(
             kind,
@@ -418,30 +536,113 @@ fn download_attempt(url: &Url, destination: &Path, parent: &Path) -> Result<(), 
     write_sidecar(destination, &digest, total)
 }
 
-/// Resolve an explicit path, a verified cache hit, or an opt-in download.
-pub fn resolve_map(
+/// True when the object checksum of a file equals the header checksum.
+fn has_header_checksum(library: &mut MapLibrary, header: &Header, map: &Path) -> bool {
+    header.checksum.as_deref().is_some_and(|checksum| {
+        library
+            .identify_path(map)
+            .is_some_and(|identity| identity.matches_checksum(checksum))
+    })
+}
+
+fn proof(library: &mut MapLibrary, header: &Header, map: &Path) -> MapProof {
+    if has_header_checksum(library, header, map) {
+        MapProof::Checksum
+    } else {
+        MapProof::Unverified
+    }
+}
+
+/// File that the cache uses for the map of a demo.
+fn cache_path(header: &Header, settings: &MapSettings) -> Option<PathBuf> {
+    let dir = settings.cache_dir.as_ref()?;
+    Some(dir.join(format!("{}.map", map_key(header))))
+}
+
+/// Check the cached file.
+///
+/// A file without a sidecar was copied there by hand. It counts when its
+/// object checksum is the one in the header, and it gets a sidecar.
+fn cached_map(
     header: &Header,
-    map_path: Option<&Path>,
-    cache_dir: Option<&Path>,
-    allow_download: bool,
-) -> Result<PathBuf, MapFetchError> {
-    if let Some(path) = map_path {
-        return Ok(path.to_path_buf());
+    path: &Path,
+    library: &mut MapLibrary,
+) -> Result<Option<ResolvedMap>, MapFetchError> {
+    if !path.is_file() {
+        return Ok(None);
     }
-    let cached = cache_dir.map(|dir| dir.join(format!("{}.map", map_key(header))));
-    if let Some(path) = &cached
-        && path.is_file()
-        && cached_map_is_valid(path)?
-    {
-        return Ok(path.clone());
+    if !cached_map_is_valid(path)? {
+        if read_sidecar(path).is_some() || !has_header_checksum(library, header, path) {
+            return Ok(None);
+        }
+        let length = std::fs::metadata(path).map_err(MapError::from)?.len();
+        write_sidecar(path, &file_digest(path)?, length)?;
     }
-    if !allow_download {
-        return Err(MapError::Source(if cached.as_ref().is_some_and(|path| path.is_file()) {
-            "cached map does not match its .sha256 sidecar; download it again or delete the file"
-        } else {
-            "terrain needs an explicit local map, an identified cache, or opt-in download"
-        })
-        .into());
+    Ok(Some(ResolvedMap {
+        path: path.to_path_buf(),
+        source: MapSource::Cache,
+        proof: proof(library, header, path),
+    }))
+}
+
+/// Find the local map of a demo without a download.
+///
+/// The order is the explicit path, the cache, the map folders, and the game
+/// installs. A cached file whose checksum differs from the header gives way to
+/// a proven file from a folder.
+///
+/// Use one [`MapLibrary`] for many demos; it lists the folders once.
+pub fn locate(
+    header: &Header,
+    settings: &MapSettings,
+    library: &mut MapLibrary,
+) -> Result<Option<ResolvedMap>, MapFetchError> {
+    if let Some(path) = &settings.map_path {
+        return Ok(Some(ResolvedMap {
+            path: path.clone(),
+            source: MapSource::Explicit,
+            proof: proof(library, header, path),
+        }));
+    }
+    let cached = match cache_path(header, settings) {
+        Some(path) => cached_map(header, &path, library)?,
+        None => None,
+    };
+    let result = match cached {
+        Some(map) if map.proof == MapProof::Checksum => Some(map),
+        cached => library
+            .find(header)
+            .filter(|map| cached.is_none() || map.proof == MapProof::Checksum)
+            .or(cached),
+    };
+    library.save();
+    Ok(result)
+}
+
+/// Resolve the map of a demo: a local file, or an opt-in download.
+///
+/// # Errors
+///
+/// Returns the reason when no file was found, the download failed, or a file
+/// could not be read. A caller can still show the demo without this map.
+pub fn resolve(header: &Header, settings: &MapSettings) -> Result<ResolvedMap, MapFetchError> {
+    let mut library = MapLibrary::open(settings);
+    if let Some(map) = locate(header, settings, &mut library)? {
+        return Ok(map);
+    }
+    let cached = cache_path(header, settings);
+    if !settings.allow_download {
+        return Err(MapFetchError::NotFound(
+            if cached.as_ref().is_some_and(|path| path.is_file()) {
+                "the cached map does not match its .sha256 sidecar or the demo; delete the file or allow the download"
+                    .to_owned()
+            } else {
+                format!(
+                    "no local file is the map of this demo ({} map folder(s) searched); add a map folder or allow the download",
+                    library.folder_count()
+                )
+            },
+        ));
     }
     let Some(target) = cached else {
         return Err(MapError::Source("map download needs an explicit cache directory").into());
@@ -450,8 +651,45 @@ pub fn resolve_map(
         return Err(MapError::Source("the demo header has no map URL").into());
     };
     download_map(url, &target)?;
-    Ok(target)
+    let proof = proof(&mut library, header, &target);
+    library.save();
+    Ok(ResolvedMap {
+        path: target,
+        source: MapSource::Download,
+        proof,
+    })
 }
+
+/// `maps` folder next to the folder of a demo.
+///
+/// The game records to `<Rust>/demos` and keeps its maps in `<Rust>/maps`, so
+/// this also finds a copied or moved game folder.
+fn sibling_maps_dir(demo: &Path) -> Option<PathBuf> {
+    let demo = std::path::absolute(demo).ok()?;
+    let maps = demo.parent()?.parent()?.join("maps");
+    maps.is_dir().then_some(maps)
+}
+
+/// Resolve an explicit path, a cached map, or an opt-in download, without any
+/// map folder. [`resolve`] also searches folders and says how sure it is.
+pub fn resolve_map(
+    header: &Header,
+    map_path: Option<&Path>,
+    cache_dir: Option<&Path>,
+    allow_download: bool,
+) -> Result<PathBuf, MapFetchError> {
+    let settings = MapSettings {
+        map_path: map_path.map(Path::to_path_buf),
+        cache_dir: cache_dir.map(Path::to_path_buf),
+        allow_download,
+        ..MapSettings::default()
+    };
+    resolve(header, &settings).map(|map| map.path)
+}
+
+#[cfg(test)]
+mod lookup_tests;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -496,7 +734,7 @@ mod tests {
     }
 
     #[test]
-    fn cached_map_without_sidecar_is_rejected() {
+    fn unproven_cached_map_without_sidecar_is_rejected() {
         let dir = tempfile::tempdir().expect("tempdir");
         let header = test_header("https://example.test/map.map");
         let cached = dir.path().join(format!("{}.map", map_key(&header)));
@@ -521,7 +759,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("tempdir");
         let header = test_header("https://example.test/map.map");
         let error = resolve_map(&header, None, Some(dir.path()), false).expect_err("miss");
-        assert!(error.to_string().contains("opt-in download"), "{error}");
+        assert!(error.to_string().contains("add a map folder"), "{error}");
     }
 
     #[test]

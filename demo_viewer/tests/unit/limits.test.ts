@@ -126,23 +126,25 @@ function manifestWithShards(count: number): Manifest {
   return manifest;
 }
 
-/** Fixture whose second checkpoint declares `count` entities in two shards. */
+/** Fixture whose second checkpoint declares `count` entities in full shards. */
 function manifestWithEntities(count: number): Manifest {
   const manifest = structuredClone(fixture.manifest);
   const checkpoint = manifest.checkpoints[1];
   checkpoint.afterSeq = fixture.manifest.events.at(-1)!.firstSeq;
   checkpoint.entities = count;
-  const first = Math.ceil(count / 2);
-  checkpoint.entries = [
-    { path: 'checkpoints/000001/000000.jsonl', bytes: 1, records: first },
-    { path: 'checkpoints/000001/000001.jsonl', bytes: 1, records: count - first },
-  ];
+  checkpoint.entries = [];
+  for (let left = count; left > 0; left -= limits.MAX_COLLECTION) {
+    const index = String(checkpoint.entries.length).padStart(6, '0');
+    checkpoint.entries.push({
+      path: `checkpoints/000001/${index}.jsonl`, bytes: 1, records: Math.min(left, limits.MAX_COLLECTION),
+    });
+  }
   return manifest;
 }
 
-test('a checkpoint accepts 136,000 entities and rejects 136,001', () => {
+test('a checkpoint accepts 300,000 entities and rejects 300,001', () => {
   validateManifest(manifestWithEntities(limits.MAX_ACTIVE_ENTITIES), 0);
-  assert.throws(() => validateManifest(manifestWithEntities(limits.MAX_ACTIVE_ENTITIES + 1), 0), /Invalid integer: 136001/);
+  assert.throws(() => validateManifest(manifestWithEntities(limits.MAX_ACTIVE_ENTITIES + 1), 0), /Invalid integer: 300001/);
 });
 
 test('terrain metadata accepts 16 MiB and rejects one byte more', () => {

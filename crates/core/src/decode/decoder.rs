@@ -375,7 +375,7 @@ impl Decoder {
                 });
             }
             PacketType::Tick => {
-                let payload = decode_tick(&mut self.session, &mut reader, input.t_ms)?;
+                let payload = decode_tick(&mut self.session, &mut reader)?;
                 if payload.position.is_some()
                     || payload.model_state.is_some()
                     || payload.parent.is_some()

@@ -5,6 +5,9 @@ import type { Pose, PoseResolver } from './poses.ts';
 
 export const EMPTY: Snapshot = { tMs: 0, afterSeq: -1, entities: [], endpoints: [], chat: [], activity: [] };
 
+/** Largest share of changed rows that a snapshot applies as a delta. */
+const MAX_DELTA_SHARE = 0.5;
+
 /** Rows the diff changed, plus the connection topology the caller must relay. */
 export interface WorldDelta {
   removed: string[];
@@ -19,7 +22,14 @@ export interface WorldDelta {
 export class WorldDiff {
   private snapshotValue: Omit<Snapshot, 'entities'> = EMPTY;
   private rowMap = new Map<string, EntityState>();
-  private endpointMap = new Map<string, PoseEndpoint>();
+  /** Movements that are not drawn to their end yet, the oldest first. */
+  private readonly moves = new Map<string, PoseEndpoint[]>();
+  /** The movement that each entity shows at `poseMs`. */
+  private readonly endpointMap = new Map<string, PoseEndpoint>();
+  /** Time of the drawn poses. Playback keeps it a little behind the rows, so
+   * that the end of every drawn movement is known. */
+  private poseMs = 0;
+  private smooth = true;
   private readonly poseCache = new Map<string, Pose>();
   private readonly failedCache = new Set<string>();
   private readonly transientVisiting = new Set<string>();
@@ -47,11 +57,48 @@ export class WorldDiff {
 
   pose(key: string): Pose | undefined { return this.poseCache.get(key); }
 
+  /** Entities whose parent is `key`. */
+  children(key: string): Iterable<string> { return this.childrenIndex.get(key) ?? []; }
+
+  /** The delta that leads to `snapshot`, or null when most rows differ and a
+   * full pass is cheaper. */
+  deltaTo(snapshot: Snapshot): AdvanceDelta | null {
+    const limit = snapshot.entities.length * MAX_DELTA_SHARE;
+    const changed: EntityState[] = [];
+    const keys = new Set<string>();
+    for (const row of snapshot.entities) {
+      keys.add(row.entity);
+      if (sameValue(this.rowMap.get(row.entity), row)) continue;
+      changed.push(row);
+      if (changed.length > limit) return null;
+    }
+    const removed: string[] = [];
+    for (const key of this.rowMap.keys()) if (!keys.has(key)) removed.push(key);
+    return { tMs: snapshot.tMs, afterSeq: snapshot.afterSeq, changed, removed, chat: snapshot.chat, endpoints: snapshot.endpoints, activity: snapshot.activity };
+  }
+
+  /** Put the rows in the order of `rows`, which lists the same keys. Returns true
+   * when the order changed. */
+  reorder(rows: readonly EntityState[]): boolean {
+    let index = 0;
+    let same = true;
+    for (const key of this.rowMap.keys()) if (rows[index++]?.entity !== key) { same = false; break; }
+    if (same) return false;
+    const { rowMap } = this;
+    this.rowMap = new Map(rows.map(row => [row.entity, rowMap.get(row.entity) ?? row]));
+    return true;
+  }
+
   /** Replace every cache and resolve all poses. Returns the new rows in order. */
   reset(snapshot: Snapshot): readonly EntityState[] {
     this.snapshotValue = snapshot;
-    this.rowMap = new Map(snapshot.entities.map(row => [row.entity, row]));
-    this.endpointMap = new Map(snapshot.endpoints.map(value => [value.entity, value]));
+    const rows = this.rowMap = new Map<string, EntityState>();
+    for (const row of snapshot.entities) rows.set(row.entity, row);
+    this.poseMs = snapshot.tMs;
+    this.moves.clear();
+    this.endpointMap.clear();
+    this.addMoves(snapshot.endpoints);
+    this.chooseMoves(new Set());
     this.poseCache.clear();
     this.failedCache.clear();
     this.transientVisiting.clear();
@@ -67,12 +114,16 @@ export class WorldDiff {
 
   /** Apply one delta, rebuild the affected pose caches, and report the rows to
    * recompute. `prepare` runs after the rows change but before pose resolution,
-   * so the caller can drop the caches and visuals that the old poses fed. */
-  apply(delta: AdvanceDelta, prepare?: (state: WorldDelta) => void): WorldDelta {
+   * so the caller can drop the caches and visuals that the old poses fed.
+   * `poseMs` is the time of the drawn poses, not later than the delta. */
+  apply(delta: AdvanceDelta, prepare?: (state: WorldDelta) => void, poseMs = delta.tMs): WorldDelta {
     const invalid = new Set<string>();
     const removed = this.removeRows(delta.removed, invalid);
     const { ioChanged, topology, promoted } = this.changeRows(delta.changed, invalid);
-    this.replaceEndpoints(delta, invalid);
+    this.snapshotValue = { tMs: delta.tMs, afterSeq: delta.afterSeq, chat: delta.chat, endpoints: delta.endpoints, activity: delta.activity };
+    this.poseMs = poseMs;
+    this.addMoves(delta.endpoints);
+    this.chooseMoves(invalid);
     const recompute = this.dependantsOf(invalid);
     const state: WorldDelta = { removed, ioChanged, topology, promoted, recompute };
     this.evict(recompute);
@@ -89,7 +140,8 @@ export class WorldDiff {
   clear(): void {
     this.snapshotValue = EMPTY;
     this.rowMap = new Map();
-    this.endpointMap = new Map();
+    this.moves.clear();
+    this.endpointMap.clear();
     this.poseCache.clear();
     this.failedCache.clear();
     this.transientVisiting.clear();
@@ -107,6 +159,7 @@ export class WorldDiff {
       // again, and its children must move with it.
       if (this.childrenIndex.get(key)?.size === 0) this.childrenIndex.delete(key);
       this.rowMap.delete(key);
+      this.moves.delete(key);
       this.endpointMap.delete(key);
       this.poseCache.delete(key);
       this.failedCache.delete(key);
@@ -124,7 +177,11 @@ export class WorldDiff {
     let topology = false, promoted = false;
     for (const row of rows) {
       const old = this.rowMap.get(row.entity);
-      if (old?.components.parent?.entity !== row.components.parent?.entity) this.unlinkParent(row.entity, old?.components.parent?.entity ?? null);
+      if (old?.components.parent?.entity !== row.components.parent?.entity) {
+        this.unlinkParent(row.entity, old?.components.parent?.entity ?? null);
+        // The old movement is in the space of the old parent.
+        this.dropMoves(row.entity);
+      }
       this.rowMap.set(row.entity, row);
       this.linkChild(row.components.parent?.entity ?? null, row.entity);
       if (!sameValue(old?.components.io, row.components.io)) { ioChanged.push(row); topology = true; }
@@ -134,16 +191,49 @@ export class WorldDiff {
     return { ioChanged, topology, promoted };
   }
 
-  /** Replace the endpoint map and the cursor. Keys that had or have an endpoint
-   * are invalid, because their poses may move. */
-  private replaceEndpoints(delta: AdvanceDelta, invalid: Set<string>): void {
-    const previousEndpoints = this.endpointMap;
-    const newEndpoints = new Map<string, PoseEndpoint>();
-    for (const endpoint of delta.endpoints) newEndpoints.set(endpoint.entity, endpoint);
-    for (const key of previousEndpoints.keys()) invalid.add(key);
-    for (const key of newEndpoints.keys()) invalid.add(key);
-    this.endpointMap = newEndpoints;
-    this.snapshotValue = { tMs: delta.tMs, afterSeq: delta.afterSeq, chat: delta.chat, endpoints: delta.endpoints, activity: delta.activity };
+  /** Forget the movements of one entity, or of all. Their poses are resolved
+   * again by the next change. */
+  dropMoves(key?: string): void {
+    if (key === undefined) for (const list of this.moves.values()) list.length = 0;
+    else this.moves.get(key)?.splice(0);
+  }
+
+  /** Returns true when the setting changed; the caller then applies a delta. */
+  setSmooth(enable: boolean): boolean {
+    if (this.smooth === enable) return false;
+    this.smooth = enable;
+    if (!enable) this.dropMoves();
+    return true;
+  }
+
+  get moving(): boolean { return this.moves.size > 0; }
+
+  /** Add the movements that are not known yet. */
+  private addMoves(endpoints: readonly PoseEndpoint[]): void {
+    if (!this.smooth) return;
+    for (const endpoint of endpoints) {
+      if (endpoint.toMs < this.poseMs) continue;
+      const list = this.moves.get(endpoint.entity);
+      if (!list) this.moves.set(endpoint.entity, [endpoint]);
+      else if (list.at(-1)?.toMs !== endpoint.toMs) list.push(endpoint);
+    }
+  }
+
+  /** Select the movement at `poseMs` for every entity. Moving entities, and those
+   * that just arrived, are invalid. */
+  private chooseMoves(invalid: Set<string>): void {
+    for (const [key, list] of this.moves) {
+      let passed = 0;
+      while (passed < list.length && list[passed].toMs < this.poseMs) passed++;
+      if (passed) list.splice(0, passed);
+      invalid.add(key);
+      const endpoint = list.at(0);
+      if (endpoint) this.endpointMap.set(key, endpoint);
+      else {
+        this.moves.delete(key);
+        this.endpointMap.delete(key);
+      }
+    }
   }
 
   /** The invalid keys plus every entity that reads them through parent links. */
@@ -172,7 +262,7 @@ export class WorldDiff {
     return {
       rows: this.rowMap,
       endpoints: this.endpointMap,
-      tMs: this.snapshotValue.tMs,
+      tMs: this.poseMs,
       result: this.poseCache,
       failed: this.failedCache,
       visiting: this.transientVisiting,

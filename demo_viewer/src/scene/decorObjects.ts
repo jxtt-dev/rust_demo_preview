@@ -1,7 +1,9 @@
 import * as THREE from 'three';
-import type { AssetCatalog, AssetLibrary } from './assets.ts';
+import type { AssetCatalog } from './assets.ts';
+import { LOAD_PRIORITY } from './loadQueue.ts';
 import { nativeQuaternion, rendererMatrix } from './poses.ts';
-import { ModelGroup } from './modelGroup.ts';
+import { ModelGroup, type ModelSource } from './modelGroup.ts';
+import type { CullView } from './cullView.ts';
 import { DISTANCE_DEFAULTS } from '../utils.ts';
 import type { DecorPlacement } from '../replay/types.ts';
 
@@ -29,7 +31,7 @@ interface DecorItem {
 export class DecorObjects {
   private readonly parent: THREE.Group;
   private readonly catalog: AssetCatalog;
-  private readonly assets: Pick<AssetLibrary, 'acquire'>;
+  private readonly assets: ModelSource;
   private readonly groups = new Map<string, ModelGroup>();
   private items: DecorItem[] = [];
   private shown: boolean[] = [];
@@ -39,7 +41,7 @@ export class DecorObjects {
   private haveCamera = false;
   private membershipDirty = true;
 
-  constructor(parent: THREE.Group, catalog: AssetCatalog, assets: Pick<AssetLibrary, 'acquire'>) {
+  constructor(parent: THREE.Group, catalog: AssetCatalog, assets: ModelSource) {
     this.parent = parent; this.catalog = catalog; this.assets = assets;
   }
 
@@ -121,8 +123,15 @@ export class DecorObjects {
     for (const group of this.groups.values()) group.batch?.flush();
   }
 
+  /** Select the placements that draw in this view. Returns true when any changed. */
+  cull(view: CullView): boolean {
+    let changed = false;
+    for (const group of this.groups.values()) if (group.batch?.cull(view)) changed = true;
+    return changed;
+  }
+
   private startLoad(model: string, group: ModelGroup): void {
-    group.load(model, key => this.assets.acquire(key), () => !this.disposed && this.groups.get(model) === group, () => this.modelSettled(group));
+    group.load(model, this.assets, LOAD_PRIORITY.decor, () => !this.disposed && this.groups.get(model) === group, () => this.modelSettled(group));
   }
 
   // Show the placements that are inside the range at load completion.

@@ -1,51 +1,103 @@
 import * as THREE from 'three';
-import type { RenderCategory } from '../viewTypes.ts';
 import type { EntityVisual } from './entityVisual.ts';
+import type { LabelRows } from './labelRows.ts';
 import { DISTANCE_DEFAULTS, orderedItems } from '../utils.ts';
 import type { InventoryContainer } from '../replay/types.ts';
 
 export const MAX_SCENE_LABELS = 256;
 
-const _labelPoint = new THREE.Vector3();
-const _labelProjected = new THREE.Vector3();
+const _viewProjection = new THREE.Matrix4();
+/** Candidates collected before the farthest ones are dropped. */
+const CANDIDATE_LIMIT = MAX_SCENE_LABELS * 4;
 // Reused candidate objects; a steady frame allocates no object per label.
-const _candidates: { row: EntityVisual; distance: number }[] = [];
+const _candidates: { row: EntityVisual; distance: number; order: number }[] = [];
 
-// Anchor height that clears each category's model.
-const LABEL_HEIGHT: Record<RenderCategory, number> = {
-  player: 2.2, vehicle: 3.2, building: 1.3, deployable: 1.3, projectile: 1.3, excluded: 1.3, unknown: 1.3,
-};
-
-// Label candidates are bounded; selected objects get priority. Anchor heights clear each category.
-export function labelHeight(category: RenderCategory): number { return LABEL_HEIGHT[category]; }
-
+// Label candidates are bounded; selected objects get priority.
 // Candidate objects are reused between calls, so read the returned rows before the next call.
-export function visibleLabels(entities: readonly EntityVisual[], camera: THREE.PerspectiveCamera, keep: (row: EntityVisual, distance: number) => boolean) {
+export function visibleLabels(sources: readonly LabelRows[], camera: THREE.PerspectiveCamera, keep: (row: EntityVisual, distance: number) => boolean) {
   let count = 0;
-  for (const row of entities) {
-    // Cheap gates first: projection runs only for labels that can draw.
-    if (!row.rendered || !row.position) continue;
-    _labelPoint.fromArray(row.position);
-    _labelPoint.y += labelHeight(row.category);
-    const distance = _labelPoint.distanceTo(camera.position);
-    if (!keep(row, distance)) continue;
-    _labelProjected.copy(_labelPoint).project(camera);
-    if (_labelProjected.z < -1 || _labelProjected.z > 1 || Math.abs(_labelProjected.x) >= 1.1 || Math.abs(_labelProjected.y) >= 1.1) continue;
-    let candidate = _candidates[count];
-    if (candidate) {
-      candidate.row = row;
-      candidate.distance = distance;
-    } else {
-      candidate = { row, distance };
-      _candidates[count] = candidate;
+  let order = 0;
+  let overflow = false;
+  // Once more labels qualify than can draw, a row at this distance or beyond loses
+  // to all of them. That spares a big base the tests below for most rows.
+  let farthest = Infinity;
+  const m = _viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
+  const { x: cameraX, y: cameraY, z: cameraZ } = camera.position;
+  for (const { rows, anchors, selected } of sources) {
+    for (let slot = 0; slot < rows.length; slot++) {
+      // Cheap gates first: projection runs only for labels that can draw.
+      const x = anchors[slot * 3];
+      if (Number.isNaN(x)) continue;
+      const y = anchors[slot * 3 + 1];
+      const z = anchors[slot * 3 + 2];
+      const distance = Math.sqrt((x - cameraX) ** 2 + (y - cameraY) ** 2 + (z - cameraZ) ** 2);
+      if (distance >= farthest && selected[slot] === 0) continue;
+      const row = rows[slot];
+      if (!keep(row, distance)) continue;
+      // Clip-space test: inside the depth range and 10 % past the screen edges.
+      const w = m[3] * x + m[7] * y + m[11] * z + m[15];
+      if (w <= 0 || Math.abs(m[2] * x + m[6] * y + m[10] * z + m[14]) > w ||
+          Math.abs(m[0] * x + m[4] * y + m[8] * z + m[12]) >= 1.1 * w ||
+          Math.abs(m[1] * x + m[5] * y + m[9] * z + m[13]) >= 1.1 * w) continue;
+      let candidate = _candidates[count];
+      if (candidate) {
+        candidate.row = row;
+        candidate.distance = distance;
+        candidate.order = order;
+      } else {
+        candidate = { row, distance, order };
+        _candidates[count] = candidate;
+      }
+      order++;
+      if (++count === CANDIDATE_LIMIT) {
+        selectFirst(count, MAX_SCENE_LABELS);
+        count = MAX_SCENE_LABELS;
+        overflow = true;
+        farthest = 0;
+        for (let i = 0; i < count; i++) if (!_candidates[i].row.selected) farthest = Math.max(farthest, _candidates[i].distance);
+      }
     }
-    count++;
   }
-  const overflow = count > MAX_SCENE_LABELS;
-  const labels = _candidates.slice(0, count);
-  labels.sort((a, b) => Number(b.row.selected) - Number(a.row.selected) || a.distance - b.distance);
-  if (labels.length > MAX_SCENE_LABELS) labels.length = MAX_SCENE_LABELS;
+  if (count > MAX_SCENE_LABELS) {
+    overflow = true;
+    selectFirst(count, MAX_SCENE_LABELS);
+  }
+  const labels = _candidates.slice(0, Math.min(count, MAX_SCENE_LABELS));
+  labels.sort(labelOrder);
   return { labels, overflow };
+}
+
+type Candidate = (typeof _candidates)[number];
+
+// Selected rows first, then the nearest. Rows at one spot, such as a door in its
+// frame, keep their entity order, so overlapping labels never swap.
+function labelOrder(a: Candidate, b: Candidate): number {
+  return Number(b.row.selected) - Number(a.row.selected) || a.distance - b.distance || a.order - b.order;
+}
+
+/** Move the first `wanted` of `count` candidates to the front, in any order. */
+function selectFirst(count: number, wanted: number): void {
+  let low = 0;
+  let high = count - 1;
+  while (low < high) {
+    const pivot = _candidates[(low + high) >> 1];
+    let i = low;
+    let j = high;
+    while (i <= j) {
+      while (labelOrder(_candidates[i], pivot) < 0) i++;
+      while (labelOrder(_candidates[j], pivot) > 0) j--;
+      if (i <= j) {
+        const swap = _candidates[i];
+        _candidates[i] = _candidates[j];
+        _candidates[j] = swap;
+        i++;
+        j--;
+      }
+    }
+    if (wanted - 1 <= j) high = j;
+    else if (wanted - 1 >= i) low = i;
+    else return;
+  }
 }
 
 // Scene label text with proxy/placement decorations.

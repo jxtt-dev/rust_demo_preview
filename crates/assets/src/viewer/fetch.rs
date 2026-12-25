@@ -6,6 +6,7 @@
 //! single switch to a complete set of bytes.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -15,22 +16,28 @@ use rayon::prelude::*;
 
 use super::catalog::{
     CATALOG_VERSION, Catalog, CatalogSource, Correction, MAX_CATALOG_BYTES, ModelEntry,
-    VisualPrefab, validate,
+    grade_tokens, skin_tokens, validate, visual_prefabs,
 };
-use super::classify::{prefab_kind, render_category};
-use super::select::{Selection, select_models};
+use super::select::{ModelPaths, Selection, select_models};
 use super::{FetchSummary, PrefabFile, embedded_prefabs};
 use crate::AssetsError;
 use crate::http::{
     LISTING_TIMEOUT, MODEL_TIMEOUT, encode_path, git_blob_id_file, http_client,
     http_download_to_file, http_get, sha256_file,
 };
-use crate::pins::{
-    ASSET_COMMIT, ASSET_REPO, ASSET_REVISION, GRADES, MODEL_LIMIT, SKINS, TREE_LIMIT,
-};
+use crate::pins::{ASSET_COMMIT, ASSET_REPO, ASSET_REVISION, MODEL_LIMIT, TREE_LIMIT};
 
 /// Parallel model downloads. More connections do not make a small fetch faster.
 const MAX_PARALLEL_DOWNLOADS: usize = 8;
+
+/// Failed models without a success in between that end the fetch.
+///
+/// Each failure already used every retry, so twice the parallel downloads mean
+/// that the connection is lost and not that single files are bad.
+const MAX_FAILURES_IN_A_ROW: usize = 2 * MAX_PARALLEL_DOWNLOADS;
+
+/// Model failures that the error text lists by name.
+const MAX_LISTED_FAILURES: usize = 5;
 
 /// One downloaded model: repo path, catalog fields, and cache-hit flag.
 struct FetchedModel {
@@ -233,47 +240,87 @@ fn download_model_files(
 ) -> Result<Vec<FetchedModel>, AssetsError> {
     let mut ordered: Vec<&String> = selection.selected.keys().collect();
     ordered.sort();
+    fetch_all(&ordered, progress, |path| {
+        let correction = selection
+            .selected
+            .get(path)
+            .copied()
+            .expect("every downloaded model comes from the selection");
+        download_one_model(client, assets_dir, path, blobs, correction)
+    })
+}
+
+/// Run `fetch_one` for every path in parallel and collect the models.
+///
+/// A failed model does not stop the others. When [`MAX_FAILURES_IN_A_ROW`]
+/// models fail without a success in between, the connection is gone, and the
+/// models that have not started are left out instead of retried one by one.
+fn fetch_all(
+    ordered: &[&String],
+    progress: &(dyn Fn(f64) + Sync),
+    fetch_one: impl Fn(&str) -> Result<FetchedModel, AssetsError> + Sync,
+) -> Result<Vec<FetchedModel>, AssetsError> {
     let total = ordered.len();
     let counter = AtomicUsize::new(0);
     let reported = AtomicU64::new(0);
+    let failures_in_a_row = AtomicUsize::new(0);
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(total.clamp(1, MAX_PARALLEL_DOWNLOADS))
         .build()
         .map_err(|error| AssetsError::io("model download pool", std::io::Error::other(error)))?;
-    let results: Vec<Result<FetchedModel, AssetsError>> = pool.install(|| {
+    // `None` marks a model that was left out.
+    let results: Vec<Option<Result<FetchedModel, AssetsError>>> = pool.install(|| {
         ordered
             .par_iter()
             .map(|path| {
-                let correction = selection
-                    .selected
-                    .get(*path)
-                    .copied()
-                    .expect("every downloaded model comes from the selection");
-                let fetched =
-                    download_one_model(client, assets_dir, path.as_str(), blobs, correction)?;
-                if let Some(fraction) = report_progress(&counter, &reported, total) {
-                    progress(fraction);
+                if failures_in_a_row.load(Ordering::Relaxed) >= MAX_FAILURES_IN_A_ROW {
+                    return None;
                 }
-                Ok(fetched)
+                let fetched = fetch_one(path.as_str());
+                if let Ok(model) = &fetched {
+                    // A cached file says nothing about the connection.
+                    if !model.cached {
+                        failures_in_a_row.store(0, Ordering::Relaxed);
+                    }
+                    if let Some(fraction) = report_progress(&counter, &reported, total) {
+                        progress(fraction);
+                    }
+                } else {
+                    failures_in_a_row.fetch_add(1, Ordering::Relaxed);
+                }
+                Some(fetched)
             })
             .collect()
     });
     let mut models = Vec::with_capacity(results.len());
     let mut failures = Vec::new();
+    let mut left_out = 0_usize;
     for result in results {
         match result {
-            Ok(model) => models.push(model),
-            Err(error) => failures.push(crate::describe(&error)),
+            Some(Ok(model)) => models.push(model),
+            Some(Err(error)) => failures.push(crate::describe(&error)),
+            None => left_out += 1,
         }
     }
-    if !failures.is_empty() {
-        return Err(AssetsError::FetchFailed(format!(
-            "{} model(s) failed: {}",
-            failures.len(),
-            failures.join("; ")
-        )));
+    if failures.is_empty() {
+        return Ok(models);
     }
-    Ok(models)
+    let mut message = format!("{} model(s) failed: ", failures.len());
+    let listed = failures.len().min(MAX_LISTED_FAILURES);
+    message.push_str(&failures[..listed].join("; "));
+    if listed < failures.len() {
+        write!(message, "; and {} more", failures.len() - listed)
+            .expect("writing to a String cannot fail");
+    }
+    if left_out > 0 {
+        write!(
+            message,
+            "; stopped after repeated failures with {left_out} model(s) left. \
+             Fetch again to continue"
+        )
+        .expect("writing to a String cannot fail");
+    }
+    Err(AssetsError::FetchFailed(message))
 }
 
 /// Built model entries with download and cache-hit counts.
@@ -314,25 +361,6 @@ fn build_catalog(
     selection: &Selection,
     models: BTreeMap<String, ModelEntry>,
 ) -> Catalog {
-    let prefabs: BTreeMap<String, VisualPrefab> = metadata
-        .prefabs
-        .iter()
-        .map(|(id, prefab)| {
-            (
-                id.clone(),
-                VisualPrefab {
-                    name: prefab.name.clone(),
-                    path: prefab.path.clone(),
-                    category: render_category(&prefab.name, &prefab.path, &prefab.components),
-                    kind: prefab_kind(
-                        id.parse().unwrap_or_default(),
-                        &prefab.path,
-                        &prefab.components,
-                    ),
-                },
-            )
-        })
-        .collect();
     Catalog {
         version: CATALOG_VERSION,
         revision: ASSET_REVISION.to_owned(),
@@ -341,17 +369,11 @@ fn build_catalog(
             url: format!("https://github.com/{ASSET_REPO}"),
             revision: ASSET_COMMIT.to_owned(),
         },
-        grade_tokens: GRADES
-            .iter()
-            .map(|(grade, token)| (grade.to_string(), (*token).to_owned()))
-            .collect(),
-        skin_tokens: SKINS
-            .iter()
-            .map(|(skin, token)| ((*skin).to_owned(), (*token).to_owned()))
-            .collect(),
+        grade_tokens: grade_tokens(),
+        skin_tokens: skin_tokens(),
         models,
         bindings: selection.bindings.clone(),
-        prefabs,
+        prefabs: visual_prefabs(metadata),
     }
 }
 
@@ -432,7 +454,7 @@ pub fn fetch_assets(
     let listing_client = http_client(LISTING_TIMEOUT)?;
     let listing = fetch_tree_listing(&listing_client)?;
     let metadata = embedded_prefabs()?;
-    let selection = select_models(&metadata, &listing.paths)?;
+    let selection = select_models(&metadata, &ModelPaths::new(&listing.paths))?;
     if selection.selected.is_empty() {
         return Err(AssetsError::FetchFailed(
             "no model matched the pinned prefab snapshot".to_owned(),
@@ -453,4 +475,68 @@ pub fn fetch_assets(
         fetched,
         log,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn model(path: &str) -> FetchedModel {
+        FetchedModel {
+            path: path.to_owned(),
+            entry: ModelEntry {
+                url: path.to_owned(),
+                bytes: 1,
+                sha256: String::new(),
+                correction: Correction::None,
+            },
+            cached: false,
+        }
+    }
+
+    fn failure(path: &str) -> AssetsError {
+        AssetsError::io(path, std::io::Error::other("connection reset"))
+    }
+
+    #[test]
+    fn a_lost_connection_ends_the_fetch_early() {
+        let paths: Vec<String> = (0..1000).map(|index| format!("{index:04}.glb")).collect();
+        let ordered: Vec<&String> = paths.iter().collect();
+        let attempts = AtomicUsize::new(0);
+        let error = fetch_all(&ordered, &|_| {}, |path| {
+            attempts.fetch_add(1, Ordering::Relaxed);
+            Err(failure(path))
+        })
+        .err()
+        .expect("every model fails");
+        let attempts = attempts.load(Ordering::Relaxed);
+        assert!(
+            attempts <= 3 * MAX_PARALLEL_DOWNLOADS,
+            "{attempts} attempts"
+        );
+        let message = error.to_string();
+        assert!(message.len() < 1000, "{message}");
+        assert!(message.contains("model(s) left"), "{message}");
+    }
+
+    #[test]
+    fn single_failures_do_not_stop_the_other_models() {
+        let paths: Vec<String> = (0..200).map(|index| format!("{index:04}.glb")).collect();
+        let ordered: Vec<&String> = paths.iter().collect();
+        let attempts = AtomicUsize::new(0);
+        let error = fetch_all(&ordered, &|_| {}, |path| {
+            attempts.fetch_add(1, Ordering::Relaxed);
+            if path.ends_with("50.glb") {
+                Err(failure(path))
+            } else {
+                Ok(model(path))
+            }
+        })
+        .err()
+        .expect("two models fail");
+        assert_eq!(attempts.load(Ordering::Relaxed), 200);
+        let message = error.to_string();
+        assert!(message.contains("2 model(s) failed"), "{message}");
+        assert!(!message.contains("left"), "{message}");
+    }
 }

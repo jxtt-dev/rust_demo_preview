@@ -4,6 +4,120 @@ use std::ffi::OsStr;
 use std::io::Write as _;
 use std::path::{Component, Path, PathBuf};
 
+/// Create a temporary file in `dir` whose name holds the ID of this process.
+///
+/// The file is deleted when the value is dropped. A process that is stopped from
+/// outside never drops it, so the name lets the stopping process find the
+/// leftover with [`remove_temporary_files`].
+///
+/// # Errors
+///
+/// Returns the file-system error when the file cannot be created.
+pub fn temporary_file_in(dir: &Path) -> std::io::Result<tempfile::NamedTempFile> {
+    tempfile::Builder::new()
+        .prefix(&temporary_prefix(std::process::id()))
+        .suffix(TEMPORARY_SUFFIX)
+        .tempfile_in(extended_path(dir, TEMPORARY_NAME_LEN))
+}
+
+/// Move a finished temporary file to `path`, replacing an existing file.
+///
+/// The file is deleted when the move fails. Use a file from
+/// [`temporary_file_in`] and the folder of `path`, so a path beyond the 260
+/// characters of the classic Windows API works too.
+///
+/// # Errors
+///
+/// Returns the file-system error of the move.
+pub fn persist_temporary(file: tempfile::NamedTempFile, path: &Path) -> std::io::Result<()> {
+    file.persist(extended_target(path))?;
+    Ok(())
+}
+
+/// Like [`persist_temporary`], but fail with
+/// [`AlreadyExists`](std::io::ErrorKind::AlreadyExists) instead of replacing a
+/// file.
+///
+/// # Errors
+///
+/// Returns the file-system error of the move.
+pub fn persist_new(file: tempfile::NamedTempFile, path: &Path) -> std::io::Result<()> {
+    file.persist_noclobber(extended_target(path))?;
+    Ok(())
+}
+
+/// `path` with its folder in the form that the rename of `tempfile` accepts.
+fn extended_target(path: &Path) -> PathBuf {
+    match (path.parent(), path.file_name()) {
+        (Some(parent), Some(name)) => {
+            let name_len = name.len().saturating_add(1);
+            extended_path(parent, name_len).join(name)
+        }
+        _ => path.to_path_buf(),
+    }
+}
+
+/// Room for a temporary file name and its separator.
+const TEMPORARY_NAME_LEN: usize = 32;
+
+/// Longest path, without the final NUL, that every Windows call accepts.
+const CLASSIC_PATH_LEN: usize = 259;
+
+/// `dir` in the extended `\\?\` form when a name of `name_len` would exceed the
+/// classic Windows path limit, else `dir` unchanged.
+///
+/// The standard library extends long paths itself, but the rename in the
+/// `tempfile` crate does not. `canonicalize` returns the extended form.
+fn extended_path(dir: &Path, name_len: usize) -> PathBuf {
+    let needs_extension = cfg!(windows)
+        && std::path::absolute(dir)
+            .is_ok_and(|full| full.as_os_str().len().saturating_add(name_len) > CLASSIC_PATH_LEN);
+    if needs_extension && let Ok(extended) = dir.canonicalize() {
+        return extended;
+    }
+    dir.to_path_buf()
+}
+
+/// Delete the temporary files that the stopped process `pid` left in `dir`.
+///
+/// `nested` also searches the folders below `dir`. A file that cannot be
+/// deleted stays; the caller has no better answer than to go on.
+pub fn remove_temporary_files(dir: &Path, pid: u32, nested: bool) {
+    let prefix = temporary_prefix(pid);
+    let mut folders = vec![dir.to_path_buf()];
+    while let Some(folder) = folders.pop() {
+        let Ok(entries) = std::fs::read_dir(&folder) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            if kind.is_dir() {
+                if nested {
+                    folders.push(entry.path());
+                }
+                continue;
+            }
+            let name = entry.file_name();
+            let is_leftover = name
+                .to_str()
+                .is_some_and(|name| name.starts_with(&prefix) && name.ends_with(TEMPORARY_SUFFIX));
+            if kind.is_file() && is_leftover {
+                let _ = std::fs::remove_file(entry.path());
+            }
+        }
+    }
+}
+
+/// End of every temporary file name.
+const TEMPORARY_SUFFIX: &str = ".tmp";
+
+/// Start of the temporary file names of process `pid`.
+fn temporary_prefix(pid: u32) -> String {
+    format!(".rdp-{pid}-")
+}
+
 /// Write bytes atomically through a sibling temporary file.
 ///
 /// Creates the parent directory when missing, writes and syncs the temporary
@@ -18,7 +132,7 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
         .map_or_else(|| Path::new(".").to_path_buf(), Path::to_path_buf);
     std::fs::create_dir_all(&parent)
         .map_err(|source| named_error(&parent, "create directory", &source))?;
-    let mut temporary = tempfile::NamedTempFile::new_in(&parent)
+    let mut temporary = temporary_file_in(&parent)
         .map_err(|source| named_error(&parent, "create temporary file in", &source))?;
     temporary
         .write_all(data)
@@ -27,9 +141,7 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
         .as_file()
         .sync_all()
         .map_err(|source| named_error(path, "sync", &source))?;
-    temporary
-        .persist(path)
-        .map_err(|error| named_error(path, "persist", &error.error))?;
+    persist_temporary(temporary, path).map_err(|source| named_error(path, "persist", &source))?;
     #[cfg(unix)]
     sync_directory(&parent)?;
     Ok(())
@@ -168,6 +280,48 @@ mod tests {
         // Remove the file so the output does not exist and identity cannot help.
         fs::remove_file(&file).expect("remove");
         assert!(same_file(&file, &upper), "missing output, other case");
+    }
+
+    #[test]
+    fn write_atomic_accepts_a_path_beyond_the_classic_windows_limit() {
+        let d = dir();
+        let mut folder = d.path().to_path_buf();
+        for _ in 0..3 {
+            folder.push("a".repeat(100));
+        }
+        for path in [
+            folder.join("out.json"),
+            d.path().join(format!("{}.json", "b".repeat(240))),
+        ] {
+            write_atomic(&path, b"first").expect("create");
+            write_atomic(&path, b"second").expect("replace");
+            assert_eq!(fs::read(&path).expect("read"), b"second");
+        }
+    }
+
+    #[test]
+    fn leftovers_of_one_process_are_removed() {
+        let d = dir();
+        let nested = d.path().join("models").join("a");
+        fs::create_dir_all(&nested).expect("folders");
+        let pid = std::process::id();
+        let keep = |file: tempfile::NamedTempFile| {
+            let (handle, path) = file.keep().expect("keep");
+            drop(handle);
+            path
+        };
+        let top = keep(temporary_file_in(d.path()).expect("temporary file"));
+        let deep = keep(temporary_file_in(&nested).expect("temporary file"));
+        let other = d.path().join(format!(".rdp-{pid}1-abc.tmp"));
+        let user = d.path().join("replay.rustreplay");
+        for path in [&other, &user] {
+            fs::write(path, b"x").expect("write");
+        }
+        remove_temporary_files(d.path(), pid, false);
+        assert!(!top.exists() && deep.exists());
+        remove_temporary_files(d.path(), pid, true);
+        assert!(!deep.exists() && other.exists() && user.exists());
+        remove_temporary_files(&d.path().join("missing"), pid, true);
     }
 
     #[test]

@@ -14,7 +14,7 @@ pub const ITEM_CATALOG_REVISION: &str = "carbon-items-ef6720ef";
 /// Pinned revision of the embedded pooled-string catalog.
 const POOLED_STRINGS_REVISION: &str = "pooled-rust-2026-10";
 
-const PREFABS_JSON: &str = include_str!("../data/prefabs.json");
+pub(crate) const PREFABS_JSON: &str = include_str!("../data/prefabs.json");
 const ITEMS_JSON: &str = include_str!("../data/items.json");
 const POOLED_STRINGS_JSON: &str = include_str!("../data/pooled_strings.json");
 

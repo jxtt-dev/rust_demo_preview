@@ -1,6 +1,8 @@
 import { BlobReader, ZipReader, type FileEntry } from '@zip.js/zip.js';
 import type { ActivityEvent, EntryIndex, Manifest, PlayerCatalog, TimelineEntryIndex, ReplayEvent, EntityState, TerrainData, TerrainMetadata } from './types.ts';
+import type { CheckpointChange, EventReader, ReplaySource } from './source.ts';
 import { EntryCache } from './archiveCache.ts';
+import type { LookCollector } from './looks.ts';
 import { integer, literal, object, parseJson, parseJsonLine, requireValue, validatePath, vector } from './checks.ts';
 import { validateActivity, validateEntity, validateEvent } from './validation.ts';
 import { validateManifest, validatePlayers } from './manifestValidation.ts';
@@ -26,6 +28,12 @@ export const DECODE_YIELD_ROWS = 512;
 const DECODE_YIELD_MS = 16;
 /** Shared UTF-8 decoder for JSONL rows; fatal rejects bad sequences. */
 const UTF8_DECODER = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+const NEWLINE = 10, QUOTE = 34, COLON = 58, BACKSLASH = 92;
+
+/** Text of the rows in one half of `KnownRows`. One checkpoint of a large
+ * world has about 25 MB. */
+const KNOWN_ROW_CHARS = 32 * 1024 * 1024;
 
 /** Prefix an error with the entry path and record number it came from. */
 function atRecord(path: string, record: number, error: unknown): Error {
@@ -67,12 +75,69 @@ async function decodeEntry(entry: FileEntry, index: EntryIndex, maximum: number,
   }
   return output;
 }
-export class ReplayArchive {
+/** Checked checkpoint rows by their text. Most entities do not change between two
+ * checkpoints, so their rows are read once and shared. Rows are never edited.
+ * The older half is dropped when the text exceeds the limit. */
+export class KnownRows<T> {
+  private readonly limit: number;
+  private recent = new Map<string, T>();
+  private older = new Map<string, T>();
+  private length = 0;
+  constructor(limit = KNOWN_ROW_CHARS) { this.limit = limit; }
+
+  get size(): number { return this.recent.size + this.older.size; }
+
+  get(text: string): T | undefined {
+    const row = this.recent.get(text);
+    if (row !== undefined) return row;
+    const old = this.older.get(text);
+    if (old !== undefined) this.set(text, old);
+    return old;
+  }
+
+  set(text: string, row: T): void {
+    if (this.length + text.length > this.limit) {
+      this.older = this.recent;
+      this.recent = new Map();
+      this.length = 0;
+    }
+    this.recent.set(text, row);
+    this.length += text.length;
+  }
+
+  clear(): void {
+    this.recent.clear();
+    this.older.clear();
+    this.length = 0;
+  }
+}
+
+/** Colons outside strings in one JSON row, or -1 when the row has escapes. */
+export function countColons(bytes: Uint8Array, start: number, end: number): number {
+  let colons = 0, outside = 1, escapes = 0;
+  for (let i = start; i < end; i++) {
+    const byte = bytes[i];
+    outside ^= +(byte === QUOTE);
+    colons += +(byte === COLON) & outside;
+    escapes |= +(byte === BACKSLASH);
+  }
+  return escapes ? -1 : colons;
+}
+
+/** Entity key of the event row that starts at `start`. */
+function entityIn(text: string, start: number): string {
+  const from = text.indexOf('"entity":"', start) + 10;
+  return text.slice(from, text.indexOf('"', from));
+}
+
+export class ReplayArchive implements ReplaySource {
   readonly manifest: Manifest;
+  looks?: LookCollector;
   private reader: ZipReader<Blob>;
   private entries: Map<string, FileEntry>;
   private controller: AbortController;
   private cache: EntryCache;
+  private readonly knownRows = new KnownRows<EntityState>();
   private constructor(manifest: Manifest, reader: ZipReader<Blob>, entries: Map<string, FileEntry>, controller: AbortController) {
     this.manifest = manifest;
     this.reader = reader;
@@ -142,25 +207,34 @@ export class ReplayArchive {
   async json(index: EntryIndex, signal?: AbortSignal, maximum = MAX_ENTRY_BYTES): Promise<unknown> {
     return parseJson(await this.bytes(index, maximum, signal));
   }
-  async lines<T>(index: EntryIndex, signal?: AbortSignal): Promise<T[]> {
+  /** Records of a JSONL entry. With `rows`, a record whose text was read before
+   * is the same object, and `check` runs only on the others. */
+  async lines<T>(index: EntryIndex, signal?: AbortSignal, check?: (value: T) => void, rows?: KnownRows<T>): Promise<T[]> {
     const bytes = await this.bytes(index, MAX_ENTRY_BYTES, signal);
-    let lineStart = 0, lineCount = 0;
-    for (let i = 0; i < bytes.length; i++) if (bytes[i] === 10) {
-      requireValue(i > lineStart && i - lineStart <= MAX_RECORD_BYTES && ++lineCount <= MAX_COLLECTION, `${index.path}: Invalid JSONL record size/count`);
-      lineStart = i + 1;
+    const ends: number[] = [];
+    let lineStart = 0;
+    for (let end = bytes.indexOf(NEWLINE); end !== -1; end = bytes.indexOf(NEWLINE, lineStart)) {
+      requireValue(end > lineStart && end - lineStart <= MAX_RECORD_BYTES && ends.length < MAX_COLLECTION, `${index.path}: Invalid JSONL record size/count`);
+      ends.push(end);
+      lineStart = end + 1;
     }
-    requireValue(lineStart === bytes.length && lineCount === index.records, `${index.path}: JSONL line ending/record mismatch`);
+    requireValue(lineStart === bytes.length && ends.length === index.records, `${index.path}: JSONL line ending/record mismatch`);
     const text = UTF8_DECODER.decode(bytes);
     requireValue(text.charCodeAt(0) !== 0xfeff, 'JSON BOM is not permitted');
     const records: T[] = [];
     const context = signal ?? this.controller.signal;
     let start = 0, batch = 0, batchStart = performance.now();
     while (start < text.length) {
-      const end = text.indexOf('\n', start);
-      try {
-        records.push(parseJsonLine(text.slice(start, end)) as T);
+      const end = text.indexOf('\n', start), record = records.length;
+      const line = text.slice(start, end), known = rows?.get(line);
+      if (known !== undefined) records.push(known);
+      else try {
+        const value = parseJsonLine(line, countColons(bytes, record === 0 ? 0 : ends[record - 1] + 1, ends[record])) as T;
+        check?.(value);
+        rows?.set(line, value);
+        records.push(value);
       } catch (error) {
-        throw atRecord(index.path, records.length, error);
+        throw atRecord(index.path, record, error);
       }
       start = end + 1;
       batch++;
@@ -198,6 +272,7 @@ export class ReplayArchive {
     return pausedByUrgent || (!urgent && batch >= DECODE_YIELD_ROWS) || performance.now() - batchStart >= DECODE_YIELD_MS;
   }
   private async pauseDecode(path: string, signal: AbortSignal | undefined, context: AbortSignal): Promise<void> {
+    this.looks?.flush();
     this.controller.signal.throwIfAborted();
     context.throwIfAborted();
     do {
@@ -215,13 +290,41 @@ export class ReplayArchive {
   async events(index: TimelineEntryIndex, signal?: AbortSignal): Promise<ReplayEvent[]> {
     return this.cache.load<ReplayEvent>(index, () => this.loadEvents(index, signal), signal);
   }
+  async scan(index: TimelineEntryIndex, reader: EventReader): Promise<void> {
+    const cached = this.cache.peek<ReplayEvent>(index);
+    if (cached) { for (const event of cached) reader.read(event); return; }
+    // The page waits for this, and playback needs the next entries only later.
+    await this.cache.first(`scan ${index.path}`, () => this.scanRows(index, reader));
+  }
+  private async scanRows(index: TimelineEntryIndex, reader: EventReader): Promise<void> {
+    const text = UTF8_DECODER.decode(await this.bytes(index)), signal = this.controller.signal;
+    let batchStart = performance.now(), end: number;
+    for (let start = 0; start < text.length; start = end + 1) {
+      end = text.indexOf('\n', start);
+      if (end < 0) end = text.length;
+      // The exporter writes the kind first. A row with another order is parsed.
+      if (text.startsWith('{"kind":"', start) && !text.startsWith('entity.spawn"', start + 9)
+        && !(text.startsWith('entity.patch"', start + 9) && reader.watches(entityIn(text, start)))) continue;
+      const event: unknown = JSON.parse(text.slice(start, end));
+      validateEvent(event, this.manifest.durationMs);
+      if (event.kind === 'entity.spawn') this.looks?.add(event.components);
+      reader.read(event);
+      if (performance.now() - batchStart >= DECODE_YIELD_MS) {
+        await this.pauseDecode(index.path, signal, signal);
+        batchStart = performance.now();
+      }
+    }
+    this.looks?.flush();
+  }
   prefetch(index: TimelineEntryIndex): boolean {
     return this.cache.prefetch(index, () => this.loadEvents(index));
   }
-  /** Prefetch a checkpoint shard and cache it. */
-  prefetchShard(shard: EntryIndex): boolean {
-    return this.cache.prefetch(shard, () => this.loadShard(shard));
+  prefetchCheckpoint(id: number): number {
+    const shards = this.manifest.checkpoints[id]?.entries ?? [];
+    return shards.filter(shard => this.cache.prefetch(shard, () => this.loadShard(shard))).length;
   }
+  /** Every entry of a finished archive is there. */
+  waitFor(): undefined { return undefined; }
   async activity(index: TimelineEntryIndex, signal?: AbortSignal): Promise<ActivityEvent[]> {
     return this.cache.load<ActivityEvent>(index, () => this.loadActivity(index, signal), signal);
   }
@@ -245,6 +348,7 @@ export class ReplayArchive {
     let previousSeq = -1, previousTime = 0;
     await this.decodeRows(index.path, records, signal, record => {
       validateEvent(record, this.manifest.durationMs);
+      if (record.kind === 'entity.spawn') this.looks?.add(record.components);
       requireValue(record.seq > previousSeq && record.tMs >= previousTime, 'Entry event sequence/time regression');
       if (index.path.startsWith('events/') && previousSeq !== -1) requireValue(record.seq === previousSeq + 1, 'Entry sequence gap');
       if (index.path.startsWith('aux/chat/')) requireValue(record.kind === 'chat.message', 'Wrong chat entry kind');
@@ -252,6 +356,7 @@ export class ReplayArchive {
       previousSeq = record.seq;
       previousTime = record.tMs;
     });
+    this.looks?.flush();
     const first = records[0], last = records.at(-1);
     requireValue(first && last && first.seq === index.firstSeq && last.seq === index.lastSeq && first.tMs === index.firstTMs && last.tMs === index.lastTMs, `${index.path}: Entry bounds mismatch`);
     return records;
@@ -272,7 +377,7 @@ export class ReplayArchive {
     }
     return players;
   }
-  async checkpoint(index: number, signal?: AbortSignal): Promise<EntityState[]> {
+  async checkpoint(index: number, signal?: AbortSignal): Promise<CheckpointChange> {
     const rows: EntityState[] = [], networks = new Set<string>();
     let previous = '';
     for (const shard of this.manifest.checkpoints[index].entries) {
@@ -285,12 +390,15 @@ export class ReplayArchive {
         rows.push(row);
       });
     }
-    return rows;
+    return { from: 0, changed: rows, removed: [] };
   }
   private async loadShard(shard: EntryIndex, signal?: AbortSignal): Promise<EntityState[]> {
-    const records = await this.lines<EntityState>(shard, signal);
-    await this.decodeRows(shard.path, records, signal, (row) => validateEntity(row));
-    return records;
+    const rows = await this.lines<EntityState>(shard, signal, row => {
+      validateEntity(row);
+      this.looks?.add(row.components);
+    }, this.knownRows);
+    this.looks?.flush();
+    return rows;
   }
   async terrain(signal?: AbortSignal): Promise<TerrainData | null> {
     const t = this.manifest.terrain;
@@ -329,6 +437,7 @@ export class ReplayArchive {
   async close(): Promise<void> {
     this.controller.abort();
     this.cache.clear();
+    this.knownRows.clear();
     this.entries.clear();
     await this.reader.close();
   }

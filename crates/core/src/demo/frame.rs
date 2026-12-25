@@ -53,8 +53,10 @@ pub(crate) fn open_demo(path: &Path) -> Result<(File, u64), DemoError> {
 /// Reads at most [`MAX_INPUT_BYTES`] plus one byte and rejects a file that grew
 /// past the limit after the metadata check.
 pub(crate) fn read_demo_bytes(path: &Path) -> Result<Vec<u8>, DemoError> {
-    let (file, _file_size) = open_demo(path)?;
-    let mut data = Vec::new();
+    let (file, file_size) = open_demo(path)?;
+    // One allocation for the whole file; growing the buffer while reading
+    // would copy it several times. The extra byte lets the read see the end.
+    let mut data = Vec::with_capacity(usize::try_from(file_size).unwrap_or(0).saturating_add(1));
     file.take(MAX_INPUT_BYTES + 1)
         .read_to_end(&mut data)
         .map_err(|source| DemoError::Io {

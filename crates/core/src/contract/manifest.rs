@@ -203,7 +203,7 @@ pub(crate) struct Checkpoint {
     /// Last event sequence at or before `tMs`, or -1 before the first event.
     pub(crate) after_seq: i64,
     /// Visible entity count at `tMs`; equal to the sum of the shard records and
-    /// at most 136,000.
+    /// at most 300,000.
     pub(crate) entities: u64,
     /// Checkpoint shard entries.
     pub(crate) entries: Vec<ArchiveEntry>,

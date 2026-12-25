@@ -8,6 +8,7 @@ mod chat;
 mod export;
 mod inspect;
 mod map;
+mod pack;
 mod players;
 mod snapshot;
 mod trim;
@@ -16,10 +17,12 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use anyhow::{Context, Result, anyhow};
-use demo_parser_core::replay::is_replay;
+use demo_parser_assets::map::MapSettings;
+use demo_parser_assets::{RustFolder, inspect_rust_folder};
+use demo_parser_core::replay::{is_pack, is_replay};
 use serde::Serialize;
 
-use crate::args::{AssetsCommands, Cli, Commands, ProgressArgs};
+use crate::args::{AssetsCommands, Cli, Commands, MapFolderArgs, ProgressArgs};
 use crate::batch::BatchOptions;
 use crate::commands::export::ExportOptions;
 use crate::output::{OutputTarget, ensure_distinct_files, write_file, write_stdout};
@@ -64,6 +67,12 @@ pub(crate) fn require_replay(input: &Path, command: &str) -> Result<()> {
     if !input.is_file() {
         return Err(anyhow!("file not found: {}", input.display()));
     }
+    if is_pack(input) {
+        return Err(anyhow!(
+            "{command} cannot read a .rustpack file; export the demo with --format rustreplay: {}",
+            input.display()
+        ));
+    }
     if !is_replay(input)? {
         return Err(anyhow!(
             "{command} requires a replay archive: {}",
@@ -73,18 +82,37 @@ pub(crate) fn require_replay(input: &Path, command: &str) -> Result<()> {
     Ok(())
 }
 
-/// Export input paths and flags shared by single and batch mode.
-fn export_options<'a>(
-    map: Option<&'a PathBuf>,
-    cache_dir: Option<&'a PathBuf>,
+/// Map lookup settings and the Rust client from the command-line flags.
+fn map_settings(
+    map: Option<&PathBuf>,
+    cache_dir: Option<&PathBuf>,
     allow_download: bool,
-    voice_dir: Option<&'a PathBuf>,
-) -> ExportOptions<'a> {
-    ExportOptions {
-        map: map.map(PathBuf::as_path),
-        cache_dir: cache_dir.map(PathBuf::as_path),
+    folders: &MapFolderArgs,
+) -> Result<(MapSettings, Option<RustFolder>)> {
+    let client = folders.rust_dir.as_deref().map(inspect_rust_folder);
+    let client = client.transpose()?;
+    let client_maps = client.as_ref().and_then(|client| client.maps.clone());
+    let settings = MapSettings {
+        map_path: map.cloned(),
+        cache_dir: cache_dir.cloned(),
+        maps_dirs: folders
+            .maps_dirs
+            .iter()
+            .cloned()
+            .chain(client_maps)
+            .collect(),
+        detect_installs: !folders.no_game_maps,
         allow_download,
-        voice_dir: voice_dir.map(PathBuf::as_path),
+        ..MapSettings::default()
+    };
+    Ok((settings, client))
+}
+
+/// Demo path of an input: a relative one that does not exist is in the client.
+fn demo_input(input: &Path, client: Option<&RustFolder>) -> PathBuf {
+    match client.and_then(|client| client.demos.as_deref()) {
+        Some(demos) if input.is_relative() && !input.exists() => demos.join(input),
+        _ => input.to_path_buf(),
     }
 }
 
@@ -102,26 +130,56 @@ fn with_batch<R>(
 }
 
 /// Execute the parsed command line and return an exit code.
+#[expect(clippy::too_many_lines, reason = "one short arm for each subcommand")]
 pub(crate) fn execute(cli: &Cli) -> Result<i32> {
     match &cli.command {
         Commands::Export {
             input,
+            input_list,
             output,
+            format,
+            contents,
+            overwrite,
             map,
             cache_dir,
             allow_download,
+            folders,
+            keep_maps,
+            require_map,
             export_voice,
             jobs,
             reporting,
         } => with_batch(*jobs, reporting, |batch| {
-            let options = export_options(
-                map.as_ref(),
-                cache_dir.as_ref(),
-                *allow_download,
-                export_voice.as_ref(),
-            );
+            let (mut maps, client) =
+                map_settings(map.as_ref(), cache_dir.as_ref(), *allow_download, folders)?;
+            maps.keep_copies = keep_maps.unwrap_or(cache_dir.is_some());
+            let input: Vec<PathBuf> = input
+                .iter()
+                .map(|input| demo_input(input, client.as_ref()))
+                .collect();
+            let options = ExportOptions {
+                format: format.unwrap_or_else(|| export::format_of(output, export_voice.is_some())),
+                contents: *contents,
+                overwrite: *overwrite,
+                maps: &maps,
+                require_map: *require_map,
+                voice_dir: export_voice.as_deref(),
+            };
+            let listed = input_list.as_deref().map(export::read_list).transpose()?;
+            let input = listed.as_deref().unwrap_or(&input);
             export::run_export(input, output, &options, batch)
         }),
+        Commands::Restore {
+            input,
+            output,
+            jobs,
+            reporting,
+        } => with_batch(*jobs, reporting, |batch| {
+            pack::run_restore(input, output.as_deref(), batch)
+        }),
+        Commands::Verify { input, reporting } => {
+            with_batch(Some(1), reporting, |batch| pack::run_verify(input, batch))
+        }
         Commands::Players {
             input,
             output,
@@ -159,8 +217,13 @@ pub(crate) fn execute(cli: &Cli) -> Result<i32> {
             input,
             cache_dir,
             allow_download,
+            folders,
             reporting,
-        } => map::run_map(input, cache_dir, *allow_download, &reporting.reporter()).map(|()| 0),
+        } => {
+            let (maps, client) = map_settings(None, Some(cache_dir), *allow_download, folders)?;
+            let input = demo_input(input, client.as_ref());
+            map::run_map(&input, cache_dir, &maps, &reporting.reporter()).map(|()| 0)
+        }
         Commands::Trim {
             input,
             output,
@@ -186,6 +249,7 @@ fn execute_assets(command: &AssetsCommands) -> Result<i32> {
         AssetsCommands::Fetch { out, reporting } => {
             assets::run_assets_fetch(out, &reporting.reporter()).map(|()| 0)
         }
+        AssetsCommands::Client { folder, .. } => assets::run_client(folder.as_deref()).map(|()| 0),
         AssetsCommands::VerifyMetadata { out, reporting } => {
             assets::run_verify_metadata(out, &reporting.reporter()).map(|()| 0)
         }

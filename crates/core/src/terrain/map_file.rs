@@ -17,24 +17,28 @@ use crate::limits::{
 };
 use crate::wire::{WireError, WireReader, WireType};
 
-/// Supported map version.
+/// Current map version.
 pub(crate) const MAP_VERSION: u32 = 10;
+/// Older map version that is still common for training and arena maps. Its
+/// header has no creation time; the body is the same.
+pub(crate) const MAP_VERSION_NO_TIME: u32 = 9;
 
 /// Known world layer names, in the order `docs/map-format.md` lists them.
 const LAYERS: [&str; 6] = ["height", "water", "topology", "alpha", "splat", "biome"];
 
-/// Fixed file header: `u32` version plus a `u64` world seed.
-const FILE_HEADER_LEN: usize = 12;
+/// Fixed file header: `u32` version plus the `i64` creation time in
+/// milliseconds since the Unix epoch.
+pub(super) const FILE_HEADER_LEN: usize = 12;
 /// Bytes of the fixed file header that hold the version.
 const FILE_VERSION_LEN: usize = 4;
 /// Maximum byte length of a layer name or a prefab category name.
 const MAX_NAME_BYTES: usize = 128;
 
 /// Block flag bit set when the block is LZ4-compressed and has a compressed length field.
-const BLOCK_LZ4_FLAG: u32 = 1;
+pub(super) const BLOCK_LZ4_FLAG: u32 = 1;
 /// Block flag bits this reader accepts. Bit 1 has no recorded meaning; a block
 /// without bit 0 is read as stored bytes of the declared length.
-const BLOCK_KNOWN_FLAGS: u32 = 3;
+pub(super) const BLOCK_KNOWN_FLAGS: u32 = 3;
 /// Wire work budget for one compressed body, bounding the block loop on hostile input.
 const BODY_WORK_BUDGET: u32 = 100_000;
 /// Wire work budget for one decoded world message.
@@ -98,6 +102,9 @@ pub enum MapError {
         /// Level size declared by the demo header.
         demo: u32,
     },
+    /// The recording cannot be read for an approximate terrain.
+    #[error("cannot rebuild terrain from the recording: {0}")]
+    Recording(String),
     /// Underlying wire failure.
     #[error("cannot decode map")]
     Wire(#[from] WireError),
@@ -113,7 +120,7 @@ impl From<std::io::Error> for MapError {
 }
 
 /// Attach the failing path to an I/O error.
-fn io(path: &Path, error: &std::io::Error) -> MapError {
+pub(super) fn io(path: &Path, error: &std::io::Error) -> MapError {
     MapError::Io(Arc::new(std::io::Error::new(
         error.kind(),
         format!("{}: {error}", path.display()),
@@ -233,6 +240,18 @@ fn decompress_body(data: &[u8]) -> Result<Vec<u8>, MapError> {
     Ok(out)
 }
 
+/// File offset of the first block for a map version.
+pub(super) fn body_offset(version: u32) -> Result<usize, MapError> {
+    match version {
+        MAP_VERSION => Ok(FILE_HEADER_LEN),
+        MAP_VERSION_NO_TIME => Ok(FILE_VERSION_LEN),
+        found => Err(MapError::Version {
+            found,
+            expected: MAP_VERSION,
+        }),
+    }
+}
+
 /// Read and inflate the block stream after the fixed file header.
 fn read_map_body(path: &Path) -> Result<Vec<u8>, MapError> {
     let mut source = File::open(path).map_err(|error| io(path, &error))?;
@@ -259,19 +278,13 @@ fn read_map_body(path: &Path) -> Result<Vec<u8>, MapError> {
         .get(..FILE_VERSION_LEN)
         .and_then(<[u8]>::first_chunk)
         .expect("file header holds the version");
-    let version = u32::from_le_bytes(*version_bytes);
-    if version != MAP_VERSION {
-        return Err(MapError::Version {
-            found: version,
-            expected: MAP_VERSION,
-        });
-    }
-    let mut rest = Vec::new();
+    let body_start = body_offset(u32::from_le_bytes(*version_bytes))?;
+    let mut rest = header[body_start..].to_vec();
     source
         .take(MAX_MAP_BYTES + 1)
         .read_to_end(&mut rest)
         .map_err(|error| io(path, &error))?;
-    let total = (rest.len() as u64).saturating_add(FILE_HEADER_LEN as u64);
+    let total = (rest.len() as u64).saturating_add(body_start as u64);
     if total > MAX_MAP_BYTES {
         return Err(MapError::Limit {
             what: "map file size",
@@ -344,7 +357,8 @@ fn read_layer(world: &mut WireReader<'_>, layers: &mut Layers) -> Result<(), Map
     Ok(())
 }
 
-fn prefab_float3(entry: &mut WireReader<'_>, all_required: bool) -> Result<[F32; 3], MapError> {
+/// Read one vector. The game leaves out a zero axis, so a missing axis is zero.
+fn prefab_float3(entry: &mut WireReader<'_>) -> Result<[F32; 3], MapError> {
     let mut child = entry.submessage(false).map_err(MapError::from)?;
     let mut values = [F32::ZERO; 3];
     let mut seen = [false; 3];
@@ -364,13 +378,10 @@ fn prefab_float3(entry: &mut WireReader<'_>, all_required: bool) -> Result<[F32;
         let value = child.read_float32().map_err(MapError::from)?;
         values[index] = F32::new(value).expect("read_float32 rejects non-finite values");
     }
-    if all_required && seen.iter().any(|seen| !seen) {
-        return Err(MapError::Format("prefab scale needs three components"));
-    }
     Ok(values)
 }
 
-fn read_placement(world: &mut WireReader<'_>) -> Result<PrefabPlacement, MapError> {
+pub(super) fn read_placement(world: &mut WireReader<'_>) -> Result<PrefabPlacement, MapError> {
     let mut entry = world.submessage(false).map_err(MapError::from)?;
     let mut has_category = false;
     let mut prefab_id: Option<u32> = None;
@@ -392,12 +403,12 @@ fn read_placement(world: &mut WireReader<'_>) -> Result<PrefabPlacement, MapErro
         } else if field == (2, WireType::Varint) && prefab_id.is_none() {
             prefab_id = Some(entry.read_uint32().map_err(MapError::from)?);
         } else if field == (3, WireType::LengthDelimited) && position.is_none() {
-            position = Some(prefab_float3(&mut entry, false)?);
+            position = Some(prefab_float3(&mut entry)?);
         } else if field == (4, WireType::LengthDelimited) && !seen_rotation {
-            rotation = prefab_float3(&mut entry, false)?;
+            rotation = prefab_float3(&mut entry)?;
             seen_rotation = true;
         } else if field == (5, WireType::LengthDelimited) && scale.is_none() {
-            scale = Some(prefab_float3(&mut entry, true)?);
+            scale = Some(prefab_float3(&mut entry)?);
         } else if field.0 >= 1 && field.0 <= 5 {
             return Err(MapError::Format("duplicate or mistyped prefab field"));
         } else {

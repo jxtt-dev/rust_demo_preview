@@ -5,12 +5,18 @@
 //! asset directory. The Draco decoder ships with the built viewer.
 
 mod http;
+mod install;
+mod local;
 pub mod map;
 mod metadata;
 mod pins;
 mod prefab;
 mod viewer;
 
+pub use install::{
+    ClientAssets, RustFolder, RustFolderError, inspect_rust_folder, installed_clients,
+};
+pub use local::{LocalError, LocalModels, LocalSource};
 pub use metadata::verify_metadata;
 pub use viewer::{FetchSummary, check_assets, fetch_assets};
 

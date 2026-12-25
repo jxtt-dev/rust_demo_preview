@@ -1,11 +1,12 @@
-//! Map subcommand: cached map entry for a demo.
+//! Map subcommand: the map file of a demo.
 //!
-//! `run_map` reads the demo header, optionally downloads the map, and reports
-//! the cache state.
+//! `run_map` reads the demo header, looks for the map, optionally downloads
+//! it, and reports the file.
 
 use std::path::Path;
 
 use anyhow::Result;
+use demo_parser_assets::map::{MapLibrary, MapSettings, locate, resolve};
 use demo_parser_core::demo::read_header;
 use demo_parser_core::terrain::map_key;
 
@@ -14,31 +15,39 @@ use crate::progress::Progress;
 
 /// Run the map subcommand.
 ///
-/// The JSON field `present` is true when the cached map matches its `.sha256`
-/// sidecar, which is the same rule that `resolve_map` uses for a cache hit.
+/// The JSON field `present` is true when a map was found. `path` is then the
+/// map file, and `source` and `match` say where it is and how sure the match
+/// is. Without a map, `path` is the place where a download would go.
 pub(crate) fn run_map(
     input: &Path,
     cache_dir: &Path,
-    allow_download: bool,
+    settings: &MapSettings,
     progress: &Progress,
 ) -> Result<()> {
     let header = read_header(input)?;
     let key = map_key(&header);
-    if allow_download {
-        demo_parser_assets::map::resolve_map(&header, None, Some(cache_dir), true)?;
-    }
-    let path = cache_dir.join(format!("{key}.map"));
-    let present = path.is_file() && demo_parser_assets::map::cached_map_is_valid(&path)?;
+    let settings = settings.for_demo(input);
+    let found = if settings.allow_download {
+        Some(resolve(&header, &settings)?)
+    } else {
+        locate(&header, &settings, &mut MapLibrary::open(&settings))?
+    };
+    let path = found.as_ref().map_or_else(
+        || cache_dir.join(format!("{key}.map")),
+        |map| map.path.clone(),
+    );
     progress.line(&format!(
         "map {key}: {} ({})",
         path.display(),
-        if present { "present" } else { "missing" }
+        found.as_ref().map_or("missing", |map| map.source.as_str())
     ));
     print_stdout(
         &serde_json::json!({
             "map": key,
             "path": path.to_string_lossy(),
-            "present": present,
+            "present": found.is_some(),
+            "source": found.as_ref().map(|map| map.source.as_str()),
+            "match": found.as_ref().map(|map| map.proof.as_str()),
         })
         .to_string(),
     )

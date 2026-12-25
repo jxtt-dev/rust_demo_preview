@@ -128,10 +128,10 @@ pub(crate) fn network_only(prefab: u32) -> PartialComponents {
 
 pub(crate) fn player_parts(steam: u64, name: &str) -> PartialComponents {
     PartialComponents {
-        player: Some(PlayerComponent {
+        player: Some(Box::new(PlayerComponent {
             steam_id: Req(Some(SteamId(steam))),
             name: Req(Some(name.to_owned())),
-        }),
+        })),
         ..network_only(42)
     }
 }

@@ -46,14 +46,18 @@ end byte        u8          0x00
 | 4 | varint | Map size in metres | Map identity. Must match the `.map` file |
 | 5 | length-delimited | Map checksum text | Map identity, manifest |
 | 6 | varint | Steam ID of the recording player | Binds the recorder's entity. 0 means unknown |
+| 7 | length-delimited | Vector: position at the recording start | Not used |
+| 8 | length-delimited | Vector: view rotation or direction, only in some recordings | Not used |
 | 9 | length-delimited | Map download URL | Map download |
 | 10 | varint | Recording time, raw | Copied to the manifest as text; not decoded |
 | 11 | varint | Duration in milliseconds | Required. 0 through 2,700,000 (45 minutes) |
 
-Fields 7, 8, and 12 (length-delimited) and 13 and 14 (varint) are type-checked and ignored.
+Fields 7, 8, and 12 (length-delimited) and 13 and 14 (varint) are type-checked and ignored. The
+meaning of 7 and 8 comes from the values in 21 recordings, and none of those has 12, 13, or 14.
 Other unknown fields are skipped. The header payload is 1 byte to 1 MiB.
 
-Fields 2, 3, 4, 5, and 9 identify the map. `map-format.md` (section "How the parser finds the
+The checksum in field 5 is an MD5 over the placed objects of the map, so it can be compared with a
+local `.map` file. Fields 2, 3, 4, 5, and 9 identify the map. `map-format.md` (section "How the parser finds the
 map") explains how they become a cache key and a download.
 
 ### Records
@@ -159,9 +163,24 @@ protobuf    arguments
 | --- | --- | --- |
 | 1,571,447,769 | `UpdateItemContainer` | Container contents; builds player inventory. Only update type 1 is handled |
 | 3,559,537,971 | `UpdateItem` | One item; ownership stats only |
+| 1,779,218,792 | Not known | New `ModelState` of the player in the target field; the arguments are its fields. Used only for approximate terrain |
 
 Other methods are skipped and reported. Full inventory and health exist only for the recording
 player; the viewer shows other players as `unknown`.
+
+**Plant list.** Method ID 2,644,606,552 lists every tree and bush of the whole map, not only the
+ones near the recorder. All 21 checked recordings have it in the first 52 ms, with 35,000 to
+130,000 plants split over many packets. The replay does not use it, but an export without a map
+file rebuilds the ground from it (`map-format.md`, section "Approximate terrain"). Positions are
+half-precision floats. The method name is not known, and the two forms of the arguments were found
+from the data:
+
+- Older recordings (April to October 2026): field 1 repeats one message per plant: 1 network ID,
+  2 prefab ID, 3 a message with x, y, and z as varints that hold the half-precision bits, 4 scale
+  as `fixed32`.
+- A recording from December 2026 has columns: 1 repeats a table of prefab IDs, 2 the network ID
+  steps (the first one is the ID itself), 3 an index into the table, 4 all positions as bytes,
+  6 per plant, and 5 the scale as `fixed32`.
 
 ### 150: Entity position
 
@@ -206,7 +225,9 @@ Protobuf terminated by a `0x00` key byte:
 | 7 | varint | Parent network ID |
 
 A tick carries no entity ID. It belongs to the recorder, which the parser binds through header
-field 6. Without that ID, ticks are unbound and the coverage report records a `tickParent` gap.
+field 6. Many demos leave that field empty. Then the first player that arrives with its own main
+inventory is the recorder, because a client receives that container for its own player only. Ticks
+before that are unbound, and the coverage report records a `tickParent` gap.
 
 ### 161: Voice
 
@@ -322,8 +343,8 @@ Merge rules:
   omitted transform keeps its last value.
 - **Position sources are ranked.** The recorder's own tick wins for the recorder; otherwise a
   type 150 position beats the position inside an Entities packet. A change of source or space
-  bumps `transform.segment` and sets `discontinuity`, so the viewer does not interpolate across
-  the jump.
+  bumps `transform.segment` and sets `discontinuity`, so the viewer does not draw a movement
+  across the jump. The first position packet after a spawn is the exception: nothing jumped there.
 - **Pre-spawn updates are buffered** and merged into the spawn when it arrives.
 - **Links are resolved to keys.** Raw IDs (parent, mounted entity, IO connections) become entity
   keys; when a target spawns later, dependents get a patch.

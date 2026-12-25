@@ -311,6 +311,21 @@ fn typed_reader_enforces_the_same_json_limits() {
         JsonReadError::Syntax(error) => error.to_string(),
     };
     assert!(message.contains("duplicate JSON key 'tMs'"), "{message}");
+
+    // Wide objects switch to a hash set; a key from before the switch, a key
+    // from after it, and an escaped spelling of a key all count as repeats.
+    let wide: Vec<String> = (0..100).map(|key| format!(r#""k{key}":0"#)).collect();
+    let wide = wide.join(",");
+    let read = |text: String| {
+        from_slice_typed::<serde_json::Value>(text.as_bytes(), JsonKind::Record, "event")
+    };
+    read(format!("{{{wide}}}")).expect("distinct keys are accepted");
+    for repeated in [r#""k0""#, r#""k99""#, r#""\u006b5""#] {
+        assert!(
+            read(format!("{{{wide},{repeated}:0}}")).is_err(),
+            "{repeated} repeats a key"
+        );
+    }
 }
 
 #[test]
@@ -888,8 +903,9 @@ fn checkpoint_entities_accept_the_cap_and_reject_one_more() {
     let mut fixture = fixture_value();
     fixture["manifest"]["checkpoints"][1]["entities"] = serde_json::json!(MAX_ACTIVE_ENTITIES);
     fixture["manifest"]["checkpoints"][1]["entries"] = serde_json::json!([
-        {"path": "checkpoints/000001/000000.jsonl", "bytes": 2, "records": 68_000},
-        {"path": "checkpoints/000001/000001.jsonl", "bytes": 2, "records": 68_000},
+        {"path": "checkpoints/000001/000000.jsonl", "bytes": 2, "records": 100_000},
+        {"path": "checkpoints/000001/000001.jsonl", "bytes": 2, "records": 100_000},
+        {"path": "checkpoints/000001/000002.jsonl", "bytes": 2, "records": 100_000},
     ]);
     let manifest: Manifest =
         serde_json::from_value(fixture["manifest"].clone()).expect("deserializes");
@@ -900,7 +916,7 @@ fn checkpoint_entities_accept_the_cap_and_reject_one_more() {
         serde_json::from_value(fixture["manifest"].clone()).expect("deserializes");
     assert_rejected(
         check_manifest(&manifest),
-        "checkpoint entity count exceeds the limit of 136000",
+        "checkpoint entity count exceeds the limit of 300000",
     );
 }
 

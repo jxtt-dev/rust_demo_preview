@@ -10,8 +10,8 @@ import { Panel, ToggleRow, SliderNumberRow } from './ui.tsx';
 // Grouping:
 // - Players & Overlays: player visibility, overlay, view lines, clan colors,
 //   player labels, label distances.
-// - Structures & Entities: buildings, doors, deployables, prefabs, entity
-//   labels, wires/pipes.
+// - Structures & Entities: buildings, doors, deployables, prefabs, far model
+//   detail, bases before their rows arrive, entity labels, wires/pipes.
 // - Terrain & Environment: terrain mesh/wireframe/texture + decor distance.
 
 export function ViewSettings(): React.JSX.Element {
@@ -62,6 +62,9 @@ export function ViewSettings(): React.JSX.Element {
         <ToggleRow checked={view.showDoors} label="Show doors" onChange={(checked) => ctx.setViewKey('showDoors', checked)} />
         <ToggleRow checked={view.showDeployables} label="Show deployables" onChange={(checked) => ctx.setViewKey('showDeployables', checked)} />
         <ToggleRow checked={view.showPrefabs} label="Show prefabs" onChange={(checked) => ctx.setViewKey('showPrefabs', checked)} />
+        <ToggleRow checked={view.smoothMovement} label="Smooth movement" onChange={(checked) => ctx.setViewKey('smoothMovement', checked)} />
+        <ToggleRow checked={view.simplifyFar} label="Simplify far models" onChange={(checked) => ctx.setViewKey('simplifyFar', checked)} />
+        <ToggleRow checked={view.earlyBases} label="Show bases from the start" onChange={(checked) => ctx.setViewKey('earlyBases', checked)} />
         <ToggleRow checked={view.labels} label="Entity labels" onChange={(checked) => ctx.setViewKey('labels', checked)} />
         <ToggleRow checked={view.showWiresPipes} label="Show wires and pipes" onChange={(checked) => ctx.setViewKey('showWiresPipes', checked)} />
       </Panel>

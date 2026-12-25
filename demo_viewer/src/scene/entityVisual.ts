@@ -19,6 +19,14 @@ const FOUNDATION_TRIANGLE_SKIRT: readonly (readonly [number, number, number])[] 
 /** Skirt meshes hang this far below the placement, in metres. */
 const SKIRT_DROP = -3;
 
+/** Warning of a row whose model has not arrived. */
+export const LOADING = { code: 'asset-loading', message: 'Model is loading.' } as const;
+/** Warning of a building part that draws its verified base model. */
+export const REFERENCE = {
+  code: 'model-reference',
+  message: 'BuildingBlock.model is uninterpreted. The verified prefab/grade/skin base asset is a labelled reference, not an exact recorded variant. Inspect the entity for its raw model value.',
+} as const;
+
 const _scratchM = new THREE.Matrix4();
 const _skirtM = new THREE.Matrix4();
 const _scratchV = new THREE.Vector3();
@@ -55,6 +63,8 @@ export interface VisualContext {
   rows: ReadonlyMap<string, EntityState>;
   clanColors: boolean;
   selected: string | null;
+  /** Text that follows the name of an entity. */
+  note?: (key: string) => string;
   /** Pose of an entity, when the resolver produced one. */
   poseOf: (key: string) => Pose | undefined;
   /** True when the model batch exists and can draw. */
@@ -150,20 +160,20 @@ export function buildEntityVisual(key: string, pose: Pose | undefined, ctx: Visu
   const skin = components.skin?.id ?? 'null';
   const renderKey = `${key}/visual:${prefabId ?? 'null'}|${grade}|${skin}|${rawModel ?? 'null'}`;
   const native = pose ? bodyMatrix(row, pose, ctx, hostPose) : null;
-  const position = native ? _scratchV.setFromMatrixPosition(rendererMatrix(native)).toArray() as Vec3 : null;
+  const matrix = native ? rendererMatrix(native) : null;
+  const position = matrix ? _scratchV.setFromMatrixPosition(matrix).toArray() as Vec3 : null;
   const view: EntityVisual = {
-    entity: row.entity, name: visualName(row, prefab?.name), category, prefabId, position,
+    entity: row.entity, name: visualName(row, prefab?.name) + (ctx.note?.(key) ?? ''), category, prefabId, position,
     clanId: components.affiliation?.clanId ?? null,
     selected: row.entity === ctx.selected, proxy: false, rendered: false, rawModel, renderKey,
     referenceProxy: false, placement,
   };
-  if (!pose || !native) {
+  if (!pose || !matrix) {
     if (pose && components.lock) ctx.warn('placement', key, 'Lock host socket is unavailable; placement withheld.');
     return { view, wanted: null, rotations: false, matrix: null };
   }
   // The guard above proves both are set.
   const bodyPosition = position!;
-  const matrix = rendererMatrix(native);
   const color = bodyColor(view, ctx);
   const wanted = new Map<string, Desired>();
   if (category === 'player' && components.player) {
@@ -192,16 +202,16 @@ export function buildEntityVisual(key: string, pose: Pose | undefined, ctx: Visu
     if (binding.match === 'unique-name') ctx.warn('asset-match', key, 'Model name matched one file only; visual identity is unverified.');
     if (binding.fallback) ctx.warn('asset-fallback', key, `Recorded skin/grade has no verified model; drawing the ${binding.fallback} base model as a labelled reference.`);
     addSkirts(wanted, renderKey, binding, pose, prefab?.name, color);
-    if (!ctx.modelReady(binding.model)) reason = ctx.modelError(binding.model) ?? 'Model is loading.';
+    if (!ctx.modelReady(binding.model)) reason = ctx.modelError(binding.model) ?? LOADING.message;
   }
   if (view.referenceProxy && !reason) {
-    ctx.warn('model-reference', key, 'BuildingBlock.model is uninterpreted. The verified prefab/grade/skin base asset is a labelled reference, not an exact recorded variant. Inspect the entity for its raw model value.');
+    ctx.warn(REFERENCE.code, key, REFERENCE.message);
   }
   if (reason) {
     wanted.set(`${renderKey}/proxy`, { model: '$proxy', matrix: new THREE.Matrix4().makeTranslation(bodyPosition[0], bodyPosition[1] + PROXY_Y_OFFSET, bodyPosition[2]), color });
     view.proxy = true;
     view.referenceProxy = false;
-    ctx.warn(reason === 'Model is loading.' ? 'asset-loading' : 'proxy', key, reason);
+    ctx.warn(reason === LOADING.message ? LOADING.code : 'proxy', key, reason);
   }
   view.rendered = true;
   return { view, wanted, rotations, matrix };

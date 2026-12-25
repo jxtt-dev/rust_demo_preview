@@ -99,6 +99,10 @@ function createViewerApp(root: HTMLElement): ViewerApp {
     if (raf !== 0) cancelAnimationFrame(raf);
   });
 
+  // The launcher's Watch button opens the viewer with ?demo=<file name>.
+  const watched = new URLSearchParams(location.search).get('demo');
+  if (watched) controller.openFile({ name: watched, demo: watched });
+
   // The welcome card shows a failed asset catalog before any replay is open.
   void scene.catalogLoad.then(message => {
     if (message === null || controller.state.disposed || controller.state.phase !== 'open') return;

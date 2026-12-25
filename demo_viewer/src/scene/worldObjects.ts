@@ -7,11 +7,13 @@ import type { AdvanceDelta, EntityState, NullableVec3, Snapshot, Vec3 } from '..
 import { isKnownVec3 } from '../utils.ts';
 import { ModelBatches, PLAYER_HEAD_RADIUS, PLAYER_HEAD_Y, type AssetProvider, type Desired } from './modelBatches.ts';
 import { ViewLineBuffer } from './connectionLines.ts';
+import { LabelRows } from './labelRows.ts';
 import { ConnectionLayer } from './connectionLayer.ts';
 import { WorldDiff } from './worldDiff.ts';
+import type { CullView } from './cullView.ts';
 import type { Pose } from './poses.ts';
 import type { ConnectionGeometry, ConnectionVisual } from './connections.ts';
-import { buildEntityVisual, type EntityVisual, type VisualContext, type VisualResult } from './entityVisual.ts';
+import { buildEntityVisual, LOADING, REFERENCE, type EntityVisual, type VisualContext, type VisualResult } from './entityVisual.ts';
 import { SceneWarnings, type SceneWarning } from './sceneWarnings.ts';
 
 export type { EntityVisual } from './entityVisual.ts';
@@ -41,10 +43,13 @@ export class WorldObjects {
   private viewLinesDirty = false;
 
   private visualMap = new Map<string, EntityVisual>();
+  /** The player visuals of `visualMap`, so labels do not scan every building. */
+  private readonly playerVisuals = new Map<string, EntityVisual>();
   /** Renderer-space body matrix per placed visual; IO lines end here. */
   private readonly renderMatrices = new Map<string, THREE.Matrix4>();
 
   private entityCache: EntityVisual[] | null = null;
+  private labels: LabelRows | null = null;
   /** Render keys each row wants, hidden or not, so a restore needs no recompute. */
   private desiredByEntity = new Map<string, Map<string, Desired>>();
   private readonly warningStore = new SceneWarnings();
@@ -58,6 +63,20 @@ export class WorldObjects {
   private readonly visualContext: VisualContext;
 
   get entities(): EntityVisual[] { return this.entityCache ??= [...this.visualMap.values()]; }
+
+  /** Every visual as a label candidate. Kept up to date until `dropLabelRows`. */
+  get labelRows(): LabelRows {
+    if (this.labels?.sparse) this.labels = null;
+    return this.labels ??= new LabelRows().fill(this.visualMap.values()).track();
+  }
+
+  dropLabelRows(): void { this.labels = null; }
+
+  /** Live player visuals. */
+  get players(): Iterable<EntityVisual> { return this.playerVisuals.values(); }
+
+  /** Select the instances that draw in this view. Returns true when any changed. */
+  cull(view: CullView): boolean { return this.batches.cull(view); }
 
   /** Current row lookup. The map is owned by the world and changes on deltas. */
   row(entity: string): EntityState | undefined { return this.diff.row(entity); }
@@ -81,7 +100,8 @@ export class WorldObjects {
 
   get warnings(): SceneWarning[] { return this.warningStore.build(this.connections.connections, this.connections.geometry); }
 
-  constructor(parent: THREE.Group, catalog: AssetCatalog, assets: AssetProvider) {
+  /** `note` gives a text that follows the name of an entity. */
+  constructor(parent: THREE.Group, catalog: AssetCatalog, assets: AssetProvider, note?: (entity: string) => string) {
     this.parent = parent;
     this.catalog = catalog;
     this.assets = assets;
@@ -90,7 +110,7 @@ export class WorldObjects {
       (code, entity, message) => this.poseWarn(code, entity, message),
       row => this.isExcluded(row),
     );
-    this.batches = new ModelBatches(parent, assets, entities => this.refreshEntities(entities));
+    this.batches = new ModelBatches(parent, assets, (model, renderKeys) => this.modelSettled(model, renderKeys));
     this.connections = new ConnectionLayer(parent);
     this.connections.setEnabled(false);
     this.viewLines = new ViewLineBuffer(parent);
@@ -104,6 +124,7 @@ export class WorldObjects {
       modelError: model => this.batches.loadError(model),
       modelBounds: model => this.batches.bounds(model),
       warn: (code, entity, message) => this.poseWarn(code, entity, message),
+      ...(note && { note }),
     };
   }
 
@@ -131,8 +152,22 @@ export class WorldObjects {
 
   setSnapshot(snapshot: Snapshot): void {
     if (this.disposed) return;
+    // A seek keeps most rows, so apply only the differences when a world exists.
+    const delta = this.diff.rows.size ? this.diff.deltaTo(snapshot) : null;
+    if (delta) {
+      // A seek does not continue the movements from before it.
+      this.diff.dropMoves();
+      this.applyDelta(delta);
+      if (this.diff.reorder(snapshot.entities)) {
+        this.visualContext.rows = this.diff.rows;
+        this.reorderVisuals();
+      }
+      return;
+    }
     this.entityCache = [];
+    this.labels = null;
     this.visualMap.clear();
+    this.playerVisuals.clear();
     this.renderMatrices.clear();
     this.desiredByEntity.clear();
     this.warningStore.clear();
@@ -141,9 +176,10 @@ export class WorldObjects {
     this.viewLinesDirty = false;
     const rows = this.diff.reset(snapshot);
     this.visualContext.rows = this.diff.rows;
-    const next = new Map<string, Desired>();
+    this.batches.reset();
+    this.desired.clear();
     for (const row of rows) {
-      this.connections.add(row.entity, row);
+      if (row.components.io) this.connections.add(row.entity, row);
       // One IO warning per row: the excluded and visual paths both emit here.
       this.emitIoReference(row);
       if (this.isExcluded(row)) continue;
@@ -152,23 +188,43 @@ export class WorldObjects {
       this.commitVisual(row.entity, result);
       if (result.wanted) {
         this.desiredByEntity.set(row.entity, result.wanted);
-        if (!this.visibility.isHidden(result.view.prefabId, result.view.category)) {
-          for (const [renderKey, value] of result.wanted) next.set(renderKey, value);
+        const hidden = this.visibility.isHidden(result.view.prefabId, result.view.category);
+        for (const [renderKey, value] of result.wanted) {
+          if (hidden) {
+            // The group stays, so showing the row again needs no load.
+            this.batches.claim(renderKey, value.model);
+          } else {
+            this.desired.set(renderKey, value);
+            this.batches.set(renderKey, value);
+          }
         }
       }
     }
     this.connections.rebuild();
-    this.batches.reset();
-    this.sync(next);
-    for (const wanted of this.desiredByEntity.values()) {
-      for (const [renderKey, value] of wanted) if (!next.has(renderKey)) this.batches.claim(renderKey, value.model);
-    }
+    this.batches.flush();
+    // Unused models go last. Their release can push others out of the idle cache,
+    // and the rows above count on the ones that were in memory.
+    this.batches.disposeEmpty();
     this.connections.lay(this.renderMatrices, this.diff.poses, key => this.visualMap.has(key));
     this.syncViewLines();
   }
 
+  /** Off shows every recorded position as soon as the state has it. */
+  setSmoothMovement(enable: boolean): void {
+    if (this.disposed || !this.diff.setSmooth(enable)) return;
+    this.applyDelta({ ...this.diff.snapshot, changed: [], removed: [] });
+  }
+
+  /** Draw the moving entities at `poseMs` without a new state. Returns false when
+   * nothing moves. */
+  movePoses(poseMs: number): boolean {
+    if (this.disposed || !this.diff.moving) return false;
+    this.applyDelta({ ...this.diff.snapshot, changed: [], removed: [] }, poseMs);
+    return true;
+  }
+
   // Incremental playback: recompute changed rows + dependants.
-  applyDelta(delta: AdvanceDelta): void {
+  applyDelta(delta: AdvanceDelta, poseMs = delta.tMs): void {
     if (this.disposed) return;
     const priorConnectionEndpoints = this.connections.endpoints;
     let removedTopology = false;
@@ -188,7 +244,7 @@ export class WorldObjects {
         this.renderMatrices.delete(key);
         this.warningStore.clearEntity(key);
       }
-    });
+    }, poseMs);
     this.recomputeRows(state.recompute);
     if (state.promoted) this.reorderVisuals();
     for (const row of state.ioChanged) {
@@ -201,7 +257,8 @@ export class WorldObjects {
     if (this.viewLinesDirty) this.syncViewLines();
   }
 
-  private recomputeRows(recompute: ReadonlySet<string>): void {
+  /** Rows that keep their warnings do not report their IO slots again. */
+  private recomputeRows(recompute: ReadonlySet<string>, keepWarnings: (key: string) => boolean = () => false): void {
     for (const key of recompute) {
       const row = this.diff.row(key);
       if (!row) continue;
@@ -210,7 +267,7 @@ export class WorldObjects {
       // resolves every row. Failure warnings stay suppressed for excluded
       // prefabs via poseWarn.
       const resolved = this.diff.pose(key);
-      this.emitIoReference(row);
+      if (!keepWarnings(key)) this.emitIoReference(row);
       if (this.isExcluded(row)) {
         this.removeEntityVisual(key);
         this.removeEntityDesired(key);
@@ -235,6 +292,7 @@ export class WorldObjects {
     }
     this.visualMap = ordered;
     this.entityCache = null;
+    this.labels = null;
   }
 
   private isExcluded(row: EntityState): boolean {
@@ -334,6 +392,8 @@ export class WorldObjects {
     const previous = this.visualMap.get(key);
     this.warningStore.trackPlacement(previous ?? null, view);
     this.warningStore.trackRotation(key, rotations);
+    if (view.category === 'player') this.playerVisuals.set(key, previous ?? view);
+    else this.playerVisuals.delete(key);
     if (previous) {
       previous.name = view.name;
       previous.category = view.category;
@@ -347,10 +407,12 @@ export class WorldObjects {
       previous.renderKey = view.renderKey;
       previous.referenceProxy = view.referenceProxy;
       previous.placement = view.placement;
+      this.labels?.put(previous);
       return;
     }
     this.visualMap.set(key, view);
     this.entityCache?.push(view);
+    this.labels?.put(view);
   }
 
   private removeEntityVisual(key: string): void {
@@ -360,7 +422,9 @@ export class WorldObjects {
     this.warningStore.trackPlacement(previous, null);
     this.warningStore.forgetRotation(key);
     this.visualMap.delete(key);
+    this.playerVisuals.delete(key);
     this.entityCache = null;
+    this.labels?.drop(key);
     if (this.viewLinesByEntity.delete(key)) this.viewLinesDirty = true;
   }
 
@@ -399,19 +463,64 @@ export class WorldObjects {
     this.desiredByEntity.set(key, next);
   }
 
-  // Re-evaluate entity rows through the delta path.
+  /** Re-evaluate how rows look after a selection, colour, or model change. No row
+   * moved, so poses stay; only a lock sits on the bounds of its host's model. */
   private refreshEntities(keys: Iterable<string>): void {
-    const rows: EntityState[] = [];
-    const seen = new Set<string>();
+    const rows = new Set<string>();
+    const locks = new Set<string>();
     for (const key of keys) {
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const row = this.diff.row(key);
-      if (row) rows.push(row);
+      rows.add(key);
+      this.addLocks(key, locks);
     }
-    if (!rows.length) return;
-    const snapshot = this.diff.snapshot;
-    this.applyDelta({ tMs: snapshot.tMs, afterSeq: snapshot.afterSeq, changed: rows, removed: [], chat: snapshot.chat, endpoints: snapshot.endpoints, activity: snapshot.activity });
+    this.refreshRows(rows, locks);
+  }
+
+  /** Collect the locks that sit on an entity. */
+  private addLocks(host: string, locks: Set<string>): void {
+    for (const child of this.diff.children(host)) if (this.diff.row(child)?.components.lock) locks.add(child);
+  }
+
+  private refreshRows(rows: Set<string>, locks: ReadonlySet<string>): void {
+    for (const key of locks) rows.add(key);
+    // A row without a pose keeps the warning that says why it has none.
+    const keep = (key: string): boolean => !this.diff.pose(key);
+    for (const key of rows) if (!keep(key)) this.warningStore.clearEntity(key);
+    this.recomputeRows(rows, keep);
+    if (locks.size) this.connections.relay(false, locks, this.connections.endpoints, this.renderMatrices, this.diff.poses, key => this.visualMap.has(key));
+    this.batches.flush();
+    this.batches.disposeEmpty();
+    if (this.viewLinesDirty) this.syncViewLines();
+  }
+
+  /** Show the instances of a model that has loaded. Each row was evaluated while
+   * its model was missing, so only the result of the load changes: the proxy box
+   * goes, the model comes. A failed load evaluates its rows again. */
+  private modelSettled(model: string, renderKeys: readonly string[]): void {
+    const entityOf = (renderKey: string): string => renderKey.slice(0, renderKey.indexOf('/'));
+    if (!this.batches.isReady(model)) { this.refreshEntities(renderKeys.map(entityOf)); return; }
+    const locks = new Set<string>();
+    for (const renderKey of renderKeys) {
+      const value = this.desired.get(renderKey);
+      if (value) this.batches.update(renderKey, value);
+      const key = entityOf(renderKey);
+      const view = this.visualMap.get(key);
+      // A skirt hangs below a body that has its own model.
+      if (!view || renderKey !== `${view.renderKey}/body`) continue;
+      this.dropProxy(key, view);
+      this.addLocks(key, locks);
+    }
+    this.refreshRows(new Set(), locks);
+  }
+
+  private dropProxy(key: string, view: EntityVisual): void {
+    const proxy = `${view.renderKey}/proxy`;
+    if (!this.desiredByEntity.get(key)?.delete(proxy)) return;
+    this.batches.remove(proxy, '$proxy');
+    this.desired.delete(proxy);
+    this.warningStore.remove(key, LOADING.code, LOADING.message);
+    // A building part always draws a labelled reference; see buildEntityVisual.
+    view.proxy = view.referenceProxy = view.category === 'building';
+    if (view.referenceProxy) this.poseWarn(REFERENCE.code, key, REFERENCE.message);
   }
 
   /** Remove one entity's render entries from the GPU batches and the active
@@ -439,20 +548,6 @@ export class WorldObjects {
     this.desiredByEntity.delete(key);
   }
 
-  /** Make `next` the placed set. Entries that changed model are removed first;
-   * groups that no wanted entity uses are disposed. Hidden buildings still count
-   * as wanted, so a seek while hidden keeps their groups. */
-  private sync(next: Map<string, Desired>): void {
-    for (const [key, old] of this.desired) if (next.get(key)?.model !== old.model) this.batches.remove(key, old.model);
-    const wantedModels = new Set([...next.values()].map(value => value.model));
-    for (const wanted of this.desiredByEntity.values()) for (const value of wanted.values()) wantedModels.add(value.model);
-    this.batches.retainModels(wantedModels);
-    this.desired.clear();
-    for (const [key, value] of next) this.desired.set(key, value);
-    for (const [key, value] of next) this.batches.set(key, value);
-    this.batches.flush();
-  }
-
   /** Asset, batch, instance, and pending-model counts. */
   private get usage() {
     return { ...this.assets.usage, ...this.batches.usage };
@@ -464,15 +559,16 @@ export class WorldObjects {
     this.batches.dispose();
     this.connections.dispose(this.parent);
     this.viewLines.dispose(this.parent);
-    this.assets.dispose();
     this.desired.clear();
     this.desiredByEntity.clear();
     this.diff.clear();
     this.visualMap.clear();
+    this.playerVisuals.clear();
     this.renderMatrices.clear();
     this.warningStore.clear();
     this.connections.clear();
     this.entityCache = null;
+    this.labels = null;
     this.viewLinesByEntity.clear();
     this.viewLinesDirty = false;
   }

@@ -277,7 +277,7 @@ mod tests {
     #[test]
     fn an_asset_result_keeps_the_viewer_error() {
         let dir = tempfile::tempdir().expect("temp dir");
-        let mut state = crate::state::LauncherState::new(dir.path(), &dir.path().join("data"));
+        let mut state = crate::state::LauncherState::new(dir.path(), &dir.path().join("data"), &[]);
         state.viewer_error = String::from("Port 45000 is in use.");
         let (sender, receiver) = mpsc::channel();
         state.assets_rx = Some(receiver);
@@ -291,7 +291,7 @@ mod tests {
     #[test]
     fn an_asset_result_clears_the_asset_error() {
         let dir = tempfile::tempdir().expect("temp dir");
-        let mut state = crate::state::LauncherState::new(dir.path(), &dir.path().join("data"));
+        let mut state = crate::state::LauncherState::new(dir.path(), &dir.path().join("data"), &[]);
         state.asset_error = String::from("Get the viewer assets first.");
         let (sender, receiver) = mpsc::channel();
         state.assets_rx = Some(receiver);

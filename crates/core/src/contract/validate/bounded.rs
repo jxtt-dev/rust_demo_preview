@@ -6,6 +6,7 @@
 //! replaces the separate scan and decode.
 
 use core::fmt;
+use std::borrow::Cow;
 use std::cell::RefCell;
 
 use rustc_hash::FxHashSet;
@@ -414,7 +415,7 @@ impl<'de, V: Visitor<'de>> Visitor<'de> for CheckedVisitor<'_, V> {
             inner: map,
             depth,
             bounds: self.bounds,
-            seen: FxHashSet::default(),
+            seen: SeenKeys::default(),
             members: 0,
         })
     }
@@ -467,16 +468,47 @@ impl<'de, A: SeqAccess<'de>> SeqAccess<'de> for CheckedSeqAccess<'_, A> {
     }
 }
 
+/// Largest number of object keys that [`SeenKeys`] compares one by one.
+const LINEAR_KEYS: usize = 32;
+
+/// Object keys seen so far in one JSON object.
+///
+/// The records have few keys per object, so a short list is faster than a hash
+/// set, and a key without escapes borrows its text from the input. A wide object
+/// moves its keys into the set.
+#[derive(Default)]
+struct SeenKeys<'de> {
+    few: Vec<Cow<'de, str>>,
+    many: FxHashSet<Cow<'de, str>>,
+}
+
+impl<'de> SeenKeys<'de> {
+    /// Record `key`; returns `false` when the object already has it.
+    fn insert(&mut self, key: Cow<'de, str>) -> bool {
+        if !self.many.is_empty() {
+            return self.many.insert(key);
+        }
+        if self.few.contains(&key) {
+            return false;
+        }
+        self.few.push(key);
+        if self.few.len() > LINEAR_KEYS {
+            self.many.extend(self.few.drain(..));
+        }
+        true
+    }
+}
+
 /// Map access that counts members, rejects repeated keys, and bounds values.
-struct CheckedMapAccess<'a, A> {
+struct CheckedMapAccess<'a, 'de, A> {
     inner: A,
     depth: usize,
     bounds: &'a Bounds<'a>,
-    seen: FxHashSet<String>,
+    seen: SeenKeys<'de>,
     members: usize,
 }
 
-impl<'de, A: MapAccess<'de>> MapAccess<'de> for CheckedMapAccess<'_, A> {
+impl<'de, A: MapAccess<'de>> MapAccess<'de> for CheckedMapAccess<'_, 'de, A> {
     type Error = A::Error;
 
     fn next_key_seed<K>(&mut self, seed: K) -> Result<Option<K::Value>, Self::Error>
@@ -537,13 +569,13 @@ impl<'de, S: DeserializeSeed<'de>> DeserializeSeed<'de> for CheckedSeed<'_, S> {
 }
 
 /// Key seed that records the key text for duplicate detection.
-struct SeenKeySeed<'a, S> {
+struct SeenKeySeed<'a, 'de, S> {
     inner: S,
-    seen: &'a mut FxHashSet<String>,
+    seen: &'a mut SeenKeys<'de>,
     bounds: &'a Bounds<'a>,
 }
 
-impl<'de, S: DeserializeSeed<'de>> DeserializeSeed<'de> for SeenKeySeed<'_, S> {
+impl<'de, S: DeserializeSeed<'de>> DeserializeSeed<'de> for SeenKeySeed<'_, 'de, S> {
     type Value = S::Value;
 
     fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
@@ -559,13 +591,13 @@ impl<'de, S: DeserializeSeed<'de>> DeserializeSeed<'de> for SeenKeySeed<'_, S> {
 }
 
 /// Deserializer that records the object key text.
-struct SeenKeyDeserializer<'a, D> {
+struct SeenKeyDeserializer<'a, 'de, D> {
     inner: D,
-    seen: &'a mut FxHashSet<String>,
+    seen: &'a mut SeenKeys<'de>,
     bounds: &'a Bounds<'a>,
 }
 
-impl<'de, D: de::Deserializer<'de>> de::Deserializer<'de> for SeenKeyDeserializer<'_, D> {
+impl<'de, D: de::Deserializer<'de>> de::Deserializer<'de> for SeenKeyDeserializer<'_, 'de, D> {
     type Error = D::Error;
 
     fn deserialize_any<V>(self, visitor: V) -> Result<V::Value, Self::Error>
@@ -620,13 +652,13 @@ impl<'de, D: de::Deserializer<'de>> de::Deserializer<'de> for SeenKeyDeserialize
 }
 
 /// Visitor that records one key and rejects a repeat.
-struct SeenKeyVisitor<'a, V> {
+struct SeenKeyVisitor<'a, 'de, V> {
     inner: V,
-    seen: &'a mut FxHashSet<String>,
+    seen: &'a mut SeenKeys<'de>,
     bounds: &'a Bounds<'a>,
 }
 
-impl<'de, V: Visitor<'de>> Visitor<'de> for SeenKeyVisitor<'_, V> {
+impl<'de, V: Visitor<'de>> Visitor<'de> for SeenKeyVisitor<'_, 'de, V> {
     type Value = V::Value;
 
     fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -634,21 +666,21 @@ impl<'de, V: Visitor<'de>> Visitor<'de> for SeenKeyVisitor<'_, V> {
     }
 
     fn visit_str<E: de::Error>(self, value: &str) -> Result<Self::Value, E> {
-        if !self.seen.insert(value.to_owned()) {
+        if !self.seen.insert(Cow::Owned(value.to_owned())) {
             return Err(self.bounds.duplicate(value));
         }
         self.inner.visit_str(value)
     }
 
     fn visit_borrowed_str<E: de::Error>(self, value: &'de str) -> Result<Self::Value, E> {
-        if !self.seen.insert(value.to_owned()) {
+        if !self.seen.insert(Cow::Borrowed(value)) {
             return Err(self.bounds.duplicate(value));
         }
         self.inner.visit_borrowed_str(value)
     }
 
     fn visit_string<E: de::Error>(self, value: String) -> Result<Self::Value, E> {
-        if !self.seen.insert(value.clone()) {
+        if !self.seen.insert(Cow::Owned(value.clone())) {
             return Err(self.bounds.duplicate(&value));
         }
         self.inner.visit_string(value)

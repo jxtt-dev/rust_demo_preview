@@ -28,7 +28,7 @@ export const MAX_ENTRIES = 16_384;
 /** Largest accepted members of one JSON object or array. */
 export const MAX_COLLECTION = 100_000;
 /** Largest accepted live entity count of one checkpoint. */
-export const MAX_ACTIVE_ENTITIES = 136_000;
+export const MAX_ACTIVE_ENTITIES = 300_000;
 /** Largest accepted UTF-8 byte length of one text value. */
 export const MAX_STRING_BYTES = 65_536;
 /** Largest accepted JSON container nesting depth; the root container is depth 1. */

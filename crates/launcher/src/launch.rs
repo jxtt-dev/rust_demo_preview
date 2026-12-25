@@ -9,11 +9,13 @@ pub(crate) enum LaunchMode {
     Gui,
     /// Forward the arguments after `--cli` to the parser command line.
     Cli(Vec<OsString>),
+    /// Run only the viewer server with these arguments.
+    Serve(Vec<OsString>),
 }
 
 /// Choose the launcher mode from process arguments.
 ///
-/// `--cli` counts only as the first argument after the executable. Any other
+/// `--cli` or `--serve` counts only as the first argument after the executable. Any other
 /// position starts the desktop window.
 #[must_use]
 pub(crate) fn detect_launch_mode(args: &[OsString]) -> LaunchMode {
@@ -22,6 +24,9 @@ pub(crate) fn detect_launch_mode(args: &[OsString]) -> LaunchMode {
         forwarded.push(OsString::from("rdp-cli"));
         forwarded.extend(args.iter().skip(2).cloned());
         return LaunchMode::Cli(forwarded);
+    }
+    if args.get(1).is_some_and(|arg| arg == "--serve") {
+        return LaunchMode::Serve(args[2..].to_vec());
     }
     LaunchMode::Gui
 }
@@ -59,6 +64,14 @@ mod tests {
                 OsString::from("export"),
                 OsString::from("a.dem"),
             ])
+        );
+    }
+
+    #[test]
+    fn serve_mode_forwards_its_arguments() {
+        assert_eq!(
+            detect_launch_mode(&args(&["launcher.exe", "--serve", "a", "b"])),
+            LaunchMode::Serve(args(&["a", "b"]))
         );
     }
 

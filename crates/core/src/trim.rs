@@ -18,7 +18,7 @@ use serde::Serialize;
 use thiserror::Error;
 
 use crate::demo::{DemoError, DemoReader, MAGIC};
-use crate::fsutil::same_file;
+use crate::fsutil::{persist_temporary, same_file, temporary_file_in};
 use crate::time::format_seconds_label;
 
 use copy::CopyPass;
@@ -236,16 +236,8 @@ fn staged_output(dst: &Path, new_payload: &[u8]) -> Result<tempfile::NamedTempFi
     let parent_dir = dst
         .parent()
         .map_or_else(|| PathBuf::from("."), Path::to_path_buf);
-    let tmp_prefix = dst
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("trim")
-        .to_owned();
-    let mut tmp = tempfile::Builder::new()
-        .prefix(&tmp_prefix)
-        .suffix(".tmp")
-        .tempfile_in(&parent_dir)
-        .map_err(|source| TrimError::io(&parent_dir, source))?;
+    let mut tmp =
+        temporary_file_in(&parent_dir).map_err(|source| TrimError::io(&parent_dir, source))?;
     tmp.write_all(MAGIC)
         .map_err(|source| TrimError::io(tmp.path(), source))?;
     let new_len =
@@ -349,8 +341,7 @@ fn persist_and_verify(
     tmp.as_file()
         .sync_all()
         .map_err(|source| TrimError::io(tmp.path(), source))?;
-    tmp.persist(dst)
-        .map_err(|error| TrimError::io(dst, error.error))?;
+    persist_temporary(tmp, dst).map_err(|source| TrimError::io(dst, source))?;
     Ok(size)
 }
 

@@ -3,6 +3,7 @@
 //! `run_export_pipeline` wires decode, normalize, and archive stages. The
 //! export-side sink lives in `sink`, and the normalize stage in `normalize`.
 
+mod live;
 mod normalize;
 mod sink;
 #[cfg(test)]
@@ -13,6 +14,10 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, SyncSender};
 use std::thread::ScopedJoinHandle;
 
+#[cfg(test)]
+pub(crate) use live::tests::demo as test_demo;
+pub use live::{LiveReplay, LiveTerrain, LiveTerrainPart};
+pub(crate) use live::{VIEW_VERSION, ViewIndex};
 pub(super) use normalize::NormalizedReduction;
 use normalize::{NormalizeError, NormalizerStage, normalize_waves};
 pub(super) use sink::ExportSink;

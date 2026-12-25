@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { ASSET_SOURCE_REVISION, AssetLibrary, loadAssetCatalog, normalizeStaticMeshSkins, resolveAsset } from '../../src/scene/assets.ts';
+import { LOAD_PRIORITY } from '../../src/scene/loadQueue.ts';
+import { tick } from './sceneFixtures.ts';
+import { drawnBounds, ASSET_SOURCE_REVISION, AssetLibrary, loadAssetCatalog, normalizeStaticMeshSkins, resolveAsset } from '../../src/scene/assets.ts';
 import type { AssetCatalog, GltfDocument, ModelAsset } from '../../src/scene/assets.ts';
 
 function prim(attributes: Record<string, number>) {
@@ -337,6 +339,21 @@ test('AssetLibrary computes bounds in the GLB root frame', async () => {
   }
 });
 
+test('bounds of a rigged mesh ignore a broken rig', () => {
+  const geometry = new THREE.BoxGeometry();
+  const count = geometry.getAttribute('position').count;
+  // Every vertex names bone 7, but the skeleton has one bone.
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(count * 4).fill(7), 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(count * 4).fill(0.25), 4));
+  const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshStandardMaterial());
+  mesh.bind(new THREE.Skeleton([new THREE.Bone()]));
+  mesh.position.x = 3;
+  const root = new THREE.Group();
+  root.add(mesh);
+  const box = drawnBounds(root);
+  assert.deepEqual([box.min.toArray(), box.max.toArray()], [[2.5, -0.5, -0.5], [3.5, 0.5, 0.5]]);
+});
+
 test('AssetLibrary rejects a response over the catalog byte count', async () => {
   const glb = buildGlb();
   const { library, restore } = await libraryFor(glb, { bytes: glb.byteLength - 8 });
@@ -394,3 +411,58 @@ function buildExternalBufferGlb(): Uint8Array<ArrayBuffer> {
   return glb;
 }
 
+test('a prepared model waits in memory for its first use', async () => {
+  const { library, fetches, restore } = await testLibrary(40); // The idle cache fits one 36-byte model.
+  try {
+    library.prepare('wood', LOAD_PRIORITY.ahead);
+    library.prepare('stone', LOAD_PRIORITY.common, true);
+    library.prepare('no such model', LOAD_PRIORITY.ahead);
+    assert.equal(library.loadedBounds('wood'), undefined, 'the model is on its way');
+    assert.equal(library.acquireLoaded('wood'), undefined);
+    (await library.acquire('stone')).release();
+    while (!library.loadedBounds('wood')) await tick();
+    const handle = library.acquireLoaded('wood');
+    assert.ok(handle);
+    assert.deepEqual(handle.bounds, library.loadedBounds('wood'));
+    assert.equal(fetches.length, 2);
+    handle.release();
+    assert.equal(library.usage.models, 2, 'wood is idle, stone stays');
+    library.releasePrepared();
+    assert.ok(library.loadedBounds('stone'), 'a kept model outlives releasePrepared');
+  } finally {
+    library.dispose();
+    restore();
+  }
+});
+
+test('a prepared model that nobody uses becomes idle', async () => {
+  const { library, restore } = await testLibrary(0); // No idle cache.
+  try {
+    library.prepare('wood', LOAD_PRIORITY.ahead);
+    library.agePrepared();
+    library.prepare('stone', LOAD_PRIORITY.ahead);
+    library.agePrepared(); // Gives up wood only.
+    while (!library.loadedBounds('stone') || library.usage.models > 1) await tick();
+    assert.equal(library.loadedBounds('wood'), undefined, 'given up while it loaded');
+    library.releasePrepared();
+    assert.deepEqual(library.usage, { models: 0, encodedBytes: 0, decodedBytes: 0 });
+  } finally {
+    library.dispose();
+    restore();
+  }
+});
+
+test('a failed preparation is tried again by the first use', async () => {
+  const { library, restore } = await testLibrary();
+  const working = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response('gone', { status: 500 });
+    library.prepare('wood', LOAD_PRIORITY.ahead);
+    while (library.usage.models > 0) await tick();
+    globalThis.fetch = working;
+    (await library.acquire('wood')).release();
+  } finally {
+    library.dispose();
+    restore();
+  }
+});
